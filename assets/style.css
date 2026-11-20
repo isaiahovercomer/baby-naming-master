@@ -326,3 +326,7 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
 .hot-how{margin-top:10px;font-size:15px;color:var(--plum-2)}
 .hot-how summary{cursor:pointer;font-weight:700}
 .hot-how ul{margin:6px 0 0;padding-left:1.2em;line-height:1.7}
+/* 相關詩歌（大本詩歌、補充本） */
+.hy{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;font-size:14px;align-items:baseline}
+.hy a{font-weight:700;color:var(--berry-d)}
+.hy small{margin-left:4px;color:var(--plum-2)}

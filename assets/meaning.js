@@ -35,7 +35,7 @@
   function chSrc(ch) {
     const d = CHD()[ch]; if (!d) return null;
     return { zh: ch, m: d.m, chr: true, wish: d.w || '', vt: d.v ? d.v[2] : '', refs: d.v ? d.v[0] : '', k: d.v ? kw().kOf(d.v[1]) : null,
-      rv: (d.s || []).map(([r, g]) => ({ ref: r, gloss: g, k: kw().refK(r) })), tags: d.g || [] };
+      rv: (d.s || []).map(([r, g]) => ({ ref: r, gloss: g, k: kw().refK(r) })), tags: d.g || [], hy: kw().hymns('c', ch, 2) };
   }
   // ---- 第二層：讀音聯想（字本身和聖經沒有關係，或像「龍」在聖經裏指撒但）→ 讀音相同或相近、有聖經意義的字 ----
   const NEG = { 龍: '聖經裏的「龍」指撒但：「大龍就被摔下去，牠是那古蛇，名叫魔鬼，又叫撒但」（啟12:9）' };
@@ -125,9 +125,11 @@
       let t = se.h ? `姓「${sur}」不能改變，按讀音可以聯想到「${se.h}」（${se.hm}）` : `姓「${sur}」是「${se.m}」的意思`;
       t += se.v ? `：聖經說：「${cut(se.v[2])}」（${se.v[0]}）。` : '。';
       if (se.s && se.s[0]) t += `恢復本註解說：「${cut(se.s[0][1])}」（${se.s[0][0]}）。`;
+      const shy = kw().hymns('s', sur, 1);
+      if (shy.length) t += `相關詩歌：${kw().hymnText(shy)}。`;
       paras.push(t);
       surSrc = { zh: se.h || sur, m: se.h ? se.hm : se.m, vt: se.v ? se.v[2] : '', refs: se.v ? se.v[0] : '', k: se.v ? kw().kOf(se.v[1]) : null,
-        rv: (se.s || []).map(([r, g]) => ({ ref: r, gloss: g, k: kw().refK(r) })), tags: se.g || [], chr: true, label: se.h ? `姓「${sur}」→ 讀音「${se.h}」` : `姓「${sur}」` };
+        rv: (se.s || []).map(([r, g]) => ({ ref: r, gloss: g, k: kw().refK(r) })), tags: se.g || [], chr: true, hy: kw().hymns('s', sur, 2), label: se.h ? `姓「${sur}」→ 讀音「${se.h}」` : `姓「${sur}」` };
       sph = se.p && se.p[[...given][0]];
       // 讀音聯想到的字是「主、恩、心」這類可以組字的字：朱恩典 → 主恩典＝主的恩典
       const cv = !sph && se.h && CONN()[se.h];
@@ -140,7 +142,7 @@
     }
     if (whole) {
       const bits = [whole.m, whole.story, whole.rv && whole.rv[0] ? `恢復本註解說：「${whole.rv[0].gloss}」（${whole.rv[0].ref}）` : ''].filter(Boolean).map((x) => x.replace(/[。，]$/, ''));
-      paras.push(`「${given}」本身就是${whole.kind}：${bits.join('。')}`);
+      paras.push(`「${given}」本身就是${whole.kind}：${bits.join('。')}` + (whole.hy && whole.hy.length ? `。相關詩歌：${kw().hymnText(whole.hy.slice(0, 2))}。` : ''));
     }
     const skip = (x, i) => i === 0 && sph && sph[1] && !(x.src[0] && x.src[0].chr && !x.src[0].homo && !x.src[0].plain);
     if (!whole) chars.forEach((x, i) => {
@@ -153,6 +155,7 @@
         t += `按讀音可以聯想到${h.same ? '同音的' : '音近的'}「${s.zh}」（${h.py}），就是「${s.m}」：`;
         if (s.vt) t += `聖經說：「${s.vt.replace(/^…[，。；、：]+/, '…').replace(/[，；：。、]$/, '')}」（${s.refs}）。`;
         if (s.rv[0]) t += `恢復本註解說：「${s.rv[0].gloss.replace(/[。；]$/, '')}」（${s.rv[0].ref}）。`;
+        if (s.hy && s.hy.length) t += `相關詩歌：${kw().hymnText(s.hy.slice(0, 1))}。`;
         paras.push(t);
         return;
       }
@@ -161,6 +164,7 @@
         let t = `「${x.c}」是「${s.m}」的意思。`;
         if (s.vt) t += `聖經說：「${s.vt.replace(/^…[，。；、：]+/, '…').replace(/[，；：。、]$/, '')}」（${s.refs}）。`;
         if (s.rv[0]) t += `恢復本註解說：「${s.rv[0].gloss.replace(/[。；]$/, '')}」（${s.rv[0].ref}）。`;
+        if (s.hy && s.hy.length) t += `相關詩歌：${kw().hymnText(s.hy.slice(0, 1))}。`;
         paras.push(t);
         return;
       }
@@ -236,7 +240,7 @@
     const ref = s.k ? `<a href="${ibLink([s.refs, s.k[0], s.k[1], s.k[2], s.k[3]])}" target="_blank" rel="noopener">📖 ${esc(String(s.refs).split('；')[0])}</a>` : '';
     return `<div class="src"><div class="src-h">${s.label ? `<span class="tag">${esc(s.label)}</span> ` : ''}<b>${esc(s.zh)}</b>${s.o ? `　<span class="orig">${origHTML(s.o)}</span>` : ''}</div>
 ${s.t || s.en ? `<div class="tr">${esc(s.t || '')}　${esc(s.en || '')}</div>` : ''}${s.m ? `<div>${esc(s.m)}</div>` : ''}${s.vt ? `<div class="vt">「${esc(s.vt.replace(/^…[，。；、：]+/, '…'))}」</div>` : ''}
-${rv ? `<div class="rv">${rv}</div>` : ''}${ref ? `<div class="refs">${ref}</div>` : ''}</div>`;
+${rv ? `<div class="rv">${rv}</div>` : ''}${ref ? `<div class="refs">${ref}</div>` : ''}${s.hy ? kw().hymnHTML(s.hy) : ''}</div>`;
   }
   function cardHTML(r) {
     return `<div class="mean-card" data-mean="1">

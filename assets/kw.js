@@ -2,7 +2,7 @@
    資料 data/terms.json（source/build_terms.py 從恢復本全部註解整理）：{詞語: {g:[意義標籤], s:[[註解出處, 句子]], v:[經節, [書,章,節]], p:'qi4 min3'（兩字詞）, bad:1（含不好的字）}} */
 (function () {
   'use strict';
-  let T = null, CH = null, loading = null; // CH：名字常用字的字義、經文、註解（data/chars.json，source/build_chars.py）
+  let T = null, CH = null, HY = null, loading = null; // HY：詩歌索引（data/hymns.json：大本詩歌、補充本的編號與類別，不含歌詞） // CH：名字常用字的字義、經文、註解（data/chars.json，source/build_chars.py）
   const STOP = new Set('孩子 希望 成為 一生 一個 可以 能夠 願意 想要 父母 寶寶 生下 就是 我們 他們 自己 這個 那個 這樣 因為 所以 一樣 一直 都是 也是 不是 還是 已經 時候 地方 一起 喜歡 覺得 知道 認識 小孩 女兒 兒子 哥哥 姊姊 弟弟 妹妹 名字 中文 英文 意思 意義'.split(' '));
   // 不適合用在名字裏的字
   // 出於敬畏，「神、主、耶、穌、基、督、聖、靈」不拿來組新名字（整理好的常見名字如「主恩」除外）
@@ -12,6 +12,7 @@
     if (!loading) loading = Promise.all([
       fetch('data/terms.json?v=28').then((r) => r.json()).then((d) => (T = d)).catch(() => (T = {})),
       fetch('data/chars.json?v=28').then((r) => r.json()).then((d) => (CH = d)).catch(() => (CH = { c: {}, e: {} })),
+      fetch('data/hymns.json?v=29').then((r) => r.json()).then((d) => (HY = d)).catch(() => (HY = null)),
     ]).then(() => T);
     return loading;
   };
@@ -97,9 +98,17 @@
     const words = window.CN_WORDS || {};
     const cw = Object.values(words).find((x) => x.zh === w);
     return { kind: 't', zh: w, label: label || '', o: cw ? cw.o : '', t: cw ? cw.t : '', en: cw ? cw.en : '', m: cw ? cw.m : (d.g || []).join('、'),
-      refs: d.v ? d.v[0] : '', k: d.v ? kOf(d.v[1]) : null, rv: (d.s || []).map(([r, g]) => ({ ref: r, gloss: g, k: refK(r) })), tags: (d.g || []).join(' ') };
+      refs: d.v ? d.v[0] : '', k: d.v ? kOf(d.v[1]) : null, rv: (d.s || []).map(([r, g]) => ({ ref: r, gloss: g, k: refK(r) })), tags: (d.g || []).join(' '), hy: hymns('w', w, 2) };
   }
+  /** 詩歌：kind 是 'c'（名字常用字）、's'（姓）、'w'（恢復本詞語） → [{book:'詩歌'|'補充本', n, cat, url}] */
+  function hymns(kind, key, max = 3) {
+    const ids = HY && HY[kind] && HY[kind][key];
+    if (!ids) return [];
+    return ids.slice(0, max).map((i) => { const [b, n, cat] = HY.h[i]; return { book: b ? '補充本' : '詩歌', n, cat, url: `https://www.hymnal.net/cn/hymn/${b ? 'ts' : 'ch'}/${n}` }; });
+  }
+  const hymnText = (hs) => hs.map((h) => `${h.book}第 ${h.n} 首（${h.cat}）`).join('、');
+  const hymnHTML = (hs) => (hs && hs.length ? `<div class="hy">🎵 ${hs.map((h) => `<a href="${h.url}" target="_blank" rel="noopener">${h.book} ${h.n}</a><small>${h.cat.replace(/</g, '')}</small>`).join('')}</div>` : '');
   const okChar = (c) => /[一-鿿]/.test(c) && !BAD.includes(c);
 
-  window.BN.kw = { load, keywords, nameChars, tagsOf, charTerms, homophones, okChar, refK, kOf, src, get T() { return T; }, get CH() { return CH; } };
+  window.BN.kw = { load, keywords, nameChars, tagsOf, charTerms, homophones, okChar, refK, kOf, src, hymns, hymnText, hymnHTML, get T() { return T; }, get CH() { return CH; } };
 })();

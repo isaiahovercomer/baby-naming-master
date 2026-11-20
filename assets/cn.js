@@ -221,7 +221,7 @@
 ${s.t || s.en ? `<div class="tr">${esc(s.t)}　${esc(s.en)}</div>` : ''}
 <div>${esc(s.m)}</div>
 ${rv ? `<div class="rv">${rv}</div>` : ''}
-<div class="refs">${refLink}</div></div>`;
+<div class="refs">${refLink}</div>${window.BN.kw && s.hy ? window.BN.kw.hymnHTML(s.hy) : ''}</div>`;
   }
   function cardHTML(r, rank) {
     const full = r.sur + r.x.n;
