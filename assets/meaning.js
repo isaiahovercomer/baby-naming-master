@@ -30,7 +30,16 @@
   const CONN = () => (window.BN.cn && window.BN.cn.CONN) || {};
   const wsrc = (w) => ({ zh: w.zh, o: w.o, t: w.t, en: w.en, m: w.m, refs: w.refs, k: w.k, rv: w.rv ? [w.rv] : [], tags: w.tags.split(' ') });
   /** 一個字在聖經裏的出處：組字用的字 → 屬靈詞語 → 恢復本關鍵詞 → 聖經人名 */
+  const CHD = () => (kw().CH && kw().CH.c) || {};
+  /** 名字常用字：字義＋經文＋恢復本註解（若＝像、如同 → 羅8:29「模成神兒子的形像」） */
+  function chSrc(ch) {
+    const d = CHD()[ch]; if (!d) return null;
+    return { zh: ch, m: d.m, chr: true, wish: d.w || '', vt: d.v ? d.v[2] : '', refs: d.v ? d.v[0] : '', k: d.v ? kw().kOf(d.v[1]) : null,
+      rv: (d.s || []).map(([r, g]) => ({ ref: r, gloss: g, k: kw().refK(r) })), tags: d.g || [] };
+  }
   function forChar(ch) {
+    const c0 = chSrc(ch);
+    if (c0) return [c0];
     const out = [];
     const cv = CONN()[ch];
     if (cv) {
@@ -83,6 +92,13 @@
     }
     if (!whole) chars.forEach((x) => {
       let s = x.src[0];
+      if (s && s.chr) {
+        let t = `「${x.c}」是「${s.m}」的意思。`;
+        if (s.vt) t += `聖經說：「${s.vt.replace(/^…[，。；、：]+/, '…').replace(/[，；：。]$/, '')}」（${s.refs}）。`;
+        if (s.rv[0]) t += `恢復本註解說：「${s.rv[0].gloss.replace(/[。；]$/, '')}」（${s.rv[0].ref}）。`;
+        paras.push(t);
+        return;
+      }
       if (!s) { paras.push(`「${x.c}」：聖經裏沒有直接相關的詞語。`); return; }
       if (s.conn) {
         const nx = x.src[1];
@@ -96,18 +112,43 @@
       paras.push(t.replace(/。。/g, '。') + (/[。」）]$/.test(t) ? '' : '。'));
     });
     const cc = [...given];
-    if (!whole && cc.length === 2 && CONN()[cc[0]] && chars[1].src[0] && !chars[1].src[0].conn && CONN()[cc[0]][5] !== 'post') paras.push(`兩個字合起來是「${CONN()[cc[0]][1].replace('{t}', chars[1].src[0].zh)}」。`);
+    const word = (x) => (x.src[0] && x.src[0].chr ? x.src[0].m.split('、')[0] : x.src[0] ? x.src[0].zh : x.c);
+    let joined = '';
+    if (!whole && cc.length === 2 && CONN()[cc[0]] && !CHD()[cc[0]] && chars[1].src[0] && !chars[1].src[0].conn && CONN()[cc[0]][5] !== 'post') {
+      joined = CONN()[cc[0]][1].replace('{t}', word(chars[1]));
+      paras.push(`兩個字合起來是「${joined}」。`);
+    }
     if (homo && homoSrc) paras.push(`兩個字合起來，讀起來像「${homo.w}」${homoSrc.rv[0] ? `：「${homoSrc.rv[0].gloss}」（${homoSrc.rv[0].ref}）` : '。'}`);
     if (bad) paras.push(`提醒：「${given}」的讀音和「${bad.w}」相同，取名時可以留意。`);
-    if (top.length) {
-      const ph = top.map((t) => ECON[t]);
-      const last = ph.length > 1 ? ph.slice(0, -1).join('、') + '，並且' + ph[ph.length - 1] : ph[0];
-      paras.push(`在神的經綸裏，神願意把祂自己作生命分賜到人裏面，使人成為祂的彰顯。這個名字盼望孩子${last}，至終被建造在召會中，為著新耶路撒冷的彰顯。`);
-    }
+    // 結語：先說這個名字盼望孩子成為怎樣的人（用每個字自己的意思），再接上相符的神經綸中心思想（經文已比對恢復本）
+    const E = (kw().CH && kw().CH.e) || {};
+    const wishOf = (x) => { const s0 = x.src[0]; if (!s0) return ''; if (s0.chr) return s0.wish; const t = (s0.tags || []).find((g) => ECON[g]); return t ? ECON[t] : ''; };
+    // 「其、以、主」這類組字用的字已由「合起來」的片語說明，不再另外套上意義
+    const body = joined ? chars.slice(1) : chars;
+    const wishes = whole ? [] : [...new Set(body.map(wishOf).filter(Boolean))];
+    const homoTag = homoSrc ? (homoSrc.tags.split(' ').find((g) => E[g] && ECON[g]) || '') : '';
+    if (homoTag && !wishes.includes(ECON[homoTag])) wishes.push(ECON[homoTag]);
+    const say = (w) => (w.length > 1 ? w.slice(0, -1).join('，') + '，也' + w[w.length - 1] : w[0]);
+    const end = [];
+    if (joined && wishes.length) end.push(`「${given}」是「${joined}」，盼望孩子${say(wishes)}。`);
+    else if (wishes.length) end.push(`「${given}」這個名字，盼望孩子${say(wishes)}。`);
+    else if (whole && top[0] && ECON[top[0]]) end.push(`「${given}」這個名字，盼望孩子${ECON[top[0]]}。`);
+    // 每個字最主要的意義各取一個；整個名字是聖經詞語時，用它的意義
+    const etags = [];
+    const firstTag = (arr) => (arr || []).find((g) => E[g] && !etags.includes(g));
+    if (whole) { const t = firstTag(whole.tags) || firstTag(top); if (t) etags.push(t); }
+    else body.forEach((x) => { const t = firstTag(x.src[0] && x.src[0].tags); if (t && etags.length < 2) etags.push(t); });
+    if (homoTag && !etags.includes(homoTag)) { if (etags.length >= 2) etags.pop(); etags.push(homoTag); }
+    if (!etags.length && (whole || wishes.length)) { const t = firstTag(top); if (t) etags.push(t); }
+    etags.forEach((t) => end.push(E[t][0].replace(/。$/, '') + `（${E[t][1]}）。`));
+    if (end.length) paras.push(end.join(''));
+    else if (!whole) paras.push(`「${given}」的字義很美，但聖經裏沒有直接相關的經文和註解，這裏就不勉強附會。`);
+    const econRefs = etags.map((t) => ({ zh: E[t][1], m: E[t][0].replace(/^.*?「([^」]+)」.*$/, '「$1」'), refs: E[t][1], k: kw().kOf(E[t][2]), rv: [], tags: [], label: '結語經文' }));
     const srcs = [];
     if (whole) srcs.push({ ...whole, label: whole.kind });
-    if (!whole) chars.forEach((x) => x.src.forEach((s) => { if (!s.conn && !srcs.some((y) => y.zh === s.zh)) srcs.push({ ...s, label: `「${x.c}」` }); }));
+    if (!whole) chars.forEach((x) => x.src.forEach((s) => { if (!s.conn && !(s.chr && !s.vt) && !srcs.some((y) => y.zh === s.zh)) srcs.push({ ...s, label: `「${x.c}」` }); }));
     if (homoSrc && !srcs.some((y) => y.zh === homoSrc.zh)) srcs.push(homoSrc);
+    econRefs.forEach((e) => { if (!srcs.some((y) => y.refs === e.refs)) srcs.push(e); });
     const marks = window.pinyinPro ? window.pinyinPro.pinyin(sur + given, { surname: 'head', type: 'array' }).join(' ') : '';
     return { sur, given, full: sur + given, marks, paras, srcs, top };
   }
@@ -116,7 +157,7 @@
     const rv = (s.rv || []).map((r) => `<div>「${esc(r.gloss)}」 <a href="${r.k ? RVURL(r.k[1], r.k[2]) : '#'}" target="_blank" rel="noopener">${esc(r.ref)}</a></div>`).join('');
     const ref = s.k ? `<a href="${ibLink([s.refs, s.k[0], s.k[1], s.k[2], s.k[3]])}" target="_blank" rel="noopener">📖 ${esc(String(s.refs).split('；')[0])}</a>` : '';
     return `<div class="src"><div class="src-h">${s.label ? `<span class="tag">${esc(s.label)}</span> ` : ''}<b>${esc(s.zh)}</b>${s.o ? `　<span class="orig">${origHTML(s.o)}</span>` : ''}</div>
-${s.t || s.en ? `<div class="tr">${esc(s.t || '')}　${esc(s.en || '')}</div>` : ''}${s.m ? `<div>${esc(s.m)}</div>` : ''}
+${s.t || s.en ? `<div class="tr">${esc(s.t || '')}　${esc(s.en || '')}</div>` : ''}${s.m ? `<div>${esc(s.m)}</div>` : ''}${s.vt ? `<div class="vt">「${esc(s.vt.replace(/^…[，。；、：]+/, '…'))}」</div>` : ''}
 ${rv ? `<div class="rv">${rv}</div>` : ''}${ref ? `<div class="refs">${ref}</div>` : ''}</div>`;
   }
   function cardHTML(r) {
@@ -128,7 +169,7 @@ ${rv ? `<div class="rv">${rv}</div>` : ''}${ref ? `<div class="refs">${ref}</div
 <div class="acts"><button type="button" class="act" data-meanact="copy">📋 複製</button><button type="button" class="act" data-meanact="shot">📷 存成圖片</button><button type="button" class="act line" data-meanact="line">分享到 LINE</button></div>
 </div>`;
   }
-  const text = (r) => `${r.full}（${r.marks}）的屬靈意義\n\n` + r.paras.join('\n') + '\n\n出處：' + r.srcs.map((s) => `${s.zh}${s.rv && s.rv[0] ? '（' + s.rv[0].ref + '）' : s.refs ? '（' + s.refs + '）' : ''}`).join('、');
+  const text = (r) => `${r.full}（${r.marks}）的屬靈意義\n\n` + r.paras.join('\n') + '\n\n出處：' + [...new Set(r.srcs.flatMap((s) => [s.refs, s.rv && s.rv[0] && s.rv[0].ref]).filter(Boolean))].join('、');
   function shotHTML(r) {
     return `<div class="shot"><div class="s-cn" style="justify-content:center">${[...r.full].map((c) => `<span class="blk cnb">${esc(c)}</span>`).join('')}</div>
 <div class="s-zh" style="text-align:center;font-family:var(--en);font-weight:400;color:var(--plum-2);font-size:22px">${esc(r.marks)}</div>

@@ -2,14 +2,17 @@
    資料 data/terms.json（source/build_terms.py 從恢復本全部註解整理）：{詞語: {g:[意義標籤], s:[[註解出處, 句子]], v:[經節, [書,章,節]], p:'qi4 min3'（兩字詞）, bad:1（含不好的字）}} */
 (function () {
   'use strict';
-  let T = null, loading = null;
+  let T = null, CH = null, loading = null; // CH：名字常用字的字義、經文、註解（data/chars.json，source/build_chars.py）
   const STOP = new Set('孩子 希望 成為 一生 一個 可以 能夠 願意 想要 父母 寶寶 生下 就是 我們 他們 自己 這個 那個 這樣 因為 所以 一樣 一直 都是 也是 不是 還是 已經 時候 地方 一起 喜歡 覺得 知道 認識 小孩 女兒 兒子 哥哥 姊姊 弟弟 妹妹 名字 中文 英文 意思 意義'.split(' '));
   // 不適合用在名字裏的字
   // 出於敬畏，「神、主、耶、穌、基、督、聖、靈」不拿來組新名字（整理好的常見名字如「主恩」除外）
   const BAD = '神耶穌基督聖罪死惡魔鬼污淫偶殺敗毒病苦刑咒詛害災禍敵亡痲瘋盜姦謊詐怒恨墮邪暗獸屍墳糞醉牢囚哀哭喪痛傷損滅毀蛇蠍狼豬狗蟲蛆膿骸棺葬亂罰懲咎惱愁憂悲淚困窮賤奴婢娼妓瞎瘸啞聾癱貪妒驕狂傲蠢愚笨懶的了是在和與就也而並要有為把被這那我你他們之於向從對將所不都又或及但即乃凡每此該已嗎呢吧啊';
   const load = () => {
     if (T) return Promise.resolve(T);
-    if (!loading) loading = fetch('data/terms.json?v=18').then((r) => r.json()).then((d) => (T = d)).catch(() => (T = {}));
+    if (!loading) loading = Promise.all([
+      fetch('data/terms.json?v=22').then((r) => r.json()).then((d) => (T = d)).catch(() => (T = {})),
+      fetch('data/chars.json?v=22').then((r) => r.json()).then((d) => (CH = d)).catch(() => (CH = { c: {}, e: {} })),
+    ]).then(() => T);
     return loading;
   };
 
@@ -98,5 +101,5 @@
   }
   const okChar = (c) => /[一-鿿]/.test(c) && !BAD.includes(c);
 
-  window.BN.kw = { load, keywords, nameChars, tagsOf, charTerms, homophones, okChar, refK, kOf, src, get T() { return T; } };
+  window.BN.kw = { load, keywords, nameChars, tagsOf, charTerms, homophones, okChar, refK, kOf, src, get T() { return T; }, get CH() { return CH; } };
 })();
