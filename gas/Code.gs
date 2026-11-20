@@ -63,6 +63,8 @@ function doGet(e) {
     try { sheet_().appendRow([new Date(), n, g, top, '']); } finally { lock.releaseLock(); }
     return out_({ ok: true });
   }
+  if (p.a === 'ev') return out_(event_(p));
+  if (p.a === 'hot') return out_(hot_());
   const s = sheet_(), last = s.getLastRow();
   if (last < 2) return out_({ items: [] });
   const k = Math.min(last - 1, 1500);
@@ -106,6 +108,7 @@ function doPost(e) {
 }
 /** 刪除 30 天以前的分享圖片（每天自動執行） */
 function cleanImages() {
+  try { pruneHot(); } catch (e) {}
   const limit = Date.now() - 30 * 864e5, files = imgFolder_().getFiles();
   while (files.hasNext()) { const f = files.next(); if (f.getDateCreated().getTime() < limit) f.setTrashed(true); }
 }
@@ -114,4 +117,71 @@ function setupImages() {
   imgFolder_();
   ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'cleanImages'; }).forEach(function (t) { ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('cleanImages').timeBased().everyDays(1).atHour(4).create();
+}
+
+/* ---------- 熱門的聖經英文名字：記錄大家推薦、點開、複製、存圖、分享的次數 ----------
+ * GET ?a=ev&ev=rec&ids=David:1,Ruth:2   推薦結果的 TOP 10（含名次）
+ * GET ?a=ev&ev=open|copy|shot|line&ids=David
+ * GET ?a=hot → 近 90 天熱度最高的 40 個名字 {items:[{id,s,rec,open,act}]}（快取 10 分鐘）
+ * 熱度 = Σ 權重 × 時間係數；時間係數 = 0.5^(天數/30)（30 天前的一次只算一半），90 天以前不算。
+ *   推薦進 TOP 10：第 1 名 3 分、第 2–3 名 2 分、其他 1 分
+ *   點開看詳細 3 分、複製 4 分、存成圖片 5 分、分享到 LINE 6 分
+ * 網頁端同一個人、同一個名字、同一種動作，一天只記一次。工作表「名字熱度」可直接查看。 */
+const HOT = '名字熱度';
+const EV_W = { open: 3, copy: 4, shot: 5, line: 6 };
+function hotSheet_() {
+  const ss = book_();
+  let s = ss.getSheetByName(HOT);
+  if (!s) { s = ss.insertSheet(HOT); s.appendRow(['時間', '英文名字', '動作', '分數']); s.setFrozenRows(1); s.getRange('1:1').setFontWeight('bold'); }
+  return s;
+}
+function event_(p) {
+  const ev = String(p.ev || '');
+  if (ev !== 'rec' && !EV_W[ev]) return { ok: false };
+  const ids = String(p.ids || '').split(',').slice(0, 10).map(function (x) {
+    const m = x.match(/^([A-Za-z][A-Za-z\- ]{0,29})(?::(\d{1,2}))?$/);
+    if (!m) return null;
+    const rank = Number(m[2] || 0);
+    return [m[1], ev === 'rec' ? (rank === 1 ? 3 : rank <= 3 ? 2 : 1) : EV_W[ev]];
+  }).filter(Boolean);
+  if (!ids.length) return { ok: false };
+  const cache = CacheService.getScriptCache(), key = 'ev' + Math.floor(Date.now() / 60000);
+  const n = Number(cache.get(key) || 0);
+  if (n >= 120) return { ok: false, error: 'busy' };
+  cache.put(key, String(n + 1), 120);
+  const now = new Date();
+  const lock = LockService.getScriptLock(); lock.waitLock(5000);
+  try { const s = hotSheet_(); s.getRange(s.getLastRow() + 1, 1, ids.length, 4).setValues(ids.map(function (x) { return [now, x[0], ev, x[1]]; })); }
+  finally { lock.releaseLock(); }
+  return { ok: true };
+}
+function hot_() {
+  const cache = CacheService.getScriptCache(), c = cache.get('hot');
+  if (c) return JSON.parse(c);
+  const s = hotSheet_(), last = s.getLastRow();
+  const res = { items: [], at: new Date().toISOString() };
+  if (last >= 2) {
+    const k = Math.min(last - 1, 30000), rows = s.getRange(last - k + 1, 1, k, 4).getValues(), now = Date.now(), map = {};
+    rows.forEach(function (r) {
+      const days = (now - new Date(r[0]).getTime()) / 864e5;
+      if (!(days >= 0 && days <= 90)) return;
+      const id = String(r[1]), ev = String(r[2]), w = Number(r[3]) * Math.pow(0.5, days / 30);
+      const m = map[id] || (map[id] = { id: id, s: 0, rec: 0, open: 0, act: 0 });
+      m.s += w;
+      if (ev === 'rec') m.rec++; else if (ev === 'open') m.open++; else m.act++;
+    });
+    res.items = Object.keys(map).map(function (x) { const m = map[x]; m.s = Math.round(m.s * 10) / 10; return m; })
+      .sort(function (a, b) { return b.s - a.s; }).slice(0, 40);
+  }
+  cache.put('hot', JSON.stringify(res), 600);
+  return res;
+}
+/** 刪除 120 天以前的熱度紀錄（每天由 cleanImages 一併執行） */
+function pruneHot() {
+  const s = hotSheet_(), last = s.getLastRow();
+  if (last < 2) return;
+  const limit = Date.now() - 120 * 864e5, vals = s.getRange(2, 1, last - 1, 1).getValues();
+  let n = 0;
+  while (n < vals.length && new Date(vals[n][0]).getTime() < limit) n++;
+  if (n) s.deleteRows(2, n);
 }
