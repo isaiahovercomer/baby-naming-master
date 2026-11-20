@@ -58,40 +58,47 @@ button,input,textarea,select{font:inherit;color:inherit}
 h1{font-size:34px;line-height:1.35;margin:6px 0 4px;letter-spacing:.06em;font-weight:700}
 .sub{color:var(--plum-2);margin:0 auto;max-width:30em;font-size:17px}
 
-/* ---------- 恢復本註解說明 ---------- */
-.why{margin:26px 0 8px;padding:20px 20px 10px;background:#fff;border-radius:22px 22px 22px 6px;border:1.5px solid var(--line)}
-.why h2{font-size:22px;margin:0 0 6px}
-.why p.lead{margin:0 0 10px;color:var(--plum-2);font-size:16px}
+/* ---------- 恢復本註解說明（次要，安靜一點） ---------- */
+.why{margin:22px 0 8px;padding:4px 4px 0}
+.why h2{font-size:17px;margin:0 0 2px;color:var(--plum-2);font-weight:700}
+.why p.lead{margin:0 0 8px;color:var(--plum-2);font-size:15px}
 .quotes{list-style:none;margin:0;padding:0}
-.quotes li{padding:12px 0 12px 16px;border-left:4px solid var(--blush);margin:0 0 10px}
-.quotes li:nth-child(2n){border-color:var(--sky)}
-.quotes li:nth-child(3n){border-color:var(--butter)}
-.quotes q{quotes:"「" "」"}
-.quotes .who{display:block;font-size:14px;color:var(--plum-2);margin-top:2px}
+.quotes li{padding:4px 0 4px 12px;border-left:3px solid var(--line);margin:0 0 8px;font-size:15px;color:var(--plum-2);line-height:1.7}
+.quotes q{quotes:"「" "」";color:var(--plum)}
+.quotes .who{display:block;font-size:13px;color:var(--plum-2);margin-top:1px}
+.quotes .who a{color:var(--plum-2)}
 .more-q{display:none}
 .why.open .more-q{display:list-item}
-.ghost{background:none;border:0;color:var(--berry-d);padding:6px 0 10px;cursor:pointer;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+.ghost{background:none;border:0;color:var(--plum-2);padding:2px 0 8px;cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:4px}
 
-/* ---------- 問卷 ---------- */
-.ask{margin:26px 0;padding:22px 20px;background:linear-gradient(#fff,#fff) padding-box;border-radius:22px;border:1.5px solid var(--line)}
-.ask h2{font-size:24px;margin:0 0 4px}
-.q{margin:20px 0 0}
-.q label,.q .lbl{display:block;font-weight:700;margin-bottom:6px}
-.q small{display:block;color:var(--plum-2);font-weight:400;font-size:15px;line-height:1.5;margin-top:-2px;margin-bottom:6px}
+/* ---------- 問卷（主要功能，最顯眼） ---------- */
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:12px 26px;border-radius:16px;background:var(--berry);color:#fff;
+  text-decoration:none;font-size:19px;font-weight:700;letter-spacing:.08em;box-shadow:0 4px 0 var(--berry-d)}
+.cta:active{translate:0 2px;box-shadow:0 2px 0 var(--berry-d)}
+.ask{margin:24px 0 26px;background:#fff;border-radius:26px;border:3px solid var(--berry);box-shadow:0 8px 0 var(--blush),0 14px 30px rgba(194,79,120,.18);overflow:hidden;scroll-margin-top:12px}
+.ask-head{background:var(--blush);padding:18px 20px 16px;display:flex;align-items:center;gap:14px}
+.ask-head .ico{flex:none;width:52px;height:54px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:30px;rotate:-4deg;box-shadow:0 3px 0 rgba(75,51,73,.15)}
+.ask h2{font-size:27px;margin:0;line-height:1.3;color:var(--plum)}
+.ask-head p{margin:2px 0 0;font-size:15px;color:var(--plum)}
+#f{padding:4px 20px 22px}
+.q{margin:22px 0 0}
+.q label,.q .lbl{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;margin-bottom:6px}
+.qn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--plum);color:#fff;display:grid;place-items:center;font:600 16px/1 var(--en)}
+.q small{display:block;color:var(--plum-2);font-weight:400;font-size:15px;line-height:1.5;margin:-2px 0 8px 40px}
 .inp{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--milk);font-size:18px}
 .inp:focus{border-color:var(--berry);outline:none;background:#fff}
 textarea.inp{min-height:84px;resize:vertical;line-height:1.6}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label{display:block;text-align:center;padding:12px 6px;border-radius:14px;border:2px solid var(--line);background:var(--milk);cursor:pointer;font-weight:400;margin:0}
+.seg label{display:block;text-align:center;padding:12px 6px;border-radius:14px;border:2px solid var(--line);background:var(--milk);cursor:pointer;font-weight:400;font-size:17px;margin:0}
 .seg input:checked+label{border-color:var(--plum);background:#fff;font-weight:700;box-shadow:0 3px 0 var(--line)}
 .seg input:focus-visible+label{outline:3px solid var(--berry);outline-offset:2px}
 .seg .boy{background:#EEF6FC}.seg .girl{background:#FDEFF2}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;font-size:15px;cursor:pointer}
 .chip.on{background:var(--plum);border-color:var(--plum);color:#fff}
-.go{display:block;width:100%;margin-top:24px;padding:15px;border:0;border-radius:16px;background:var(--berry);color:#fff;font-size:20px;font-weight:700;letter-spacing:.1em;cursor:pointer;box-shadow:0 4px 0 var(--berry-d)}
-.go:active{translate:0 2px;box-shadow:0 2px 0 var(--berry-d)}
+.go{display:block;width:100%;margin-top:26px;padding:16px;border:0;border-radius:16px;background:var(--berry);color:#fff;font-size:21px;font-weight:700;letter-spacing:.12em;cursor:pointer;box-shadow:0 5px 0 var(--berry-d)}
+.go:active{translate:0 2px;box-shadow:0 3px 0 var(--berry-d)}
 .err{color:var(--berry-d);font-size:15px;margin:8px 0 0;min-height:1.2em}
 
 /* ---------- TOP 10 ---------- */
@@ -191,6 +198,10 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
 
 @media (max-width:420px){
   body{font-size:17px}
+  .ask h2{font-size:23px}
+  .ask-head{padding:14px 16px}
+  #f{padding:2px 16px 18px}
+  .q small{margin-left:0}
   .topnav{padding:10px 12px;gap:6px}
   .home{font-size:17px;gap:7px}
   .home-ico{width:32px;height:34px;font-size:19px}
