@@ -193,4 +193,5 @@
 
   window.BN.recommend = recommend;
   window.BN.VISION_TAGS = Object.keys(VISION);
+  window.BN.detect = { vision: (t) => detect(t, VISION), traits: (t) => detect(t, TRAITS), VISION, TRAITS };
 })();
