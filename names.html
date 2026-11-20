@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>名字資料庫・主恢復寶寶英文名字</title>
+<meta name="description" content="聖經人名、地名、神的名與原文字詞，附希伯來文／希臘文、字義、恢復本註解與經節。">
+<meta name="theme-color" content="#FFF7F8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='12' width='84' height='80' rx='16' fill='%23F7CBD3'/><text x='50' y='72' font-size='58' text-anchor='middle' font-family='Arial Rounded MT Bold,Arial' fill='%234B3349'>B</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="topnav"><a href="./">寶寶英文名字</a><nav><a href="names.html" class="cur">名字資料庫</a><a href="https://isaiahovercomer.github.io/interlinear-bible/" target="_blank" rel="noopener">原文聖經</a></nav></div>
+<main class="wrap">
+  <div class="dbhead">
+    <h1>名字資料庫</h1>
+    <p>新舊約人名、地名、神的名與原文字詞，每一筆都有原文、字義和經節；有恢復本註解解明的，一併列出。</p>
+  </div>
+  <div class="sbox">
+    <input id="q" class="inp" type="search" placeholder="搜尋：以撒、Hannah、恩典、創17、אברהם" autocomplete="off" aria-label="搜尋名字">
+    <div class="filters" id="cats" aria-label="分類"></div>
+    <div class="filters" id="more" aria-label="篩選">
+      <button type="button" class="chip" data-f="M">男孩名</button>
+      <button type="button" class="chip" data-f="F">女孩名</button>
+      <button type="button" class="chip" data-f="baby">適合當寶寶名字</button>
+      <button type="button" class="chip" data-f="rv">有恢復本註解</button>
+      <button type="button" class="chip" data-f="new">本站補入</button>
+    </div>
+  </div>
+  <div class="count" id="count" aria-live="polite"></div>
+  <div class="list" id="list"></div>
+  <button type="button" class="loadmore" id="loadmore" hidden>再顯示 60 筆</button>
+
+  <section class="note-box">
+    <h3>資料來源與補入說明</h3>
+    以<a href="https://boaz1230620-svg.github.io/BoazLiu1230/bible-dictionary/" target="_blank" rel="noopener">聖經名字字義辭典</a>的 564 個條目為基礎，逐條比對聖經恢復本全部約一萬六千條註解，找出解明名字意義的註解附在條目下。辭典沒有收錄、但恢復本註解有解明的名字，以「恢復本註解補入」標示；另為寶寶取名補充了一些好聽的聖經名字，以「名字補充」標示。
+    辭典用字和恢復本譯名不同的（例如「西拉非哈」，恢復本作「西羅非哈」），在字義後註明恢復本譯名。點「📖 經節」會開啟原文對照聖經；點恢復本註解的出處會開啟網上聖經恢復本該章。
+  </section>
+</main>
+<footer>
+  字義參考聖經恢復本註解與聖經名字字義辭典；恢復本註解引文版權屬臺灣福音書房。<br>
+  <a href="./">回到寶寶英文名字推薦</a>
+</footer>
+
+<script src="data/names.js"></script>
+<script src="vendor/html2canvas.min.js" defer></script>
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  const { N, CATS, cardHTML, bindCards, primaryEn } = window.BN;
+  const ORDER = ['op', 'np', 'ol', 'nl', 'g', 'w'];
+  const strip = (s) => (s || '').normalize('NFD').replace(/[̀-֑ͯ-ׇ’‘ʼʻ'\-·]/g, '').replace(/ς/g, 'σ').toLowerCase();
+  N.forEach((n) => { n._k = strip([n.zh, n.rvzh, n.o, n.t, n.en, n.alt, n.m, n.refs, n.note, n.story, n.tags, (n.rv || []).map((r) => r.ref + r.gloss).join(' ')].join(' ')); });
+  let cat = 'all'; const flags = new Set(); let shown = 60;
+  const cats = document.getElementById('cats'), list = document.getElementById('list'), cnt = document.getElementById('count'), q = document.getElementById('q'), lm = document.getElementById('loadmore');
+  function renderCats() {
+    cats.innerHTML = [['all', '全部', N.length]].concat(ORDER.map((c) => [c, CATS[c], N.filter((n) => n.c === c).length]))
+      .map(([c, t, k]) => `<button type="button" class="chip${c === cat ? ' on' : ''}" data-c="${c}" aria-pressed="${c === cat}">${t} ${k}</button>`).join('');
+  }
+  function results() {
+    const keys = strip(q.value.trim()).split(/\s+/).filter(Boolean);
+    let r = N.filter((n) => (cat === 'all' || n.c === cat) && keys.every((k) => n._k.includes(k)));
+    if (flags.has('M')) r = r.filter((n) => n.g === 'M' || n.g === 'U');
+    if (flags.has('F')) r = r.filter((n) => n.g === 'F' || n.g === 'U');
+    if (flags.has('baby')) r = r.filter((n) => n.g && !n.avoid);
+    if (flags.has('rv')) r = r.filter((n) => n.rv);
+    if (flags.has('new')) r = r.filter((n) => n.src !== 'dict');
+    if (keys.length) {
+      const sc = (n) => { const nm = strip([n.zh, n.en, n.alt, n.o, n.t].join(' ')); return keys.reduce((s, k) => s + (strip(n.zh.replace(/（.*?）/g, '')) === k || strip(primaryEn(n)) === k ? 10 : nm.includes(k) ? 5 : 1), 0); };
+      r.sort((a, b) => sc(b) - sc(a));
+    }
+    return r;
+  }
+  function render() {
+    const r = results();
+    cnt.textContent = `共 ${r.length} 筆` + (q.value.trim() ? `（搜尋「${q.value.trim()}」）` : '');
+    list.innerHTML = r.length ? r.slice(0, shown).map((n) => cardHTML(n, { showCat: true })).join('') : '<div class="empty">找不到符合的名字。試試英文、原文或字義，例如「light」或「光」。</div>';
+    lm.hidden = r.length <= shown;
+  }
+  cats.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; shown = 60; renderCats(); render(); });
+  document.getElementById('more').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    const f = b.dataset.f;
+    if (flags.has(f)) flags.delete(f); else { flags.add(f); if (f === 'M') flags.delete('F'); if (f === 'F') flags.delete('M'); }
+    document.querySelectorAll('#more .chip').forEach((c) => { c.classList.toggle('on', flags.has(c.dataset.f)); c.setAttribute('aria-pressed', flags.has(c.dataset.f)); });
+    shown = 60; render();
+  });
+  lm.addEventListener('click', () => { shown += 60; render(); });
+  let t; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = 60; render(); const u = new URL(location); q.value ? u.searchParams.set('q', q.value) : u.searchParams.delete('q'); history.replaceState(null, '', u); }, 150); });
+  const p = new URLSearchParams(location.search).get('q'); if (p) q.value = p;
+  bindCards(list);
+  renderCats(); render();
+})();
+</script>
+</body>
+</html>

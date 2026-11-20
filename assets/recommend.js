@@ -1,0 +1,172 @@
+/* 推薦引擎：性別 15、發音 30、異象與期望 30、個性外貌 15、好唸常用 10；沒填的項目不計，最後換算成 0~100 */
+(function () {
+  'use strict';
+  const { N, primaryEn } = window.BN;
+
+  // 期望詞彙：標籤 → 使用者可能寫的字
+  const VISION = {
+    平安: ['平安', '和平', '安穩', '平靜', '安定', '安寧', 'peace'], 喜樂: ['喜樂', '快樂', '開心', '歡喜', '喜悅', '歡樂', 'joy'],
+    恩典: ['恩典', '恩惠', '恩寵', '蒙恩', '施恩', 'grace'], 憐憫: ['憐憫', '憐恤', '慈悲', '同情'], 愛: ['蒙愛', '被愛', '愛主', '愛人', '愛神', '有愛', '愛心'],
+    信心: ['信心', '相信', '信靠', '信仰', '信主'], 盼望: ['盼望', '希望', '期待', '應許'], 智慧: ['智慧', '聰明', '明白', '悟性', '有知識', '學問'],
+    光: ['光', '明亮', '照亮', '光明', '發光', '照耀'], 生命: ['生命', '活力', '健康', '活潑的生命', '長大', '成長'], 救恩: ['救恩', '拯救', '得救', '救主'],
+    讚美: ['讚美', '頌讚', '歌唱', '唱詩', '詩歌'], 敬拜: ['敬拜', '事奉神', '奉獻', '愛神'], 禱告: ['禱告', '祈禱', '呼求', '代禱'],
+    聽見: ['聽見', '垂聽', '聽話', '順服'], 記念: ['記念', '紀念', '不忘'], 祝福: ['祝福', '福分', '蒙福', '有福', '賜福'], 加增: ['加增', '繁衍', '興旺', '擴張', '多結果子'],
+    恩賜: ['恩賜', '賞賜', '禮物', '神所賜', '賜予', '禮物'], 幫助: ['幫助', '扶持', '助人', '幫助人'], 安慰: ['安慰', '鼓勵', '勸慰', '體貼'],
+    勇敢: ['勇敢', '勇氣', '膽量', '剛強壯膽', '不怕', '勇士'], 力量: ['力量', '剛強', '有力', '堅強', '能力', '強壯'], 得勝: ['得勝', '勝利', '得勝者', '剛強'],
+    君王: ['君王', '作王', '王', '掌權', '國度'], 尊貴: ['尊貴', '高貴', '公主', '王子', '尊榮', '榮耀'], 公義: ['公義', '正直', '公平', '正義'],
+    聖潔: ['聖潔', '聖別', '分別為聖'], 純潔: ['純潔', '單純', '清潔', '純真', '潔白'], 忠信: ['忠信', '忠心', '可靠', '信實', '守信'],
+    謙卑: ['謙卑', '謙和', '謙虛'], 溫柔: ['溫柔', '柔和', '溫和', '溫順'], 美麗: ['美麗', '漂亮', '美好', '俊美', '可愛', '美貌'],
+    寶貴: ['寶貴', '珍貴', '寶石', '珍愛', '寶貝'], 建造: ['建造', '建立', '召會', '教會', '建殿'], 服事: ['服事', '服務', '事奉', '勞苦', '勤勞'],
+    傳福音: ['傳福音', '福音', '帶人得救'], 申言: ['申言', '說神的話', '先知', '話語'], 領袖: ['領袖', '帶領', '領導'], 神同在: ['神同在', '與神同行', '同在', '神的家', '與主同行'],
+    安息: ['安息', '休息', '安歇'], 變化: ['變化', '更新', '新人', '改變'], 新生: ['新生', '重生', '新的開始', '萌芽'], 笑: ['喜笑', '歡笑', '笑聲'],
+    星: ['星', '星星', '星辰'], 自然: ['自然', '花', '樹', '園子'], 豐盛: ['豐盛', '豐富', '富足', '豐收', '肥美'], 自由: ['自由', '釋放'],
+    友誼: ['友誼', '朋友', '友情', '交通', '同心', '合一'], 敬畏神: ['敬畏神', '敬畏', '敬虔', '虔誠', '尊敬神'], 屬神: ['屬神', '神的兒女', '神的百姓', '歸神'],
+    真理: ['真理', '真實', '誠實', '神的話', '聖經'], 堅定: ['堅定', '穩固', '恆久', '持守', '堅持'], 甘甜: ['甘甜', '香氣', '甜美', '甜'], 長壽: ['長壽', '長命'],
+    醫治: ['醫治', '健康', '痊癒'], 和睦: ['和睦', '和好', '和諧'], 慷慨: ['慷慨', '樂捐', '大方', '分享'], 異象: ['異象', '看見', '啟示'],
+  };
+  // 個性外貌詞彙
+  const TRAITS = {
+    活潑: ['活潑', '好動', '調皮', '精力'], 愛笑: ['愛笑', '笑咪咪', '開朗', '笑容'], 開朗: ['開朗', '外向', '陽光'], 安靜: ['安靜', '文靜', '乖巧', '內向', '沉穩'],
+    溫柔: ['溫柔', '溫和', '柔和', '貼心'], 勇敢: ['勇敢', '膽大', '不怕'], 堅強: ['堅強', '堅毅', '有韌性', '倔強'], 聰明: ['聰明', '機靈', '伶俐', '反應快'],
+    好學: ['好學', '愛讀書', '好奇'], 領導: ['領導', '有主見', '帶頭'], 有愛心: ['愛心', '善良', '有愛心'], 熱心: ['熱心', '熱情', '熱忱'],
+    細心: ['細心', '仔細', '專注'], 創意: ['創意', '手巧', '愛畫畫', '藝術'], 手巧: ['手巧', '動手做'], 音樂: ['音樂', '愛唱歌', '唱歌', '樂器'],
+    運動: ['運動', '跑跳', '敏捷'], 健壯: ['健壯', '壯', '強壯', '頭好壯壯', '大隻'], 高大: ['高大', '高', '長得高'], 嬌小: ['嬌小', '小隻', '迷你', '小小的'],
+    漂亮: ['漂亮', '美麗', '美'], 帥氣: ['帥氣', '帥', '英俊'], 紅潤: ['紅潤', '紅通通', '臉紅', '面色光紅'], 紅髮: ['紅髮', '紅頭髮'],
+    捲髮: ['捲髮', '自然捲'], 長髮: ['頭髮多', '毛髮多', '長頭髮'], 眼睛美: ['大眼睛', '眼睛', '雙眼皮', '眼睛美'], 可愛: ['可愛', '萌'],
+    雙胞胎: ['雙胞胎', '雙生', '龍鳳胎'], 長子: ['長子', '老大', '第一胎', '頭胎', '長女'], 次子: ['老二', '第二胎', '次子', '次女'], 么兒: ['老么', '么兒', '最小'],
+    晚生: ['晚生', '高齡', '年紀大才生'], 盼望已久: ['盼望已久', '求來的', '等了很久', '不孕', '禱告來的', '試管'], 忠心: ['忠心', '可靠'], 誠實: ['誠實', '老實'],
+    慷慨: ['慷慨', '大方'], 喜歡大自然: ['大自然', '戶外', '花草'], 勤勞: ['勤勞', '勤快', '認真'], 口才: ['口才', '愛說話', '會說話'],
+  };
+
+  function detect(text, dict) {
+    const hit = [];
+    if (!text) return hit;
+    const t = text.toLowerCase();
+    for (const [tag, words] of Object.entries(dict)) if (words.some((w) => t.includes(w))) hit.push(tag);
+    return hit;
+  }
+
+  // ---------- 發音 ----------
+  const INITS = ['zh', 'ch', 'sh', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'r', 'z', 'c', 's', 'y', 'w'];
+  const IGROUP = { b: 'b', p: 'b', d: 'd', t: 'd', g: 'g', k: 'g', j: 'j', zh: 'j', z: 'j', q: 'q', ch: 'q', c: 'q', x: 'x', sh: 'x', s: 'x', l: 'l', r: 'l', n: 'n', m: 'm', f: 'f', h: 'h', y: '', w: '', '': '' };
+  function split(s) {
+    s = s.toLowerCase().replace(/ü|v/g, 'u');
+    const i = INITS.find((x) => s.startsWith(x)) || '';
+    let f = s.slice(i.length);
+    if (i === 'y' && !/^[aeiou]/.test(f)) f = 'i' + f;
+    if (i === 'w' && !/^[aeiou]/.test(f)) f = 'u' + f;
+    return { i, f };
+  }
+  const core = (f) => { const m = f.replace(/^[iu](?=[aeo])/, '').match(/[aeiou]/); return m ? m[0] : ''; };
+  const nasal = (f) => (f.endsWith('ng') ? 'ng' : f.endsWith('n') ? 'n' : '');
+  function sylSim(a, b) {
+    const A = split(a), B = split(b);
+    const si = A.i === '' && B.i === '' ? 0.8 : A.i === B.i ? 1 : IGROUP[A.i] === IGROUP[B.i] ? 0.6 : 0;
+    if (B.f === 'er' && A.f !== 'er') return 0;
+    const sf = A.f === B.f ? 1 : core(A.f) !== core(B.f) ? 0 : nasal(A.f) === nasal(B.f) ? 0.8 : 0.45;
+    const s = 0.45 * si + 0.55 * sf;
+    return sf ? s : s * 0.6;
+  }
+  function pronScore(given, py) {
+    if (!given.length || !py) return { s: 0 };
+    const E = py.split(/\s+/).filter(Boolean);
+    let best = { s: 0 };
+    // 英文名的頭兩個音節，對中文名的每一個字
+    given.forEach((g, gi) => {
+      E.slice(0, 2).forEach((e, ei) => {
+        const w = (gi === 0 ? 1 : 0.9) * (ei === 0 ? 1 : 0.8);
+        const s = sylSim(g, e) * w;
+        if (s > best.s) best = { s, g: gi, e };
+      });
+    });
+    // 兩字都對得上時加分
+    if (given.length > 1 && E.length > 1) {
+      const both = (sylSim(given[0], E[0]) + sylSim(given[1], E[1])) / 2;
+      if (both > best.s) best = { s: Math.min(1, both + 0.05), g: 0, e: E[0] + ' ' + E[1], both: true };
+    }
+    return best;
+  }
+
+  const DOUBLE = ['歐陽', '司馬', '上官', '諸葛', '東方', '張簡', '范姜', '司徒', '夏侯', '皇甫', '公孫', '慕容', '尉遲', '長孫', '令狐', '軒轅', '西門', '南宮', '端木', '獨孤', '呼延', '宇文', '鍾離', '澹臺', '左丘', '萬俟', '聞人', '太史', '申屠', '歐'];
+  function parseName(raw) {
+    const s = (raw || '').replace(/[^一-鿿]/g, '');
+    if (!s) return { given: '', py: [] };
+    let sur = '';
+    if (s.length >= 3) sur = DOUBLE.find((d) => d.length === 2 && s.startsWith(d)) || s[0];
+    else if (s.length === 2) sur = ''; // 兩個字當作名字（例如只填「恩慈」）；若是單名加姓，也能比對
+    const given = s.slice(sur.length);
+    const py = window.pinyinPro ? window.pinyinPro.pinyin(given, { toneType: 'none', type: 'array' }) : [];
+    return { sur, given, py };
+  }
+
+  const POP = [0, 4, 7, 10];
+  function recommend(q) {
+    const nm = parseName(q.name);
+    const wantV = detect(q.vision, VISION), wantT = detect(q.traits, TRAITS);
+    const traitAsV = detect(q.traits, VISION).filter((t) => !wantV.includes(t));
+    const usePron = nm.py.length > 0, useV = wantV.length > 0, useT = wantT.length + traitAsV.length > 0;
+    const max = 15 + 10 + (usePron ? 30 : 0) + (useV ? 30 : 0) + (useT ? 15 : 0);
+    const out = [];
+    for (const n of N) {
+      if (!n.g || n.avoid) continue;
+      if (q.gender !== 'A' && n.g !== 'U' && n.g !== q.gender) continue;
+      const reasons = [];
+      const en = primaryEn(n);
+      let pts = 0;
+      const gp = q.gender === 'A' ? 15 : n.g === q.gender ? 15 : 11;
+      pts += gp;
+      if (q.gender !== 'A') reasons.push(n.g === 'U' ? '男孩女孩都適用的名字' : `適合${q.gender === 'M' ? '男孩' : '女孩'}的名字`);
+
+      const text = [n.m, (n.rv || []).map((r) => r.gloss).join(' ')].join(' ');
+      const bare = n.zh.replace(/（.*?）/g, '');
+      const same = nm.given && bare.length >= 2 && (nm.given === bare || nm.given.includes(bare));
+      const tags = (n.tags || '').split(/\s+/), traits = (n.tr2 || '').split(/\s+/);
+      if (usePron) {
+        const p = same ? { s: 1 } : pronScore(nm.py, n.py);
+        pts += Math.round(30 * p.s) + (same ? 8 : 0);
+        if (same) reasons.push(`中文名「${nm.given}」就是聖經人名「${bare}」`);
+        else if (p.s >= 0.6) {
+          const ch = p.both ? nm.given.slice(0, 2) : nm.given[p.g];
+          const py = p.both ? nm.py.slice(0, 2).join(' ') : nm.py[p.g];
+          reasons.push(`英文發音（${en}）和「${ch}」（${py}）相近`);
+        }
+      }
+      if (useV) {
+        let hit = 0; const got = [];
+        for (const t of wantV) {
+          if (tags.includes(t)) { hit += 1; got.push(t); }
+          else if (VISION[t].some((w) => text.includes(w)) || text.includes(t)) { hit += 0.6; got.push(t); }
+        }
+        pts += Math.round(30 * Math.min(1, hit / Math.min(wantV.length, 3)));
+        if (got.length) reasons.push(`名字意義「${n.m}」呼應你們的期望：${got.join('、')}`);
+      }
+      if (useT) {
+        let hit = 0; const got = [];
+        for (const t of wantT) if (traits.includes(t) || tags.includes(t)) { hit += 1; got.push(t); }
+        for (const t of traitAsV) if (tags.includes(t)) { hit += 0.8; got.push(t); }
+        const den = Math.min(wantT.length + traitAsV.length, 2);
+        pts += Math.round(15 * Math.min(1, hit / den));
+        if (got.length) reasons.push(`和寶寶的特點相合：${[...new Set(got)].join('、')}`);
+      }
+      pts += POP[n.pop || 0];
+      if (n.pop >= 3) reasons.push('英語國家常見、好唸好記');
+      else if (n.pop <= 1) reasons.push('較少人用，很有獨特性');
+      if (n.rv && n.rv.length) reasons.push(`恢復本註解解明了這個名字（${n.rv[0].ref}）`);
+      const score = Math.max(1, Math.min(100, Math.round((pts / max) * 100)));
+      out.push({ n, score, reasons, raw: pts + (n.pop || 0) * 0.01 });
+    }
+    out.sort((a, b) => b.raw - a.raw);
+    // 同一個英文名只留一次（例如兩個約瑟、兩個腓力）
+    const seen = new Set(), top = [];
+    for (const x of out) {
+      const k = primaryEn(x.n).toLowerCase();
+      if (seen.has(k)) continue;
+      seen.add(k); top.push(x);
+      if (top.length === 10) break;
+    }
+    return { top, nm, wantV, wantT: wantT.concat(traitAsV) };
+  }
+
+  window.BN.recommend = recommend;
+  window.BN.VISION_TAGS = Object.keys(VISION);
+})();
