@@ -99,7 +99,7 @@
     if (!given || !bare) return { s: 0 };
     if (given === bare) return { s: 1, how: 'same' };
     if (bare.length >= 2 && given.includes(bare)) return { s: 0.95, how: 'same' };
-    if (given.length >= 2 && bare.includes(given)) return { s: 0.9, how: 'in' };
+    if (given.length >= 2 && bare.includes(given)) return { s: 1, how: 'in' }; // 百加 → 利百加
     let py = bibPy.get(bare); if (!py) { py = toPy(bare); bibPy.set(bare, py); }
     const shared = [...given].filter((c) => bare.includes(c));
     const sc = shared.length / Math.max(given.length, 2) * (bare.length <= given.length + 1 ? 1 : 0.85);
@@ -136,10 +136,11 @@
       let sameBib = false;
       if (useBib) {
         const b = bibleSim(nm.given, nm.py, bare);
-        sameBib = b.how === 'same';
+        sameBib = b.how === 'same' || b.how === 'in';
         const v = b.s >= 0.45 ? b.s : 0; // 太不像的不給分
         pts += Math.round(30 * v);
         if (b.how === 'same') reasons.push(`中文名「${nm.given}」就是聖經名字「${bare}」`);
+        else if (b.how === 'in') reasons.push(`中文名「${nm.given}」就在聖經名字「${bare}」裏`);
         else if (v >= 0.45) reasons.push(`中文名「${nm.given}」和聖經名字「${bare}」${b.how === 'char' ? '有相同的字' : '讀音相近'}`);
       }
       if (usePron) {
@@ -175,7 +176,8 @@
       else if (n.pop <= 1) reasons.push('較少人用，很有獨特性');
       if (n.rv && n.rv.length) reasons.push(`恢復本註解解明了這個名字（${n.rv[0].ref}）`);
       const score = Math.max(1, Math.min(100, Math.round((pts / max) * 100)));
-      out.push({ n, score, reasons, raw: pts + (n.pop || 0) * 0.01 });
+      // 中文名就是（或就在）聖經名字裏的，一定排在最前面
+      out.push({ n, score, reasons, raw: pts + (sameBib ? 100 : 0) + (n.pop || 0) * 0.01 });
     }
     out.sort((a, b) => b.raw - a.raw);
     // 同一個英文名只留一次（例如兩個約瑟、兩個腓力）
