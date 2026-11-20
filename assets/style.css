@@ -25,10 +25,21 @@ button,input,textarea,select{font:inherit;color:inherit}
 .wrap{max-width:680px;margin:0 auto;padding:0 18px}
 
 /* ---------- 頂部導覽 ---------- */
-.topnav{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;max-width:680px;margin:0 auto;font-size:16px}
-.topnav a{text-decoration:none;color:var(--plum-2)}
-.topnav a.cur{color:var(--plum);font-weight:700}
-.topnav nav{display:flex;gap:16px}
+.topnav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;max-width:680px;margin:0 auto}
+.topnav a{text-decoration:none}
+.home{display:inline-flex;align-items:center;gap:9px;color:var(--plum);font-size:19px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.home-ico{width:36px;height:38px;border-radius:9px;display:grid;place-items:center;background:var(--blush);font:600 22px/1 var(--en);color:var(--plum);
+  rotate:-4deg;box-shadow:inset 0 -4px 0 rgba(75,51,73,.10),0 2px 0 rgba(75,51,73,.14);position:relative}
+.home-ico::after{content:"";position:absolute;inset:4px;border:1.5px dashed rgba(255,255,255,.8);border-radius:5px}
+.home:hover .home-ico{rotate:3deg}
+.topnav nav{display:flex;gap:8px}
+.navbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;font-size:15px;color:var(--plum);white-space:nowrap;
+  box-shadow:0 2px 0 rgba(75,51,73,.14)}
+.navbtn.db{background:var(--sky)}
+.navbtn.ib{background:var(--butter)}
+.navbtn:hover{filter:brightness(.96)}
+.navbtn:active{translate:0 1px;box-shadow:0 1px 0 rgba(75,51,73,.14)}
+.navbtn[aria-current=page]{outline:2px solid var(--plum);outline-offset:-2px;font-weight:700}
 
 /* ---------- 首頁：積木標題 ---------- */
 .hero{text-align:center;padding:18px 0 8px}
@@ -180,6 +191,11 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
 
 @media (max-width:420px){
   body{font-size:17px}
+  .topnav{padding:10px 12px;gap:6px}
+  .home{font-size:17px;gap:7px}
+  .home-ico{width:32px;height:34px;font-size:19px}
+  .navbtn{padding:6px 9px;font-size:14px;gap:4px}
+  .navbtn .opt{display:none}
   h1{font-size:28px}
   .blk{width:46px;height:50px;font-size:27px}
   .nb{padding-left:8px}
@@ -187,6 +203,7 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
   .fbox .filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
   .fbox .chip{white-space:nowrap}
 }
+@media (max-width:350px){.navbtn svg{display:none}}
 @media (prefers-reduced-motion:reduce){
   .blocks.drop .blk{animation:none}
   .chev{transition:none}
