@@ -14,10 +14,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&text=%E7%82%BA%E8%AA%AA&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=18">
+<link rel="stylesheet" href="assets/style.css?v=19">
 </head>
 <body>
-<header class="topnav"><a href="./" class="home" aria-current="page"><span class="home-ico" aria-hidden="true">B</span><span>寶寶命名大師</span></a><nav aria-label="其他頁面"><a href="names.html" class="navbtn db"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9v16H5.5A1.5 1.5 0 0 1 4 18.5zM10.5 4h3v16h-3zM15.4 5.2l2.9-.8 3.3 14.5-2.9.8z" fill="currentColor"/></svg><span><span class="opt">名字</span>資料庫</span></a><a href="https://isaiahovercomer.github.io/interlinear-bible/" class="navbtn ib" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 6.5C10 5 7.5 4.5 3 4.8v13.4c4.5-.3 7 .2 9 1.7 2-1.5 4.5-2 9-1.7V4.8c-4.5-.3-7 .2-9 1.7zm0 0v13.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>原文聖經</span></a></nav></header>
+<header class="topnav"><a href="./" class="home" aria-current="page"><span class="home-ico" aria-hidden="true">B</span><span>寶寶命名大師</span></a><nav aria-label="其他頁面"><a href="names.html" class="navbtn db"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9v16H5.5A1.5 1.5 0 0 1 4 18.5zM10.5 4h3v16h-3zM15.4 5.2l2.9-.8 3.3 14.5-2.9.8z" fill="currentColor"/></svg><span><span class="opt">名字</span>資料庫</span></a><a href="./#mean" class="navbtn mn"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9zM18.5 15.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" fill="currentColor"/></svg><span><span class="opt">名字的</span>屬靈意義</span></a><a href="https://isaiahovercomer.github.io/interlinear-bible/" class="navbtn ib" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 6.5C10 5 7.5 4.5 3 4.8v13.4c4.5-.3 7 .2 9 1.7 2-1.5 4.5-2 9-1.7V4.8c-4.5-.3-7 .2-9 1.7zm0 0v13.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>原文聖經</span></a></nav></header>
 <main class="wrap">
   <section class="hero">
     <button type="button" class="blocks drop" id="blocks" aria-label="換一個名字看看"></button>
@@ -121,17 +121,17 @@
   <button type="button" class="replay" id="replay">重新觀看使用教學</button>
 </footer>
 
-<script src="data/names.js?v=18"></script>
+<script src="data/names.js?v=19"></script>
 <script src="vendor/pinyin-pro.js"></script>
 <script src="vendor/html2canvas.min.js" defer></script>
-<script src="assets/common.js?v=18"></script>
-<script src="data/cnames.js?v=18"></script>
-<script src="assets/recommend.js?v=18"></script>
-<script src="assets/cn.js?v=18"></script>
-<script src="assets/kw.js?v=18"></script>
-<script src="assets/meaning.js?v=18"></script>
-<script src="assets/tour.js?v=18"></script>
-<script src="assets/config.js?v=18"></script>
+<script src="assets/common.js?v=19"></script>
+<script src="data/cnames.js?v=19"></script>
+<script src="assets/recommend.js?v=19"></script>
+<script src="assets/cn.js?v=19"></script>
+<script src="assets/kw.js?v=19"></script>
+<script src="assets/meaning.js?v=19"></script>
+<script src="assets/tour.js?v=19"></script>
+<script src="assets/config.js?v=19"></script>
 <script>
 (function () {
   const { N, esc, cardHTML, bindCards, blocksHTML, primaryEn, copyText, saveImage, shareLine, shotTop } = window.BN;
@@ -189,6 +189,8 @@
     document.getElementById('goBtn').textContent = GO[m];
     document.getElementById('err').textContent = '';
     history.replaceState(null, '', m === 'en' ? location.pathname + location.search : '#' + m);
+    const mn = document.querySelector('.navbtn.mn');
+    if (m === 'mean') mn.setAttribute('aria-current', 'page'); else mn.removeAttribute('aria-current');
     if (focus) document.getElementById(m === 'cn' ? 'surname' : m === 'mean' ? 'fullname' : 'name').focus({ preventScroll: true });
   }
   // 第幾胎 → 兄姊名字的空格
@@ -199,7 +201,10 @@
     document.getElementById('sibHint').hidden = n === 0;
   });
   document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode, b.classList.contains('cta'))));
-  if (location.hash === '#cn' || location.hash === '#mean') setMode(location.hash.slice(1));
+  const toAsk = () => document.getElementById('ask').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  // 上方「名字的屬靈意義」按鈕：在首頁就直接切到第三個分頁
+  document.querySelector('.navbtn.mn').addEventListener('click', (e) => { e.preventDefault(); setMode('mean', true); toAsk(); });
+  if (location.hash === '#cn' || location.hash === '#mean') { setMode(location.hash.slice(1)); if (location.hash === '#mean') setTimeout(toAsk, 300); }
   // 頁面載入後先把恢復本關鍵詞索引抓下來
   setTimeout(() => window.BN.kw.load(), 1200);
 
@@ -351,7 +356,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     { el: '#traits', title: '個性、外貌的特點', text: '例如愛笑、大眼睛、頭好壯壯、禱告來的孩子，會找故事或意義相合的名字。' },
     { el: '.go', title: '推薦名字', text: '按下後列出最推薦的 TOP 10，每個都有 0～100 的推薦分。' },
     { el: '#past', title: '其他父母找過的名字', text: '首頁最下面列出大家找過的名字（中間的字以○代替，例如「林○慈」），點一個名字就看到當時推薦的 TOP 10。不想列出，送出前取消勾選「列在首頁」就好。' },
-    { el: '.topnav nav', title: '更多資料', text: '「名字資料庫」可以搜尋全部 643 個聖經名字；「原文聖經」開啟原文對照聖經。' },
+    { el: '.topnav nav', title: '更多資料', text: '「名字資料庫」可以搜尋全部 643 個聖經名字；「名字的屬靈意義」把已經取好的名字照著聖經說文解字；「原文聖經」開啟原文對照聖經。' },
   ];
   const TOP_STEPS = [
     { el: '.top-head .acts', title: '整份 TOP 10', text: '複製全部名字、存成一張圖片，或直接把圖片分享到 LINE。' },
