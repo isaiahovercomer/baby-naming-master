@@ -245,3 +245,17 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
 .tour-btns button:disabled{opacity:.4;cursor:default}
 .replay{background:none;border:0;color:var(--berry-d);text-decoration:underline;text-underline-offset:4px;cursor:pointer;font-size:14px;padding:4px}
 @media (prefers-reduced-motion:reduce){.tour,.tour-hole{transition:none}.tour-bubble.swap>*{animation:none}}
+
+/* ---------- 其他父母找過的名字 ---------- */
+.share-ok{display:flex;gap:8px;align-items:flex-start;margin-top:18px;font-size:15px;color:var(--plum-2);line-height:1.5;cursor:pointer}
+.share-ok input{margin-top:3px;width:18px;height:18px;accent-color:var(--berry);flex:none}
+.past{margin:30px 0 10px}
+.past h2{font-size:22px;margin:0}
+.past .lead{margin:2px 0 12px;color:var(--plum-2);font-size:15px}
+.past-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.past-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;cursor:pointer;line-height:1.5}
+.past-item:hover{border-color:var(--berry)}
+.pi-name{font-size:18px;font-weight:700}
+.pi-c{font-size:12px;color:var(--plum-2);font-weight:400;margin-left:6px}
+.pi-want{font-size:14px;color:var(--plum-2)}
+.pi-top{font:500 16px/1.4 var(--en);color:var(--berry-d)}
