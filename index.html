@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&text=%E7%82%BA%E8%AA%AA&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -170,7 +171,7 @@
   top.addEventListener('click', (e) => {
     const b = e.target.closest('[data-top]'); if (!b) return;
     const fn = '寶寶英文名字TOP10.png';
-    if (b.dataset.top === 'copy') copyText(who + ' TOP 10\n\n' + current.map((x, i) => `${i + 1}. ${primaryEn(x.n)}｜${x.n.zh}｜${x.n.m}｜推薦分 ${x.score}\n   ${x.reasons.join('；')}`).join('\n') + '\n\n— 主恢復寶寶英文名字 ' + window.BN.pageUrl());
+    if (b.dataset.top === 'copy') copyText(who + ' TOP 10\n\n' + current.map((x, i) => `${i + 1}. ${primaryEn(x.n)}｜${x.n.zh}｜${window.BN.shortM(x.n.m)}｜推薦分 ${x.score}\n   ${x.reasons.join('；')}`).join('\n') + '\n\n— 主恢復寶寶英文名字 ' + window.BN.pageUrl());
     if (b.dataset.top === 'shot') saveImage(shotTop(current, who), fn);
     if (b.dataset.top === 'line') shareLine(shotTop(current, who), fn, who + '：' + current.slice(0, 3).map((x) => primaryEn(x.n)).join('、') + '…');
   });

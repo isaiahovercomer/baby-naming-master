@@ -12,6 +12,7 @@
   const isHe = (s) => /[֐-׿]/.test(s);
   const primaryEn = (n) => (n.alt || n.en).split('/')[0].trim();
   const altEn = (n) => (n.alt || n.en).split('/').slice(1).map((s) => s.trim()).filter(Boolean);
+  const shortM = (m) => (m || '').replace(/（[^）]*[\u0590-\u05FF\u0370-\u03FF][^）]*）/g, '').replace(/（＝[^）]*）/g, '').trim() || m;
   const pageUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   const ibLink = (r) => `${IB}#${r[1]}.${r[3]}${r[4] ? '.' + r[4] : ''}`;
 
@@ -43,7 +44,7 @@
     const reasons = opt.reasons && opt.reasons.length ? `<div class="row"><h4>推薦理由</h4><ul class="reasons">${opt.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
     return `<details class="nc" data-id="${n.id}">
 <summary>${head}<span class="nm"><span class="en">${esc(n.g ? en : n.en)}${alts.length ? `<small>${esc(alts.join(' / '))}</small>` : ''}</span>
-<span class="zh"><b>${esc(n.zh)}</b>${gd}　${esc(n.m)}${tags.join('')}</span></span>${right}</summary>
+<span class="zh"><b>${esc(n.zh)}</b>${gd}　${esc(shortM(n.m))}${tags.join('')}</span></span>${right}</summary>
 <div class="nb">
 ${reasons}
 <div class="row"><h4>原文</h4><div class="orig">${origHTML(n.o)}</div><div class="tr">${esc(n.t)}　${esc(n.en)}${n.g ? ` <button type="button" class="say" data-t="${esc(en)}" data-l="en-US" aria-label="聽英文讀音">🔊 英文</button>` : ''}</div></div>
@@ -120,7 +121,7 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
 <p class="s-title">${esc(who)}</p>
 <div style="font-size:19px;color:var(--plum-2);margin-bottom:10px">依性別、發音、異象與期望、個性特點推薦的 TOP 10</div>
 <div class="s-card">${list.map((x, i) => `<div class="s-li"><span class="rank" style="background:${['var(--butter)', 'var(--sky)', 'var(--mint)', 'var(--blush)', 'var(--lilac)'][i % 5]}">${i + 1}</span>
-<div><div class="en">${esc(primaryEn(x.n))}</div><div class="zh">${esc(x.n.zh)}｜${esc(x.n.m)}</div></div><span class="sc">${x.score}</span></div>`).join('')}</div>
+<div><div class="en">${esc(primaryEn(x.n))}</div><div class="zh">${esc(x.n.zh)}｜${esc(shortM(x.n.m))}</div></div><span class="sc">${x.score}</span></div>`).join('')}</div>
 <div class="s-foot"><span>👶 ${SITE}</span><span>${esc(pageUrl().replace(/^https?:\/\//, ''))}</span></div>
 </div>`;
   }
@@ -194,5 +195,5 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
     });
   }
 
-  window.BN = { N, CATS, GEN, esc, cardHTML, nameText, bindCards, copyText, saveImage, shareLine, shotTop, primaryEn, blocksHTML, speak, toast, pageUrl };
+  window.BN = { N, CATS, GEN, esc, cardHTML, nameText, bindCards, copyText, saveImage, shareLine, shotTop, primaryEn, blocksHTML, speak, toast, pageUrl, shortM };
 })();
