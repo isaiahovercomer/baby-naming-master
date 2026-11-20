@@ -184,6 +184,8 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
   .blk{width:46px;height:50px;font-size:27px}
   .nb{padding-left:8px}
   .nm .en{font-size:22px}
+  .fbox .filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .fbox .chip{white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){
   .blocks.drop .blk{animation:none}

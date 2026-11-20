@@ -141,7 +141,7 @@ def first_ref(s):
         if s.startswith(ab):
             m = re.match(r'(\d+)(?:[:：](\d+))?', s[len(ab):].strip())
             if m:
-                return dict(osis=osis, order=order, ch=int(m.group(1)), v=int(m.group(2) or 0), label=s)
+                return dict(osis=osis, order=order, ch=int(m.group(1)), v=int(m.group(2) or 0), label=s, ab=ab)
     return None
 def refs_list(refs):
     out, cur = [], None
@@ -154,9 +154,9 @@ def refs_list(refs):
             cur = r
         elif cur and re.match(r'\d', part):
             m = re.match(r'(\d+)(?:[:：](\d+))?', part)
-            r = dict(cur, ch=int(m.group(1)), v=int(m.group(2) or 0), label=part)
+            r = dict(cur, ch=int(m.group(1)), v=int(m.group(2) or 0), label=cur['ab'] + part)
         if r:
-            out.append([part, r['osis'], r['order'], r['ch'], r['v']])
+            out.append([r['label'], r['osis'], r['order'], r['ch'], r['v']])
     return out
 for d in D:
     d['R'] = refs_list(d['refs'])
