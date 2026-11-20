@@ -67,24 +67,20 @@
     const s = 0.45 * si + 0.55 * sf;
     return sf ? s : s * 0.6;
   }
+  /** 發音相似度 0~1：中文名第一個字對英文名第一個音節最重，中文名最後一個字對英文名最後一個音節次重，其他對得上的音節少量加分 */
   function pronScore(given, py) {
     if (!given.length || !py) return { s: 0 };
     const E = py.split(/\s+/).filter(Boolean);
-    let best = { s: 0 };
-    // 英文名的頭兩個音節，對中文名的每一個字
-    given.forEach((g, gi) => {
-      E.slice(0, 2).forEach((e, ei) => {
-        const w = (gi === 0 ? 1 : 0.9) * (ei === 0 ? 1 : 0.8);
-        const s = sylSim(g, e) * w;
-        if (s > best.s) best = { s, g: gi, e };
-      });
-    });
-    // 兩字都對得上時加分
-    if (given.length > 1 && E.length > 1) {
-      const both = (sylSim(given[0], E[0]) + sylSim(given[1], E[1])) / 2;
-      if (both > best.s) best = { s: Math.min(1, both + 0.05), g: 0, e: E[0] + ' ' + E[1], both: true };
-    }
-    return best;
+    const gl = given.length - 1, el = E.length - 1;
+    const f = sylSim(given[0], E[0]);
+    const l = gl > 0 && el > 0 ? sylSim(given[gl], E[el]) : 0;
+    let o = 0, oi = -1, oe = '';
+    given.forEach((g, gi) => E.forEach((e, ei) => {
+      if ((gi === 0 && ei === 0) || (gi === gl && ei === el && gl > 0)) return;
+      const v = sylSim(g, e); if (v > o) { o = v; oi = gi; oe = e; }
+    }));
+    const s = gl > 0 ? 0.55 * f + 0.35 * l + 0.10 * o : 0.75 * f + 0.25 * Math.max(sylSim(given[0], E[el]), o);
+    return { s: Math.min(1, s), f, l, o, oi, oe, E };
   }
 
   const DOUBLE = ['歐陽', '司馬', '上官', '諸葛', '東方', '張簡', '范姜', '司徒', '夏侯', '皇甫', '公孫', '慕容', '尉遲', '長孫', '令狐', '軒轅', '西門', '南宮', '端木', '獨孤', '呼延', '宇文', '鍾離', '澹臺', '左丘', '萬俟', '聞人', '太史', '申屠', '歐'];
@@ -105,7 +101,7 @@
     const wantV = detect(q.vision, VISION), wantT = detect(q.traits, TRAITS);
     const traitAsV = detect(q.traits, VISION).filter((t) => !wantV.includes(t));
     const usePron = nm.py.length > 0, useV = wantV.length > 0, useT = wantT.length + traitAsV.length > 0;
-    const max = 15 + 10 + (usePron ? 30 : 0) + (useV ? 30 : 0) + (useT ? 15 : 0);
+    const max = 10 + (usePron ? 45 : 0) + (useV ? 30 : 0) + (useT ? 15 : 0);
     const out = [];
     for (const n of N) {
       if (!n.g || n.avoid) continue;
@@ -113,9 +109,7 @@
       const reasons = [];
       const en = primaryEn(n);
       let pts = 0;
-      const gp = q.gender === 'A' ? 15 : n.g === q.gender ? 15 : 11;
-      pts += gp;
-      if (q.gender !== 'A') reasons.push(n.g === 'U' ? '男孩女孩都適用的名字' : `適合${q.gender === 'M' ? '男孩' : '女孩'}的名字`);
+      if (q.gender !== 'A' && n.g === 'U') reasons.push('男孩女孩都適用的名字');
 
       const text = [n.m, (n.rv || []).map((r) => r.gloss).join(' ')].join(' ');
       const bare = n.zh.replace(/（.*?）/g, '');
@@ -123,12 +117,14 @@
       const tags = (n.tags || '').split(/\s+/), traits = (n.tr2 || '').split(/\s+/);
       if (usePron) {
         const p = same ? { s: 1 } : pronScore(nm.py, n.py);
-        pts += Math.round(30 * p.s) + (same ? 8 : 0);
+        pts += Math.round(45 * p.s) + (same ? 10 : 0);
         if (same) reasons.push(`中文名「${nm.given}」就是聖經人名「${bare}」`);
-        else if (p.s >= 0.6) {
-          const ch = p.both ? nm.given.slice(0, 2) : nm.given[p.g];
-          const py = p.both ? nm.py.slice(0, 2).join(' ') : nm.py[p.g];
-          reasons.push(`英文發音（${en}）和「${ch}」（${py}）相近`);
+        else {
+          const g = nm.given, last = g.length - 1;
+          if (p.f >= 0.6) reasons.push(`第一個音相近：「${g[0]}」（${nm.py[0]}）≈ ${en} 的開頭`);
+          else if (p.f >= 0.5) reasons.push(`「${g[0]}」（${nm.py[0]}）和 ${en} 的開頭押韻`);
+          if (p.l >= 0.6) reasons.push(`最後一個音相近：「${g[last]}」（${nm.py[last]}）≈ ${en} 的結尾`);
+          if (p.f < 0.6 && p.l < 0.6 && p.o >= 0.7) reasons.push(`發音有相似處：「${g[p.oi]}」（${nm.py[p.oi]}）`);
         }
       }
       if (useV) {
