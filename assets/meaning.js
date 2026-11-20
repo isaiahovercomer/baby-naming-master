@@ -37,9 +37,39 @@
     return { zh: ch, m: d.m, chr: true, wish: d.w || '', vt: d.v ? d.v[2] : '', refs: d.v ? d.v[0] : '', k: d.v ? kw().kOf(d.v[1]) : null,
       rv: (d.s || []).map(([r, g]) => ({ ref: r, gloss: g, k: kw().refK(r) })), tags: d.g || [] };
   }
+  // ---- 第二層：讀音聯想（字本身和聖經沒有關係，或像「龍」在聖經裏指撒但）→ 讀音相同或相近、有聖經意義的字 ----
+  const NEG = { 龍: '聖經裏的「龍」指撒但：「大龍就被摔下去，牠是那古蛇，名叫魔鬼，又叫撒但」（啟12:9）' };
+  // 常拿來表達屬靈意義的字，讀音相近時優先聯想到它們
+  const PREF = new Set('恩榮光義信望愛聖靈奇生命救頌讚喜樂平安典慈約道真美德寶珍珠晨曦新活泉恆勝冠磐建謙柔溫和睦福賜祐佑誠潔清同話忠好');
+  const linked = (c) => { const d = CHD()[c]; return !!(d && d.v && !(d.g || []).includes('不用')); };
+  const pyOf = (c) => (window.pinyinPro ? window.pinyinPro.pinyin(c, { toneType: 'num' }) : '');
+  const nearKey = (p) => p.replace(/\d/g, '').replace(/^zh/, 'z').replace(/^ch/, 'c').replace(/^sh/, 's').replace(/^[rn]/, 'l').replace(/^f/, 'h').replace(/eng$/, 'en').replace(/ing$/, 'in').replace(/ang$/, 'an');
+  let PYI = null;
+  function soundAlike(ch) {
+    if (!window.pinyinPro) return null;
+    if (!PYI) PYI = Object.keys(CHD()).filter(linked).map((c) => { const p = pyOf(c); return { c, p, b: p.replace(/\d/g, ''), n: nearKey(p), t: p.slice(-1) }; });
+    const p = pyOf(ch), b = p.replace(/\d/g, ''), n = nearKey(p), t = p.slice(-1);
+    let best = null;
+    for (const x of PYI) {
+      if (x.c === ch) continue;
+      let sc = x.p === p ? 3 : x.b === b ? 2 : x.n === n ? 1 : 0;
+      if (!sc) continue;
+      if (x.t === t) sc += 0.4;
+      if (PREF.has(x.c)) sc += 0.5;
+      if (CHD()[x.c].s) sc += 0.2;
+      if (!best || sc > best.sc) best = { ...x, sc };
+    }
+    return best && { c: best.c, py: window.pinyinPro.pinyin(best.c), same: best.sc >= 2 };
+  }
+  function homoFor(ch, d) {
+    const h = soundAlike(ch); if (!h) return null;
+    const s0 = chSrc(h.c);
+    return { ...s0, homo: { from: ch, gloss: d ? d.m : '', neg: NEG[ch] || '', py: h.py, same: h.same } };
+  }
   function forChar(ch) {
-    const c0 = chSrc(ch);
-    if (c0) return [c0];
+    const d = CHD()[ch];
+    if (d && linked(ch)) return [chSrc(ch)];
+    if (d) { const h = homoFor(ch, d); return h ? [h] : [{ zh: ch, m: d.m, chr: true, wish: '', vt: '', refs: '', k: null, rv: [], tags: [], plain: true }]; }
     const out = [];
     const cv = CONN()[ch];
     if (cv) {
@@ -54,6 +84,7 @@
       if (out.some((x) => x.zh === t.w) || !t.d.def || FUNC.has(t.w) || (t.d.g || []).length < 2) continue;
       const s = kw().src(t.w); if (s) out.push({ ...s, tags: s.tags.split(' ') });
     }
+    if (!out.length && !CONN()[ch]) { const h = homoFor(ch, null); if (h) return [h]; }
     if (out.length < 2) {
       const b = N.filter((n) => n.g && !n.avoid && n.zh.replace(/（.*?）/g, '').includes(ch)).sort((a, b) => (b.rv ? 1 : 0) - (a.rv ? 1 : 0) || b.pop - a.pop)[0];
       if (b) out.push({ zh: b.zh.replace(/（.*?）/g, ''), o: b.o, t: b.t, en: b.en, m: b.m, refs: b.refs, k: b.R && b.R[0] ? [b.R[0][1], b.R[0][2], b.R[0][3], b.R[0][4]] : null, rv: b.rv || [], tags: (b.tags || '').split(' '), story: b.story, person: true });
@@ -92,9 +123,20 @@
     }
     if (!whole) chars.forEach((x) => {
       let s = x.src[0];
+      if (s && s.homo) {
+        const h = s.homo;
+        let t = h.neg ? `「${x.c}」${h.gloss ? '是' + h.gloss : ''}，但${h.neg}，所以不從聖經解釋這個字。`
+          : h.gloss ? `「${x.c}」是「${h.gloss}」的意思，聖經裏沒有直接相關的經文。` : `「${x.c}」在聖經裏沒有直接相關的經文。`;
+        t += `按讀音可以聯想到${h.same ? '同音的' : '音近的'}「${s.zh}」（${h.py}），就是「${s.m}」：`;
+        if (s.vt) t += `聖經說：「${s.vt.replace(/^…[，。；、：]+/, '…').replace(/[，；：。、]$/, '')}」（${s.refs}）。`;
+        if (s.rv[0]) t += `恢復本註解說：「${s.rv[0].gloss.replace(/[。；]$/, '')}」（${s.rv[0].ref}）。`;
+        paras.push(t);
+        return;
+      }
+      if (s && s.plain) { paras.push(`「${x.c}」是「${s.m}」的意思。`); return; }
       if (s && s.chr) {
         let t = `「${x.c}」是「${s.m}」的意思。`;
-        if (s.vt) t += `聖經說：「${s.vt.replace(/^…[，。；、：]+/, '…').replace(/[，；：。]$/, '')}」（${s.refs}）。`;
+        if (s.vt) t += `聖經說：「${s.vt.replace(/^…[，。；、：]+/, '…').replace(/[，；：。、]$/, '')}」（${s.refs}）。`;
         if (s.rv[0]) t += `恢復本註解說：「${s.rv[0].gloss.replace(/[。；]$/, '')}」（${s.rv[0].ref}）。`;
         paras.push(t);
         return;
@@ -141,12 +183,17 @@
     if (homoTag && !etags.includes(homoTag)) { if (etags.length >= 2) etags.pop(); etags.push(homoTag); }
     if (!etags.length && (whole || wishes.length)) { const t = firstTag(top); if (t) etags.push(t); }
     etags.forEach((t) => end.push(E[t][0].replace(/。$/, '') + `（${E[t][1]}）。`));
+    const homos = whole ? [] : chars.filter((x) => x.src[0] && x.src[0].homo);
+    if (homos.length && end.length) {
+      if (homos.length === cc.length) end.splice(1, 0, `按讀音，「${given}」也可以聽作「${chars.map((x) => x.src[0].zh).join('')}」。`);
+      end.push(`（${homos.map((x) => `「${x.src[0].zh}」`).join('、')}是按讀音的聯想，原本的字義未必如此，但可以作為對孩子的祝福。）`);
+    }
     if (end.length) paras.push(end.join(''));
-    else if (!whole) paras.push(`「${given}」的字義很美，但聖經裏沒有直接相關的經文和註解，這裏就不勉強附會。`);
+    else if (!whole) paras.push(`「${given}」的字義很美，但聖經裏沒有直接相關的經文和註解，讀音也找不到合適的聯想，這裏就不勉強附會。`);
     const econRefs = etags.map((t) => ({ zh: E[t][1], m: E[t][0].replace(/^.*?「([^」]+)」.*$/, '「$1」'), refs: E[t][1], k: kw().kOf(E[t][2]), rv: [], tags: [], label: '結語經文' }));
     const srcs = [];
     if (whole) srcs.push({ ...whole, label: whole.kind });
-    if (!whole) chars.forEach((x) => x.src.forEach((s) => { if (!s.conn && !(s.chr && !s.vt) && !srcs.some((y) => y.zh === s.zh)) srcs.push({ ...s, label: `「${x.c}」` }); }));
+    if (!whole) chars.forEach((x) => x.src.forEach((s) => { if (!s.conn && !(s.chr && !s.vt) && !srcs.some((y) => y.zh === s.zh)) srcs.push({ ...s, label: s.homo ? `「${x.c}」→ 讀音「${s.zh}」` : `「${x.c}」` }); }));
     if (homoSrc && !srcs.some((y) => y.zh === homoSrc.zh)) srcs.push(homoSrc);
     econRefs.forEach((e) => { if (!srcs.some((y) => y.refs === e.refs)) srcs.push(e); });
     const marks = window.pinyinPro ? window.pinyinPro.pinyin(sur + given, { surname: 'head', type: 'array' }).join(' ') : '';

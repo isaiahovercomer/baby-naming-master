@@ -10,8 +10,8 @@
   const load = () => {
     if (T) return Promise.resolve(T);
     if (!loading) loading = Promise.all([
-      fetch('data/terms.json?v=22').then((r) => r.json()).then((d) => (T = d)).catch(() => (T = {})),
-      fetch('data/chars.json?v=22').then((r) => r.json()).then((d) => (CH = d)).catch(() => (CH = { c: {}, e: {} })),
+      fetch('data/terms.json?v=23').then((r) => r.json()).then((d) => (T = d)).catch(() => (T = {})),
+      fetch('data/chars.json?v=23').then((r) => r.json()).then((d) => (CH = d)).catch(() => (CH = { c: {}, e: {} })),
     ]).then(() => T);
     return loading;
   };
