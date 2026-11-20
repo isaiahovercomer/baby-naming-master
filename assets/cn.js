@@ -36,60 +36,181 @@
     return { v: Math.max(0, v), good, bad, marks };
   }
 
+  // 組字用的字：意思、組合時的說法（{t}＝取自的詞語）、意義標籤、對應的屬靈詞語、性別傾向
+  const CONN = {
+    其: ['祂的、神的', '祂（神）的{t}', '屬神', '', '', 'pre'], 恩: ['恩典', '蒙恩而有{t}', '恩典', 'grace', '', 'both'], 主: ['主', '主的{t}', '屬神', '', '', 'pre'],
+    蒙: ['蒙受', '蒙{t}', '恩典', '', '', 'pre'], 承: ['承受', '承受{t}', '祝福', '', 'M', 'pre'], 慕: ['愛慕', '愛慕{t}', '敬拜', '', '', 'pre'],
+    以: ['以……為', '以{t}為生命', '', '', '', 'pre'], 心: ['心', '心中有{t}', '愛', '', '', 'both'], 信: ['信心', '憑信得著{t}', '信心', 'faith', 'M', 'pre'],
+    安: ['平安', '在{t}中有平安', '平安', 'peace', '', 'post'], 樂: ['喜樂', '以{t}為樂', '喜樂', 'joy', '', 'post'], 光: ['光', '{t}的光', '光', 'light', '', 'post'],
+    靈: ['靈', '在靈裏享受{t}', '屬神', 'spirit', '', 'post'], 愛: ['愛', '愛{t}', '愛', 'love', '', 'pre'], 頌: ['頌讚', '頌讚{t}', '讚美', 'praise', '', 'pre'],
+    欣: ['欣喜', '因{t}而欣喜', '喜樂', 'joy', 'F', 'post'], 晨: ['早晨', '每早晨都是新的{t}', '新生', 'dawn', '', 'pre'], 慈: ['恩慈', '恩慈與{t}', '溫柔', 'kindness', 'F', 'post'],
+    惠: ['恩惠', '{t}與恩惠', '恩典', 'grace', 'F', 'post'], 嘉: ['嘉美', '嘉美的{t}', '美麗', '', 'F', 'pre'], 睿: ['睿智', '有智慧的{t}', '智慧', 'wisdom', 'M', 'pre'],
+    寧: ['安寧', '{t}與安寧', '平安', 'peace', 'F', 'post'], 念: ['記念', '記念{t}', '記念', '', '', 'pre'], 望: ['盼望', '盼望{t}', '盼望', 'hope', '', 'pre'],
+    恆: ['恆久', '恆久的{t}', '堅定', '', 'M', 'pre'], 誠: ['真誠', '真誠的{t}', '真理', '', 'M', 'pre'], 謙: ['謙卑', '謙卑而有{t}', '謙卑', 'humble', '', 'pre'],
+    柔: ['柔和', '柔和的{t}', '溫柔', 'meek', 'F', 'post'], 詩: ['詩歌', '{t}的詩歌', '讚美', 'song', 'F', 'pre'], 馨: ['馨香', '{t}的馨香', '甘甜', 'fragrance', 'F', 'post'],
+    霖: ['甘霖', '{t}如甘霖', '豐盛', 'living_water', '', 'post'], 琳: ['美玉', '如美玉的{t}', '寶貴', '', 'F', 'post'], 賜: ['賜予', '神所賜的{t}', '恩賜', 'gift', '', 'pre'],
+    宣: ['宣揚', '宣揚{t}', '傳福音', '', 'M', 'pre'], 得: ['得著', '得著{t}', '得勝', '', 'M', 'pre'], 雅: ['優雅', '優雅的{t}', '美麗', '', 'F', 'pre'],
+  };
+  // 常用來取名的字；不常用的字（例如「皿」）只放在「其、以、主……」後面，組成像「其憫」這樣的名字
+  const COMMON = '雅婷怡欣佳佩宜君慧美玲芳雯靜淑惠珊琪涵萱妍柔瑜瑄筠彤晴安寧心恩慈樂恬詩語晨曦星月雨霖琳馨薇蓉芸貞潔真誠信義仁禮智勇毅剛強偉傑豪宇軒翔鴻浩澤宏志明光亮輝耀華文斌彬承恆嘉睿哲思維祐佑賜福祥平和康健喜悅頌歌詠讚望愛慕念謙沐霈澄清淳昕晞曜昱立建主以約迦彼得撒拿但琦瑋璇瑩璟瑞珍珠寶玉晶鈞銘森林柏松桐楓樺蘭荷蓮菁茵芊芷若沁泉潤霓霞欽敬崇尊榮卓越凱勝冠磐石峰岳川海洋江河舟航帆遠達道理德善良正直謹恕寬容喬依伊亞妮娜莉莎蕾菲婕媛嫣姿晏昀暄暖晟昊宸宥翊翰奕修齊允亦宣憫憐果實穗麥橄欖新晴初';
+  const NAMECHARS = new Set([...NAMES.flatMap((x) => [...x.n]), ...Object.keys(CONN), ...COMMON]);
+  const FEM = new Set('雅欣慈惠嘉柔詩馨琳寧恬曦婷娟美麗珍珠玫蓮'), MAS = new Set('承信睿恆誠宣得剛毅勝冠磐柏建偉強雄軍');
+
+  /** 兄姊的名字 → 輩分字（固定在第幾個字） */
+  function generation(sibs) {
+    const g = sibs.map((x) => [...x]).filter((x) => x.length === 2);
+    if (!g.length) return [];
+    if (g.length >= 2) return [0, 1].filter((p) => g.every((x) => x[p] === g[0][p])).map((p) => ({ pos: p, ch: g[0][p], sure: true }));
+    return [{ pos: 0, ch: g[0][0], sure: false }, { pos: 1, ch: g[0][1], sure: false }];
+  }
+  const givenOf = (s, sur) => {
+    const c = [...(s || '').replace(/[^一-鿿]/g, '')];
+    if (sur && c.length >= 3 && c.slice(0, [...sur].length).join('') === sur) return c.slice([...sur].length).join('');
+    return c.length >= 3 ? c.slice(c.length - 2).join('') : c.join('');
+  };
+
+  /** 從關鍵詞、兄姊的輩分字組出新名字 */
+  function generate(kws, gens, wantV) {
+    const kw = window.BN.kw; const out = new Map();
+    const keyChars = [];
+    kws.forEach((k) => kw.nameChars(k.w).forEach((c) => { if (!keyChars.some((x) => x.c === c)) keyChars.push({ c, t: k.w }); }));
+    // 期望的意義標籤 → 對應的屬靈詞語的字（恩典→恩）
+    Object.entries(CONN).forEach(([c, v]) => { if (v[2] && wantV.includes(v[2]) && !keyChars.some((x) => x.c === c)) keyChars.push({ c, t: '', conn: true }); });
+    const add = (name, parts) => {
+      if ([...name].length !== 2 || name[0] === name[1] || out.has(name)) return;
+      out.set(name, parts);
+    };
+    const conns = Object.keys(CONN);
+    const PRE = conns.filter((c) => CONN[c][5] !== 'post'), POST = conns.filter((c) => CONN[c][5] !== 'pre');
+    for (const k of keyChars.filter((x) => !x.conn)) {
+      for (const c of PRE) add(c + k.c, [{ c, conn: 1 }, { c: k.c, t: k.t }]);
+      if (NAMECHARS.has(k.c)) for (const c of POST) add(k.c + c, [{ c: k.c, t: k.t }, { c, conn: 1 }]);
+    }
+    const kk = keyChars.filter((x) => !x.conn && NAMECHARS.has(x.c));
+    for (const a of kk) for (const b of kk) if (a.c !== b.c && (a.t !== b.t || a.t.indexOf(a.c) < a.t.indexOf(b.c))) add(a.c + b.c, [{ c: a.c, t: a.t }, { c: b.c, t: b.t }]);
+    // 兄姊的輩分字固定在同一個位置
+    for (const g of gens) {
+      const roleOk = (c) => (g.pos === 0 ? CONN[c][5] !== 'pre' : CONN[c][5] !== 'post');
+      const pool = [...keyChars.filter((x) => !x.conn && NAMECHARS.has(x.c)), ...conns.filter(roleOk).map((c) => ({ c, conn: 1 }))];
+      for (const p of pool) {
+        if (p.c === g.ch) continue;
+        const gp = { c: g.ch, gen: 1 }, other = p.conn ? { c: p.c, conn: 1 } : { c: p.c, t: p.t };
+        const parts = g.pos === 0 ? [gp, other] : [other, gp];
+        const name = parts.map((x) => x.c).join('');
+        if (!out.has(name)) out.set(name, parts);
+      }
+    }
+    // 組成名字卡片要的資料
+    return [...out.entries()].map(([name, parts]) => {
+      const desc = [], tags = new Set(), srcs = [];
+      let fem = 0, mas = 0;
+      parts.forEach((p) => {
+        if (FEM.has(p.c)) fem++; if (MAS.has(p.c)) mas++;
+        if (p.t) { desc.push(`「${p.c}」取自「${p.t}」`); const sr = kw.src(p.t); if (sr) { srcs.push(sr); sr.tags.split(' ').forEach((t) => t && tags.add(t)); } }
+        else if (CONN[p.c]) { const v = CONN[p.c]; desc.push(`「${p.c}」是${v[0]}`); if (v[2]) tags.add(v[2]); if (v[3] && WORDS[v[3]]) srcs.push(source({ w: v[3] })); }
+        else if (p.gen) desc.push(`「${p.c}」是兄姊名字裏的輩分字`);
+      });
+      const key = parts.find((p) => p.t), conn = parts.find((p) => p.conn && CONN[p.c]);
+      let whole = '';
+      if (key && conn && parts[0] === conn) whole = CONN[conn.c][1].replace('{t}', key.t);
+      else if (key && conn) whole = `${key.t.includes('的') ? key.t.slice(key.t.lastIndexOf('的') + 1) : key.t}與${CONN[conn.c][0].split('、')[0]}`;
+      const g = fem > mas ? 'F' : mas > fem ? 'M' : 'U';
+      const pop = [...name].every((c) => NAMECHARS.has(c)) ? 2 : 1;
+      return { n: name, g, gen: 1, parts, desc, whole, tags, srcs: srcs.filter((v, i, a) => a.findIndex((x) => x.zh === v.zh) === i), pop, keyed: !!key };
+    });
+  }
+
   function recommend(q) {
     const sur = (q.surname || '').replace(/[^一-鿿]/g, '').slice(0, 2);
     const wantV = window.BN.detect.vision(q.vision), wantT = window.BN.detect.traits(q.traits);
+    (q.extraV || []).forEach((t) => { if (!wantV.includes(t)) wantV.push(t); });
     const traitAsV = window.BN.detect.vision(q.traits).filter((t) => !wantV.includes(t));
-    const useV = wantV.length > 0, useT = wantT.length + traitAsV.length > 0, useS = !!sur;
-    const max = 10 + 10 + (useV ? 40 : 0) + (useT ? 15 : 0) + (useS ? 25 : 0);
+    const sibs = (q.siblings || []).map((x) => givenOf(x, sur)).filter(Boolean);
+    const gens = generation(sibs);
+    const kws = q.kws || [];
+    const useV = wantV.length > 0, useT = wantT.length + traitAsV.length > 0, useS = !!sur, useG = gens.length > 0, useK = kws.length > 0;
+    const max = 10 + 10 + (useV ? 40 : 0) + (useT ? 15 : 0) + (useS ? 25 : 0) + (useG ? 20 : 0) + (useK ? 15 : 0);
+    // 候選：整理好的名字＋組出來的名字
+    const cands = NAMES.map((x, i) => ({ n: x.n, g: x.g, why: x.why, tags: new Set([...x.tags.split(/\s+/), ...SRC[i].flatMap((s) => (s.tags || '').split(/\s+/))].filter(Boolean)),
+      traits: x.tr2.split(/\s+/), srcs: SRC[i], pop: x.pop, text: [x.why, ...SRC[i].map((s) => s.m)].join(' ') }));
+    const have = new Set(cands.map((c) => c.n));
+    generate(kws, gens, wantV).forEach((x) => { if (!have.has(x.n)) cands.push({ ...x, why: x.desc.join('；') + (x.whole ? `；合起來是「${x.whole}」` : '') + '。', traits: [], text: x.desc.join(' ') }); });
     const out = [];
-    NAMES.forEach((x, i) => {
-      if (q.gender !== 'A' && x.g !== 'U' && x.g !== q.gender) return;
-      const srcs = SRC[i];
-      const tags = new Set([...x.tags.split(/\s+/), ...srcs.flatMap((s) => (s.tags || '').split(/\s+/))].filter(Boolean));
-      const traits = x.tr2.split(/\s+/);
-      const text = [x.why, ...srcs.map((s) => s.m)].join(' ');
+    for (const x of cands) {
+      if (q.gender !== 'A' && x.g !== 'U' && x.g !== q.gender) continue;
+      if (sibs.includes(x.n)) continue;
       const reasons = [];
-      let pts = POP[x.pop] + (srcs.some((s) => s.rv.length) ? 10 : srcs.length ? 6 : 0);
+      let pts = POP[x.pop] + (x.srcs.some((s) => s.rv.length) ? 10 : x.srcs.length ? 6 : 0);
+      // 父母話裏的關鍵詞直接用在名字裏
+      if (useK) {
+        const hitK = kws.filter((k) => [...x.n].some((c) => k.w.includes(c)) || x.srcs.some((s) => s.zh === k.w));
+        if (hitK.length) { pts += 15; reasons.push(`取自你們寫的「${hitK.map((k) => k.w).join('」「')}」`); }
+      }
       if (useV) {
         let hit = 0; const got = [];
         for (const t of wantV) {
-          if (tags.has(t)) { hit += 1; got.push(t); }
-          else if (window.BN.detect.VISION[t].some((w) => w.length > 1 && text.includes(w))) { hit += 0.6; got.push(t); }
+          if (x.tags.has(t)) { hit += 1; got.push(t); }
+          else if ((window.BN.detect.VISION[t] || [t]).some((w) => w.length > 1 && x.text.includes(w))) { hit += 0.6; got.push(t); }
         }
         pts += Math.round(40 * Math.min(1, hit / Math.min(wantV.length, 2)));
         if (got.length) reasons.push(`呼應你們的期望：${got.join('、')}`);
       }
       if (useT) {
         let hit = 0; const got = [];
-        for (const t of wantT) if (traits.includes(t) || tags.has(t)) { hit += 1; got.push(t); }
-        for (const t of traitAsV) if (tags.has(t)) { hit += 0.8; got.push(t); }
+        for (const t of wantT) if (x.traits.includes(t) || x.tags.has(t)) { hit += 1; got.push(t); }
+        for (const t of traitAsV) if (x.tags.has(t)) { hit += 0.8; got.push(t); }
         pts += Math.round(15 * Math.min(1, hit / Math.min(wantT.length + traitAsV.length, 2)));
         if (got.length) reasons.push(`和寶寶的特點相合：${[...new Set(got)].join('、')}`);
       }
+      if (useG) {
+        const g = gens.find((g) => [...x.n][g.pos] === g.ch);
+        if (g) { pts += g.sure ? 20 : 14; reasons.push(`和兄姊（${sibs.join('、')}）一樣，第${g.pos === 0 ? '一' : '二'}個字用「${g.ch}」作輩分字`); }
+      }
+      // 諧音
+      let homo = null;
+      const hs = window.BN.kw.homophones(x.n);
+      const bad = hs.find((h) => h.bad && h.same), good = hs.find((h) => !h.bad && (h.d.s || (h.d.g || []).length));
+      if (bad) { pts -= 30; reasons.push(`注意：讀音和「${bad.w}」相同`); }
+      else if (good) { homo = good; pts += good.same ? 8 : 5; reasons.push(`讀起來像「${good.w}」${good.d.s ? '（' + good.d.s[0][0] + '）' : ''}`); }
       let h = null;
       if (useS) {
         h = harmony(sur, x.n);
         pts += Math.round(25 * h.v);
         reasons.push(`「${sur}${x.n}」（${h.marks}）` + (h.bad.length ? `：${h.bad.join('；')}` : h.good.length ? `：${h.good[0]}` : '：唸起來順口'));
       }
-      const from = srcs.map((s) => s.zh).filter((v, k, a) => a.indexOf(v) === k);
-      if (from.length) reasons.push(`出自聖經的「${from.join('」「')}」` + (srcs.some((s) => s.rv.length) ? '，有恢復本註解解明' : ''));
-      if (x.pop >= 3) reasons.push('召會中常見、親切的名字');
-      else if (x.pop <= 1) reasons.push('較少人用，很有特色');
+      const from = x.srcs.map((s) => s.zh).filter((v, k, a) => a.indexOf(v) === k);
+      if (from.length) reasons.push(`出自聖經的「${from.join('」「')}」` + (x.srcs.some((s) => s.rv.length) ? '，有恢復本註解解明' : ''));
+      if (x.gen) reasons.push('照你們的話新組成的名字');
+      else if (x.pop >= 3) reasons.push('召會中常見、親切的名字');
+      let srcs = x.srcs;
+      if (homo) { const hsrc = window.BN.kw.src(homo.w, '諧音'); if (hsrc) srcs = srcs.concat([hsrc]); }
+      let why = x.why;
+      if (homo && x.gen) why = why.replace(/。$/, '') + `；讀起來也像「${homo.w}」。`;
       const score = Math.max(1, Math.min(100, Math.round((pts / max) * 100)));
-      out.push({ i, x, srcs, sur, h, score, reasons, raw: pts + x.pop * 0.01 });
-    });
+      out.push({ x: { n: x.n, g: x.g, why }, srcs, sur, h, score, reasons, raw: pts + x.pop * 0.01, gen: !!x.gen });
+    }
     out.sort((a, b) => b.raw - a.raw);
-    return { top: out.slice(0, 10), sur, wantV, wantT: wantT.concat(traitAsV) };
+    // 前十名裏組出來的和整理好的名字都要有
+    const top = [], seen = new Set();
+    const genTop = out.filter((r) => r.gen).slice(0, 5), curTop = out.filter((r) => !r.gen);
+    for (const r of out) {
+      if (top.length >= 10) break;
+      if (seen.has(r.x.n)) continue;
+      if (r.gen && top.filter((t) => t.gen).length >= 5) continue;
+      if (r.gen && top.filter((t) => t.gen && [...t.x.n].some((c) => [...r.x.n].includes(c) && !CONN[c])).length >= 2) continue; // 同一個取自關鍵詞的字最多兩個
+      if (!r.gen && top.filter((t) => !t.gen).length >= 10 - Math.min(genTop.length, 4) && genTop.some((g) => !seen.has(g.x.n))) continue;
+      top.push(r); seen.add(r.x.n);
+    }
+    top.sort((a, b) => b.raw - a.raw);
+    return { top, sur, wantV, wantT: wantT.concat(traitAsV), gens, sibs, kws };
   }
 
   // ---------- 卡片 ----------
   function srcHTML(s) {
     const rv = s.rv.map((r) => `<div>「${esc(r.gloss)}」 <a href="${r.k ? RVURL(r.k[1], r.k[2]) : '#'}" target="_blank" rel="noopener">${esc(r.ref)}</a></div>`).join('');
     const refLink = s.k ? `<a href="${ibLink([s.refs, s.k[0], s.k[1], s.k[2], s.k[3]])}" target="_blank" rel="noopener">📖 ${esc(s.refs.split('；')[0])}</a>` : esc(s.refs);
-    return `<div class="src"><div class="src-h"><b>${esc(s.zh)}</b>　<span class="orig">${origHTML(s.o)}</span></div>
-<div class="tr">${esc(s.t)}　${esc(s.en)}</div>
+    return `<div class="src"><div class="src-h">${s.label ? `<span class="tag">${esc(s.label)}</span> ` : ''}<b>${esc(s.zh)}</b>${s.o ? `　<span class="orig">${origHTML(s.o)}</span>` : ''}</div>
+${s.t || s.en ? `<div class="tr">${esc(s.t)}　${esc(s.en)}</div>` : ''}
 <div>${esc(s.m)}</div>
 ${rv ? `<div class="rv">${rv}</div>` : ''}
 <div class="refs">${refLink}</div></div>`;
@@ -152,5 +273,5 @@ ${r.srcs.map((s) => `<div class="s-row"><b>${esc(s.zh)}</b>　<span style="font-
       if (b.dataset.cnact === 'line') shareLine(shotOne(r), fn, `${r.sur}${r.x.n}：${r.x.why}`);
     });
   }
-  window.BN.cn = { recommend, cardHTML, text, shotOne, shotTop, bind, harmony };
+  window.BN.cn = { CONN, recommend, cardHTML, text, shotOne, shotTop, bind, harmony };
 })();

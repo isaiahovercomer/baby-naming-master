@@ -282,3 +282,32 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
   .mode{font-size:16px}
   .cn-name{font-size:25px}
 }
+
+/* ---------- 關鍵詞、兄姊、名字的屬靈意義 ---------- */
+.modes{grid-template-columns:repeat(3,1fr)}
+.mode small{line-height:1.3;text-align:center}
+.sib{margin-top:12px;padding:12px;border-radius:14px;background:var(--milk);border:1.5px dashed var(--line)}
+.sub-lbl{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
+.sel{appearance:auto;padding:10px 12px;font-size:17px;background:#fff}
+#sibs .inp{margin-top:8px;background:#fff}
+#sibHint{margin:8px 0 0 !important}
+.kwbox{margin:8px 6px 12px;padding:10px 14px;border-radius:14px;background:#F3EEFB;border:1.5px solid var(--lilac);font-size:15px}
+.kwbox summary{cursor:pointer;font-weight:700;color:var(--plum)}
+.kwbox ul{margin:8px 0 2px;padding-left:1.1em}
+.kwbox li{margin:6px 0}
+.kw-tags{margin-left:6px;color:var(--berry-d)}
+.kw-sn{color:var(--plum-2);line-height:1.6}
+.kw-v{font-size:14px}
+.mean-card{padding:6px 8px 12px}
+.mean-name{display:flex;justify-content:center;gap:10px;margin:10px 0 4px}
+.mean-name .cnb{width:62px;height:66px;font:700 36px/1 var(--zh)}
+.mean-name .sur{opacity:.55}
+.mean-text{margin:12px 0;padding:14px 16px;background:#FFFBF2;border-radius:16px;border:1.5px solid var(--butter)}
+.mean-text p{margin:0 0 10px;line-height:1.85}
+.mean-text p:last-child{margin-bottom:0;font-weight:700;color:var(--plum)}
+@media (max-width:420px){
+  .modes{gap:6px}
+  .mode{font-size:14px;padding:10px 4px 8px}
+  .mode small{font-size:11px}
+  .mean-name .cnb{width:52px;height:56px;font-size:30px}
+}

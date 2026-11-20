@@ -117,6 +117,7 @@
   function recommend(q) {
     const nm = parseName(q.name);
     const wantV = detect(q.vision, VISION), wantT = detect(q.traits, TRAITS);
+    (q.extraV || []).forEach((t) => { if (!wantV.includes(t)) wantV.push(t); }); // 從恢復本關鍵詞歸納的意義
     const traitAsV = detect(q.traits, VISION).filter((t) => !wantV.includes(t));
     const usePron = nm.py.length > 0, useV = wantV.length > 0, useT = wantT.length + traitAsV.length > 0;
     const useBib = !!nm.given;
@@ -158,7 +159,7 @@
         let hit = 0; const got = [];
         for (const t of wantV) {
           if (tags.includes(t)) { hit += 1; got.push(t); }
-          else if (VISION[t].some((w) => text.includes(w)) || text.includes(t)) { hit += 0.6; got.push(t); }
+          else if ((VISION[t] || [t]).some((w) => text.includes(w)) || text.includes(t)) { hit += 0.6; got.push(t); }
         }
         pts += Math.round(30 * Math.min(1, hit / Math.min(wantV.length, 3)));
         if (got.length) reasons.push(`名字意義「${n.m}」呼應你們的期望：${got.join('、')}`);
