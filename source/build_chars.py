@@ -131,6 +131,66 @@ for line in open(S + 'source/econ.tsv', encoding='utf-8'):
         if norm(q) not in norm(t): bad.append(f'結語 {tag}：「{q}」不在 {ref}：{t}')
     E[tag] = [txt, ref, k]
 
-json.dump({'c': C, 'e': E}, open(S + 'data/chars.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print(len(C), 'chars,', len(E), 'econ')
+# ---- 姓氏：字義或讀音聯想，加上「姓＋名字第一個字」在經文中連成的詞（吳＋論＝無論） ----
+SUR = {}
+# 經文斷詞（轉簡體斷詞後對回繁體），只採真正成詞的兩字詞，例如「無論」「晨星」「盼望」
+import jieba, opencc, logging
+jieba.setLogLevel(logging.ERROR)
+_t2s = opencc.OpenCC('t2s')
+TOK = {}
+for k, t in V.items():
+    t = re.sub(r'\s+', '', t); st = _t2s.convert(t)
+    if len(st) != len(t): continue
+    pos = 0
+    for w in jieba.cut(st):
+        if len(w) == 2:
+            tw = t[pos:pos + 2]
+            TOK.setdefault(tw, []).append((k, t))
+        pos += len(w)
+TERMS = json.load(open(S + 'data/terms.json', encoding='utf-8'))
+NEGC = set('死罪惡病災禍苦恨怒殺敗亡邪假貪懶愚醜騙驕傲毒魔鬼妖淫賊盜咒詛凶兇哀愁憂懼怕恥辱爭吵亂窮瞎聾啞瘸癱瘋狂暴詐偽謊')
+NEGW = set('無賴 無稽 王八 流血 流淚 流蕩 流失 流產 陳舊 主使 張嘴 張口 無人 無關 無異 無以 無聲 無處 無不 無定 無比 無可 無知 無力 無用 無益 無恥 無法 無故 無理 無能 無效 無情 無親 無良 無智 無信 無望 無主 無家 無子 無兒 無辜 無端 無奈 無聊 無心 無意 無數 無非 無疑 無限 無須 無須 無妨'.split())
+FREQ = jieba.dt.FREQ
+PREF_V = {'無論': '腓1:20'}  # 無論是生、是死，總叫基督照常顯大
+def phrases(head):
+    out = {}
+    cand = []
+    for w, vs in TOK.items():
+        if w[0] != head or w in NEGW or w[1] in NEGC: continue
+        f = FREQ.get(_t2s.convert(w), 0)
+        if not (w in TERMS or f >= 300): continue
+        cand.append((w, vs, (5000 if w in TERMS else 0) + min(f, 5000) / 10 + len(vs)))
+    for w, vs, _ in sorted(cand, key=lambda x: -x[2])[:30]:
+        def sc(x):
+            b = int(x[0].split('.')[0]); L = len(x[1])
+            return (L if 14 <= L <= 70 else 200 + L) - (30 if b >= 40 else 0)
+        k, t = min(vs, key=sc)
+        if w in PREF_V:  # 手動指定更貼切的經文
+            b0, c0, v0 = parse(PREF_V[w]); k = f'{b0}.{c0}.{v0}'; t = re.sub(r'\s+', '', V[k])
+        b, ch_, v = map(int, k.split('.'))
+        out[w[1]] = [w, f'{B[b-1]}{ch_}:{v}', [b, ch_, v], clip(t, w, 40)] + ([1] if w in TERMS else [])
+    return out
+for line in open(S + 'source/surnames.tsv', encoding='utf-8'):
+    if line.startswith('#') or not line.strip(): continue
+    sur, m, h, hm, wish, keys, vs, tags = (line.rstrip('\n').split('\t') + ['-'] * 8)[:8]
+    o = {'m': m, 'w': wish, 'g': tags.split() if tags != '-' else []}
+    if h != '-': o['h'] = h; o['hm'] = hm
+    keys_l = [] if keys == '-' else keys.split('|')
+    if vs != '-':
+        t, k = verse(vs)
+        if keys_l and not any(norm(x) in norm(t) for x in keys_l):
+            bad.append(f'姓{sur}：{vs} 經文沒有 {keys_l}：{t}')
+        o['v'] = [vs, k, clip(t, next((x for x in keys_l if x in t), sur[-1]))]
+        s_ = best_note(keys_l, [vs]) if keys_l else []
+    else:
+        s_ = best_note(keys_l, []) if keys_l else []
+    if s_: o['s'] = s_
+    ph = {}
+    for head in [sur[-1]] + ([h] if h != '-' else []):
+        for c, x in phrases(head).items(): ph.setdefault(c, x)
+    if ph: o['p'] = ph
+    SUR[sur] = o
+
+json.dump({'c': C, 'e': E, 's': SUR}, open(S + 'data/chars.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print(len(C), 'chars,', len(E), 'econ,', len(SUR), 'surnames')
 print('\n'.join(bad) or '全部經文都比對過了')

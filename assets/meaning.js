@@ -117,11 +117,34 @@
 
     const paras = [];
     paras.push(`「${given}」這個名字，照著聖經和恢復本的註解，可以這樣來看：`);
+    // 姓氏雖然不能改變，也可以帶著意義：字義（葉＝葉子）或讀音聯想（吳→無），以及和名字連起來讀成的詞（吳論→無論）
+    const se = sur ? ((kw().CH && kw().CH.s) || {})[sur] : null;
+    const cut = (t) => t.replace(/^…[，。；、：]+/, '…').replace(/[，；：。、]$/, '');
+    let surSrc = null, sph = null;
+    if (se) {
+      let t = se.h ? `姓「${sur}」不能改變，按讀音可以聯想到「${se.h}」（${se.hm}）` : `姓「${sur}」是「${se.m}」的意思`;
+      t += se.v ? `：聖經說：「${cut(se.v[2])}」（${se.v[0]}）。` : '。';
+      if (se.s && se.s[0]) t += `恢復本註解說：「${cut(se.s[0][1])}」（${se.s[0][0]}）。`;
+      paras.push(t);
+      surSrc = { zh: se.h || sur, m: se.h ? se.hm : se.m, vt: se.v ? se.v[2] : '', refs: se.v ? se.v[0] : '', k: se.v ? kw().kOf(se.v[1]) : null,
+        rv: (se.s || []).map(([r, g]) => ({ ref: r, gloss: g, k: kw().refK(r) })), tags: se.g || [], chr: true, label: se.h ? `姓「${sur}」→ 讀音「${se.h}」` : `姓「${sur}」` };
+      sph = se.p && se.p[[...given][0]];
+      // 讀音聯想到的字是「主、恩、心」這類可以組字的字：朱恩典 → 主恩典＝主的恩典
+      const cv = !sph && se.h && CONN()[se.h];
+      if (cv && cv[5] !== 'post') {
+        const t2 = whole ? given : (chars.map((x) => (x.src[0] && x.src[0].chr ? x.src[0].m.split('、')[0] : x.c)).join(''));
+        sph = [se.h + given, '', null, '', 0, cv[1].replace('{t}', whole ? given : t2)];
+        paras.push(`姓和名字連起來讀，「${sur}${given}」可以讀作「${se.h}${given}」，就是「${sph[5]}」。`);
+      } else if (sph) paras.push(`姓和名字連起來讀，「${[...sur].pop()}${[...given][0]}」${se.h && sph[0][0] === se.h ? '聽起來像' : '就是'}「${sph[0]}」：聖經說：「${cut(sph[3])}」（${sph[1]}）。` +
+        ([...given].length > 1 ? `所以「${sur}${given}」也可以讀作「${sph[0]}${[...given].slice(1).join('')}」。` : ''));
+    }
     if (whole) {
       const bits = [whole.m, whole.story, whole.rv && whole.rv[0] ? `恢復本註解說：「${whole.rv[0].gloss}」（${whole.rv[0].ref}）` : ''].filter(Boolean).map((x) => x.replace(/[。，]$/, ''));
       paras.push(`「${given}」本身就是${whole.kind}：${bits.join('。')}`);
     }
-    if (!whole) chars.forEach((x) => {
+    const skip = (x, i) => i === 0 && sph && sph[1] && !(x.src[0] && x.src[0].chr && !x.src[0].homo && !x.src[0].plain);
+    if (!whole) chars.forEach((x, i) => {
+      if (skip(x, i)) return;
       let s = x.src[0];
       if (s && s.homo) {
         const h = s.homo;
@@ -166,13 +189,18 @@
     const E = (kw().CH && kw().CH.e) || {};
     const wishOf = (x) => { const s0 = x.src[0]; if (!s0) return ''; if (s0.chr) return s0.wish; const t = (s0.tags || []).find((g) => ECON[g]); return t ? ECON[t] : ''; };
     // 「其、以、主」這類組字用的字已由「合起來」的片語說明，不再另外套上意義
-    const body = joined ? chars.slice(1) : chars;
+    const body = (joined ? chars.slice(1) : chars).filter((x) => !skip(x, chars.indexOf(x)));
     const wishes = whole ? [] : [...new Set(body.map(wishOf).filter(Boolean))];
     const homoTag = homoSrc ? (homoSrc.tags.split(' ').find((g) => E[g] && ECON[g]) || '') : '';
     if (homoTag && !wishes.includes(ECON[homoTag])) wishes.push(ECON[homoTag]);
     const say = (w) => (w.length > 1 ? w.slice(0, -1).join('，') + '，也' + w[w.length - 1] : w[0]);
     const end = [];
-    if (joined && wishes.length) end.push(`「${given}」是「${joined}」，盼望孩子${say(wishes)}。`);
+    if (se) {
+      const lead = sph && sph[5] ? `連同姓氏，「${sur}${given}」讀作「${se.h}${given}」，就是「${sph[5]}」，`
+        : sph ? `連同姓氏，「${sur}${given}」讀作「${sph[0]}${[...given].slice(1).join('')}」，` : `連同姓氏「${sur}」，`;
+      const shared = (se.g || []).filter((t) => top.includes(t));
+      end.push(`${lead}${joined ? `名字「${given}」是「${joined}」，` : ''}盼望孩子${say([se.w, ...wishes])}。` + (shared.length ? `姓和名字的意思彼此呼應（${shared.join('、')}）。` : ''));
+    } else if (joined && wishes.length) end.push(`「${given}」是「${joined}」，盼望孩子${say(wishes)}。`);
     else if (wishes.length) end.push(`「${given}」這個名字，盼望孩子${say(wishes)}。`);
     else if (whole && top[0] && ECON[top[0]]) end.push(`「${given}」這個名字，盼望孩子${ECON[top[0]]}。`);
     // 每個字最主要的意義各取一個；整個名字是聖經詞語時，用它的意義
@@ -182,6 +210,7 @@
     else body.forEach((x) => { const t = firstTag(x.src[0] && x.src[0].tags); if (t && etags.length < 2) etags.push(t); });
     if (homoTag && !etags.includes(homoTag)) { if (etags.length >= 2) etags.pop(); etags.push(homoTag); }
     if (!etags.length && (whole || wishes.length)) { const t = firstTag(top); if (t) etags.push(t); }
+    if (!etags.length && se) { const t = firstTag(se.g); if (t) etags.push(t); }
     etags.forEach((t) => end.push(E[t][0].replace(/。$/, '') + `（${E[t][1]}）。`));
     const homos = whole ? [] : chars.filter((x) => x.src[0] && x.src[0].homo);
     if (homos.length && end.length) {
@@ -189,11 +218,13 @@
       end.push(`（${homos.map((x) => `「${x.src[0].zh}」`).join('、')}是按讀音的聯想，原本的字義未必如此，但可以作為對孩子的祝福。）`);
     }
     if (end.length) paras.push(end.join(''));
-    else if (!whole) paras.push(`「${given}」的字義很美，但聖經裏沒有直接相關的經文和註解，讀音也找不到合適的聯想，這裏就不勉強附會。`);
+    else if (!whole && !se) paras.push(`「${given}」的字義很美，但聖經裏沒有直接相關的經文和註解，讀音也找不到合適的聯想，這裏就不勉強附會。`);
     const econRefs = etags.map((t) => ({ zh: E[t][1], m: E[t][0].replace(/^.*?「([^」]+)」.*$/, '「$1」'), refs: E[t][1], k: kw().kOf(E[t][2]), rv: [], tags: [], label: '結語經文' }));
     const srcs = [];
+    if (surSrc) srcs.push(surSrc);
+    if (sph && sph[1]) srcs.push({ zh: sph[0], m: '姓和名字連起來讀', vt: sph[3], refs: sph[1], k: kw().kOf(sph[2]), rv: [], tags: [], label: '連讀' });
     if (whole) srcs.push({ ...whole, label: whole.kind });
-    if (!whole) chars.forEach((x) => x.src.forEach((s) => { if (!s.conn && !(s.chr && !s.vt) && !srcs.some((y) => y.zh === s.zh)) srcs.push({ ...s, label: s.homo ? `「${x.c}」→ 讀音「${s.zh}」` : `「${x.c}」` }); }));
+    if (!whole) chars.forEach((x, i) => !skip(x, i) && x.src.forEach((s) => { if (!s.conn && !(s.chr && !s.vt) && !srcs.some((y) => y.zh === s.zh)) srcs.push({ ...s, label: s.homo ? `「${x.c}」→ 讀音「${s.zh}」` : `「${x.c}」` }); }));
     if (homoSrc && !srcs.some((y) => y.zh === homoSrc.zh)) srcs.push(homoSrc);
     econRefs.forEach((e) => { if (!srcs.some((y) => y.refs === e.refs)) srcs.push(e); });
     const marks = window.pinyinPro ? window.pinyinPro.pinyin(sur + given, { surname: 'head', type: 'array' }).join(' ') : '';

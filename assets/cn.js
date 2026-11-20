@@ -129,7 +129,9 @@
     const gens = generation(sibs);
     const kws = q.kws || [];
     const useV = wantV.length > 0, useT = wantT.length + traitAsV.length > 0, useS = !!sur, useG = gens.length > 0, useK = kws.length > 0;
-    const max = 10 + 10 + (useV ? 40 : 0) + (useT ? 15 : 0) + (useS ? 25 : 0) + (useG ? 20 : 0) + (useK ? 15 : 0);
+    // 姓氏的字義或讀音聯想（data/chars.json 的 s：葉＝葉子、吳→無），以及和名字第一個字連成的詞（吳＋論＝無論）
+    const SE = useS ? ((window.BN.kw.CH && window.BN.kw.CH.s) || {})[sur] : null;
+    const max = 10 + 10 + (useV ? 40 : 0) + (useT ? 15 : 0) + (useS ? 25 : 0) + (useG ? 20 : 0) + (useK ? 15 : 0) + (SE ? 10 : 0);
     // 候選：整理好的名字＋組出來的名字
     const cands = NAMES.map((x, i) => ({ n: x.n, g: x.g, why: x.why, tags: new Set([...x.tags.split(/\s+/), ...SRC[i].flatMap((s) => (s.tags || '').split(/\s+/))].filter(Boolean)),
       traits: x.tr2.split(/\s+/), srcs: SRC[i], pop: x.pop, text: [x.why, ...SRC[i].map((s) => s.m)].join(' ') }));
@@ -178,6 +180,12 @@
         pts += Math.round(25 * h.v);
         reasons.push(`「${sur}${x.n}」（${h.marks}）` + (h.bad.length ? `：${h.bad.join('；')}` : h.good.length ? `：${h.good[0]}` : '：唸起來順口'));
       }
+      if (SE) {
+        const st = (SE.g || []).filter((t) => x.tags.has(t));
+        if (st.length) { pts += 6; reasons.push(`接續姓「${sur}」${SE.h ? `（讀音同「${SE.h}」）` : ''}的意義：${st.join('、')}`); }
+        const ph = SE.p && SE.p[[...x.n][0]];
+        if (ph && ph[4]) { pts += 8; reasons.push(`和姓連起來讀是「${ph[0]}」（${ph[1]}）`); }
+      }
       const from = x.srcs.map((s) => s.zh).filter((v, k, a) => a.indexOf(v) === k);
       if (from.length) reasons.push(`出自聖經的「${from.join('」「')}」` + (x.srcs.some((s) => s.rv.length) ? '，有恢復本註解解明' : ''));
       if (x.gen) reasons.push('照你們的話新組成的名字');
@@ -187,7 +195,7 @@
       let why = x.why;
       if (homo && x.gen) why = why.replace(/。$/, '') + `；讀起來也像「${homo.w}」。`;
       const score = Math.max(1, Math.min(100, Math.round((pts / max) * 100)));
-      out.push({ x: { n: x.n, g: x.g, why }, srcs, sur, h, score, reasons, raw: pts + x.pop * 0.01, gen: !!x.gen });
+      out.push({ x: { n: x.n, g: x.g, why }, srcs, sur, se: SE || null, h, score, reasons, raw: pts + x.pop * 0.01, gen: !!x.gen });
     }
     out.sort((a, b) => b.raw - a.raw);
     // 前十名裏組出來的和整理好的名字都要有
