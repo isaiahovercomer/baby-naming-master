@@ -9,7 +9,7 @@
   const BAD = '神耶穌基督聖罪死惡魔鬼污淫偶殺敗毒病苦刑咒詛害災禍敵亡痲瘋盜姦謊詐怒恨墮邪暗獸屍墳糞醉牢囚哀哭喪痛傷損滅毀蛇蠍狼豬狗蟲蛆膿骸棺葬亂罰懲咎惱愁憂悲淚困窮賤奴婢娼妓瞎瘸啞聾癱貪妒驕狂傲蠢愚笨懶的了是在和與就也而並要有為把被這那我你他們之於向從對將所不都又或及但即乃凡每此該已嗎呢吧啊';
   const load = () => {
     if (T) return Promise.resolve(T);
-    if (!loading) loading = fetch('data/terms.json?v=17').then((r) => r.json()).then((d) => (T = d)).catch(() => (T = {}));
+    if (!loading) loading = fetch('data/terms.json?v=18').then((r) => r.json()).then((d) => (T = d)).catch(() => (T = {}));
     return loading;
   };
 
