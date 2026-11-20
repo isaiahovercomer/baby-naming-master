@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&text=%E7%82%BA%E8%AA%AA&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=7">
 </head>
 <body>
 <header class="topnav"><a href="./" class="home"><span class="home-ico" aria-hidden="true">B</span><span>寶寶英文名字</span></a><nav aria-label="其他頁面"><a href="names.html" class="navbtn db" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9v16H5.5A1.5 1.5 0 0 1 4 18.5zM10.5 4h3v16h-3zM15.4 5.2l2.9-.8 3.3 14.5-2.9.8z" fill="currentColor"/></svg><span><span class="opt">名字</span>資料庫</span></a><a href="https://isaiahovercomer.github.io/interlinear-bible/" class="navbtn ib" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 6.5C10 5 7.5 4.5 3 4.8v13.4c4.5-.3 7 .2 9 1.7 2-1.5 4.5-2 9-1.7V4.8c-4.5-.3-7 .2-9 1.7zm0 0v13.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>原文聖經</span></a></nav></header>
@@ -45,12 +45,14 @@
 </main>
 <footer>
   字義參考聖經恢復本註解與聖經名字字義辭典；恢復本註解引文版權屬臺灣福音書房。<br>
-  <a href="./">回到寶寶英文名字推薦</a>
+  <a href="./">回到寶寶英文名字推薦</a><br>
+  <button type="button" class="replay" id="replay">重新觀看使用教學</button>
 </footer>
 
-<script src="data/names.js?v=6"></script>
+<script src="data/names.js?v=7"></script>
 <script src="vendor/html2canvas.min.js" defer></script>
-<script src="assets/common.js?v=6"></script>
+<script src="assets/common.js?v=7"></script>
+<script src="assets/tour.js?v=7"></script>
 <script>
 (function () {
   const { N, CATS, cardHTML, bindCards, primaryEn } = window.BN;
@@ -96,6 +98,19 @@
   const p = new URLSearchParams(location.search).get('q'); if (p) q.value = p;
   bindCards(list);
   renderCats(); render();
+
+  // ---------- 使用教學 ----------
+  const STEPS = [
+    { el: '#q', title: '搜尋', text: '中文（以撒）、英文（Hannah）、原文（אברהם）、字義（恩典）或經節（創17）都可以搜尋。' },
+    { el: '#cats', title: '分類', text: '舊約人名、新約人名、地名、神的名與稱謂、原文字詞；數字是筆數。' },
+    { el: '#more', title: '篩選', text: '只看男孩名、女孩名、適合當寶寶名字的、有恢復本註解的，或本站從恢復本補入的名字。' },
+    { el: '#list .nc > summary', title: '點名字展開', text: '收合時只有基本資訊，點一下展開原文、字義、恢復本註解和背景故事。' },
+    { el: '#list .nc .refs', before: () => { const c = document.querySelector('#list .nc'); if (c) c.open = true; }, title: '連到原文聖經', text: '點經節會開啟原文對照聖經，直接跳到那一節。' },
+    { el: '#list .nc .acts', title: '複製、存圖、分享', text: '每個名字都能複製資料、存成名字卡圖片，或分享到 LINE。' },
+    { el: '.home', title: '回到首頁', text: '點左上角回到首頁，回答四個問題，讓我們為寶寶推薦 TOP 10。' },
+  ];
+  setTimeout(() => window.BNTour.start('names', STEPS), 300);
+  document.getElementById('replay').addEventListener('click', () => window.BNTour.start('names', STEPS, { force: true }));
 })();
 </script>
 </body>

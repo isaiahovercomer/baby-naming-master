@@ -208,3 +208,29 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
   .blocks.drop .blk{animation:none}
   .chev{transition:none}
 }
+
+/* ---------- 使用教學（assets/tour.js）：頁面變暗、亮出一個功能 ---------- */
+.tour{position:fixed;inset:0;z-index:100;opacity:0;transition:opacity .22s}
+.tour.on{opacity:1}
+.tour-catch{position:absolute;inset:0;touch-action:none}
+.tour-hole{position:fixed;border-radius:14px;pointer-events:none;
+  box-shadow:0 0 0 3px #fff,0 0 0 7px var(--blush),0 0 0 200vmax rgba(75,51,73,.72);transition:all .25s ease}
+.tour-bubble{position:fixed;background:#fff;color:var(--plum);border-radius:18px;padding:14px 16px 12px;
+  box-shadow:0 10px 30px rgba(75,51,73,.35);font-size:16px;line-height:1.65}
+.tour-bubble.swap>:not(.tour-arrow){animation:tourfade .2s ease both}
+@keyframes tourfade{from{opacity:0}to{opacity:1}}
+.tour-arrow{position:absolute;width:14px;height:14px;background:#fff;rotate:45deg}
+.tour-bubble[data-side=below] .tour-arrow{top:-7px}
+.tour-bubble[data-side=above] .tour-arrow{bottom:-7px}
+.tour-bubble[data-side=inside] .tour-arrow{display:none}
+.tour-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tour-head h2{margin:0;font-size:18px;color:var(--berry-d)}
+.tour-count{font:500 13px var(--en);color:var(--plum-2);flex:none}
+.tour-bubble p{margin:6px 0 12px}
+.tour-btns{display:flex;gap:6px;align-items:center}
+.tour-btns button{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--milk);cursor:pointer;font-size:15px}
+.tour-btns .tour-skip{background:none;color:var(--plum-2);padding-left:2px;margin-right:auto}
+.tour-btns .tour-next{background:var(--berry);color:#fff;font-weight:700}
+.tour-btns button:disabled{opacity:.4;cursor:default}
+.replay{background:none;border:0;color:var(--berry-d);text-decoration:underline;text-underline-offset:4px;cursor:pointer;font-size:14px;padding:4px}
+@media (prefers-reduced-motion:reduce){.tour,.tour-hole{transition:none}.tour-bubble.swap>*{animation:none}}
