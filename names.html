@@ -118,7 +118,7 @@
     { el: '#list .nc > summary', title: '點名字展開', text: '收合時只有基本資訊，點一下展開原文、字義、恢復本註解和背景故事。' },
     { el: '#list .nc .refs', before: () => { const c = document.querySelector('#list .nc'); if (c) c.open = true; }, title: '連到原文聖經', text: '點經節會開啟原文對照聖經，直接跳到那一節。' },
     { el: '#list .nc .acts', title: '複製、存圖、分享', text: '每個名字都能複製資料、存成名字卡圖片，或分享到 LINE。' },
-    { el: '.topnav nav', title: '原文聖經', text: '「原文聖經」開啟原文對照聖經。' },
+    { el: '.navbtn.ib', title: '原文聖經', text: '「原文聖經」開啟原文對照聖經。' },
     { el: '.home', title: '回到首頁', text: '點左上角回到首頁：取英文名字、取中文名字，或看已取好名字的屬靈意義。' },
   ];
   setTimeout(() => window.BNTour.start('names', STEPS), 300);
