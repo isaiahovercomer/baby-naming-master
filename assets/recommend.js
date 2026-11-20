@@ -83,16 +83,34 @@
     return { s: Math.min(1, s), f, l, o, oi, oe, E };
   }
 
-  const DOUBLE = ['歐陽', '司馬', '上官', '諸葛', '東方', '張簡', '范姜', '司徒', '夏侯', '皇甫', '公孫', '慕容', '尉遲', '長孫', '令狐', '軒轅', '西門', '南宮', '端木', '獨孤', '呼延', '宇文', '鍾離', '澹臺', '左丘', '萬俟', '聞人', '太史', '申屠', '歐'];
+  /** 去掉姓氏：四個字去前兩個字，兩個或三個字去第一個字，一個字就當作名字 */
   function parseName(raw) {
-    const s = (raw || '').replace(/[^一-鿿]/g, '');
-    if (!s) return { given: '', py: [] };
-    let sur = '';
-    if (s.length >= 3) sur = DOUBLE.find((d) => d.length === 2 && s.startsWith(d)) || s[0];
-    else if (s.length === 2) sur = ''; // 兩個字當作名字（例如只填「恩慈」）；若是單名加姓，也能比對
-    const given = s.slice(sur.length);
-    const py = window.pinyinPro ? window.pinyinPro.pinyin(given, { toneType: 'none', type: 'array' }) : [];
-    return { sur, given, py };
+    const s = (raw || '').replace(/[^\u4e00-\u9fff]/g, '');
+    if (!s) return { sur: '', given: '', py: [] };
+    const cut = s.length >= 4 ? 2 : s.length >= 2 ? 1 : 0;
+    const given = s.slice(cut);
+    return { sur: s.slice(0, cut), given, py: toPy(given) };
+  }
+  const toPy = (t) => (window.pinyinPro ? window.pinyinPro.pinyin(t, { toneType: 'none', type: 'array' }) : []);
+
+  /** 中文名和聖經名字（恢復本譯名）的相似度 0~1：同字最重，字不同時看讀音（開頭、結尾的字） */
+  const bibPy = new Map();
+  function bibleSim(given, gpy, bare) {
+    if (!given || !bare) return { s: 0 };
+    if (given === bare) return { s: 1, how: 'same' };
+    if (bare.length >= 2 && given.includes(bare)) return { s: 0.95, how: 'same' };
+    if (given.length >= 2 && bare.includes(given)) return { s: 0.9, how: 'in' };
+    let py = bibPy.get(bare); if (!py) { py = toPy(bare); bibPy.set(bare, py); }
+    const shared = [...given].filter((c) => bare.includes(c));
+    const sc = shared.length / Math.max(given.length, 2) * (bare.length <= given.length + 1 ? 1 : 0.85);
+    const gl = gpy.length - 1, bl = py.length - 1;
+    const first = sylSim(gpy[0], py[0]);
+    const last = gl > 0 && bl > 0 ? sylSim(gpy[gl], py[bl]) : 0;
+    // 長度差太多的名字打折（兩個字的中文名對五個字的聖經名字不算相似）
+    const lenPen = Math.max(0.55, 1 - Math.max(0, py.length - gpy.length - 1) * 0.2);
+    const sp = (gl > 0 ? 0.5 * first + 0.5 * last : first * 0.8) * lenPen;
+    const s = Math.max(sc, sp * 0.9);
+    return { s, how: sc >= sp * 0.9 ? 'char' : 'sound', shared };
   }
 
   const POP = [0, 4, 7, 10];
@@ -101,7 +119,8 @@
     const wantV = detect(q.vision, VISION), wantT = detect(q.traits, TRAITS);
     const traitAsV = detect(q.traits, VISION).filter((t) => !wantV.includes(t));
     const usePron = nm.py.length > 0, useV = wantV.length > 0, useT = wantT.length + traitAsV.length > 0;
-    const max = 10 + (usePron ? 45 : 0) + (useV ? 30 : 0) + (useT ? 15 : 0);
+    const useBib = !!nm.given;
+    const max = 10 + (useBib ? 30 : 0) + (usePron ? 15 : 0) + (useV ? 30 : 0) + (useT ? 15 : 0);
     const out = [];
     for (const n of N) {
       if (!n.g || n.avoid) continue;
@@ -113,18 +132,25 @@
 
       const text = [n.m, (n.rv || []).map((r) => r.gloss).join(' ')].join(' ');
       const bare = n.zh.replace(/（.*?）/g, '');
-      const same = nm.given && bare.length >= 2 && (nm.given === bare || nm.given.includes(bare));
       const tags = (n.tags || '').split(/\s+/), traits = (n.tr2 || '').split(/\s+/);
+      let sameBib = false;
+      if (useBib) {
+        const b = bibleSim(nm.given, nm.py, bare);
+        sameBib = b.how === 'same';
+        const v = b.s >= 0.45 ? b.s : 0; // 太不像的不給分
+        pts += Math.round(30 * v);
+        if (b.how === 'same') reasons.push(`中文名「${nm.given}」就是聖經名字「${bare}」`);
+        else if (v >= 0.45) reasons.push(`中文名「${nm.given}」和聖經名字「${bare}」${b.how === 'char' ? '有相同的字' : '讀音相近'}`);
+      }
       if (usePron) {
-        const p = same ? { s: 1 } : pronScore(nm.py, n.py);
-        pts += Math.round(45 * p.s) + (same ? 10 : 0);
-        if (same) reasons.push(`中文名「${nm.given}」就是聖經人名「${bare}」`);
-        else {
-          const g = nm.given, last = g.length - 1;
-          if (p.f >= 0.6) reasons.push(`第一個音相近：「${g[0]}」（${nm.py[0]}）≈ ${en} 的開頭`);
-          else if (p.f >= 0.5) reasons.push(`「${g[0]}」（${nm.py[0]}）和 ${en} 的開頭押韻`);
-          if (p.l >= 0.6) reasons.push(`最後一個音相近：「${g[last]}」（${nm.py[last]}）≈ ${en} 的結尾`);
-          if (p.f < 0.6 && p.l < 0.6 && p.o >= 0.7) reasons.push(`發音有相似處：「${g[p.oi]}」（${nm.py[p.oi]}）`);
+        const p = sameBib ? { s: 1 } : pronScore(nm.py, n.py); // 中文名就是這個聖經名字：發音也給滿分
+        pts += Math.round(15 * p.s);
+        const g = nm.given, last = g.length - 1;
+        if (!sameBib) {
+        if (p.f >= 0.6) reasons.push(`第一個音相近：「${g[0]}」（${nm.py[0]}）≈ ${en} 的開頭`);
+        else if (p.f >= 0.5) reasons.push(`「${g[0]}」（${nm.py[0]}）和 ${en} 的開頭押韻`);
+        if (last > 0 && p.l >= 0.6) reasons.push(`最後一個音相近：「${g[last]}」（${nm.py[last]}）≈ ${en} 的結尾`);
+        if (p.f < 0.6 && p.l < 0.6 && p.o >= 0.7) reasons.push(`發音有相似處：「${g[p.oi]}」（${nm.py[p.oi]}）`);
         }
       }
       if (useV) {

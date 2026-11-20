@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&text=%E7%82%BA%E8%AA%AA&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=10">
+<link rel="stylesheet" href="assets/style.css?v=12">
 </head>
 <body>
 <header class="topnav"><a href="./" class="home" aria-current="page"><span class="home-ico" aria-hidden="true">B</span><span>寶寶英文名字</span></a><nav aria-label="其他頁面"><a href="names.html" class="navbtn db"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9v16H5.5A1.5 1.5 0 0 1 4 18.5zM10.5 4h3v16h-3zM15.4 5.2l2.9-.8 3.3 14.5-2.9.8z" fill="currentColor"/></svg><span><span class="opt">名字</span>資料庫</span></a><a href="https://isaiahovercomer.github.io/interlinear-bible/" class="navbtn ib" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 6.5C10 5 7.5 4.5 3 4.8v13.4c4.5-.3 7 .2 9 1.7 2-1.5 4.5-2 9-1.7V4.8c-4.5-.3-7 .2-9 1.7zm0 0v13.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>原文聖經</span></a></nav></header>
@@ -47,7 +47,7 @@
     <form id="f" novalidate>
       <div class="q">
         <label for="name"><span class="qn">1</span>寶寶的中文姓名？</label>
-        <small>用來比對發音，例如「林恩慈」。還沒取中文名可以留白。</small>
+        <small>去掉姓氏後，比對相近的聖經名字和英文發音，例如「林恩慈」。還沒取中文名可以留白。</small>
         <input class="inp" id="name" name="name" autocomplete="off" placeholder="例如：林恩慈">
       </div>
       <div class="q" role="radiogroup" aria-labelledby="gLbl">
@@ -74,7 +74,7 @@
           <button type="button" class="chip">愛笑</button><button type="button" class="chip">安靜</button><button type="button" class="chip">活潑</button><button type="button" class="chip">溫柔</button><button type="button" class="chip">大眼睛</button><button type="button" class="chip">頭好壯壯</button><button type="button" class="chip">嬌小</button><button type="button" class="chip">雙胞胎</button><button type="button" class="chip">老大</button><button type="button" class="chip">老么</button><button type="button" class="chip">禱告來的</button>
         </div>
       </div>
-      <label class="share-ok"><input type="checkbox" id="shareOk" checked> 把這次的搜尋（只有名字，不含姓氏）列在首頁，給其他父母參考</label>
+      <label class="share-ok"><input type="checkbox" id="shareOk" checked> 把寶寶的名字列在首頁給其他父母參考（中間的字以○代替，例如「林○慈」；不列期望和特點）</label>
       <button class="go" type="submit">推薦名字</button>
       <p class="err" id="err" role="alert"></p>
     </form>
@@ -84,7 +84,7 @@
 
   <section class="past" id="past" hidden aria-labelledby="pastTitle">
     <h2 id="pastTitle">其他父母找過的名字</h2>
-    <p class="lead">點一筆，就用同樣的條件為你推薦。</p>
+    <p class="lead">點一個名字，看看當時推薦的 TOP 10。</p>
     <div class="past-list" id="pastList"></div>
     <button type="button" class="ghost" id="pastMore" hidden>看更多</button>
   </section>
@@ -100,13 +100,13 @@
   <button type="button" class="replay" id="replay">重新觀看使用教學</button>
 </footer>
 
-<script src="data/names.js?v=10"></script>
+<script src="data/names.js?v=12"></script>
 <script src="vendor/pinyin-pro.js"></script>
 <script src="vendor/html2canvas.min.js" defer></script>
-<script src="assets/common.js?v=10"></script>
-<script src="assets/recommend.js?v=10"></script>
-<script src="assets/tour.js?v=10"></script>
-<script src="assets/config.js?v=10"></script>
+<script src="assets/common.js?v=12"></script>
+<script src="assets/recommend.js?v=12"></script>
+<script src="assets/tour.js?v=12"></script>
+<script src="assets/config.js?v=12"></script>
 <script>
 (function () {
   const { N, esc, cardHTML, bindCards, blocksHTML, primaryEn, copyText, saveImage, shareLine, shotTop } = window.BN;
@@ -153,7 +153,18 @@
   let current = [], who = '';
   const optOf = (id) => { const x = current.find((x) => x.n.id === id); return x ? { score: x.score, reasons: x.reasons } : {}; };
   bindCards(top, optOf);
-  let fromPast = false;
+  const FOOT = '點名字可以展開原文、恢復本註解、背景故事和推薦理由。先依性別篩選，再計分：聖經名字相近 30（中文名去掉姓氏後，和聖經人名、地名的字或讀音相近）＋發音 15（和英文名開頭、結尾的音相近）＋異象與期望 30＋個性外貌 15＋好唸常用 10＝100 分；沒填的項目不計分，再換算成 100 分。';
+  function showTop(list, title, basis) {
+    current = list; who = title;
+    top.hidden = false;
+    top.innerHTML = `<div class="top-head"><h2>${esc(who)}　TOP 10</h2><p>${esc(basis)}</p>
+<div class="acts"><button type="button" class="act" data-top="copy">📋 複製全部</button><button type="button" class="act" data-top="shot">📷 存成圖片</button><button type="button" class="act line" data-top="line">分享到 LINE</button></div></div>
+<div class="top-body">${current.map((x, i) => cardHTML(x.n, { rank: i + 1, score: x.score, reasons: x.reasons })).join('')}
+<p class="top-foot">${FOOT}</p></div>`;
+    top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    // 第一次看到推薦結果：介紹結果卡片
+    if (!window.BNTour.seen('top')) setTimeout(() => window.BNTour.start('top', TOP_STEPS), 600);
+  }
   document.getElementById('f').addEventListener('submit', (e) => {
     e.preventDefault();
     const q = {
@@ -166,65 +177,49 @@
     if (!q.name && !q.vision && !q.traits) { err.textContent = '請至少填寫姓名、期望或特點其中一項，推薦才會貼近寶寶。'; return; }
     err.textContent = '';
     const r = window.BN.recommend(q);
-    if (!fromPast && document.getElementById('shareOk').checked) sharePast(q, r);
-    fromPast = false;
-    current = r.top;
-    const baby = q.name || '寶寶';
-    who = `為「${baby}」推薦的英文名字`;
-    const basis = [];
-    basis.push(q.gender === 'M' ? '男孩' : q.gender === 'F' ? '女孩' : '不限性別');
-    if (r.nm.py.length) basis.push(`發音比對「${r.nm.given}」（${r.nm.py.join(' ')}）`);
+    if (document.getElementById('shareOk').checked) sharePast(q, r);
+    const basis = [q.gender === 'M' ? '男孩' : q.gender === 'F' ? '女孩' : '不限性別'];
+    if (r.nm.py.length) basis.push(`比對名字「${r.nm.given}」（${r.nm.py.join(' ')}）`);
     if (r.wantV.length) basis.push('期望：' + r.wantV.join('、'));
     if (r.wantT.length) basis.push('特點：' + r.wantT.join('、'));
-    top.hidden = false;
-    top.innerHTML = `<div class="top-head"><h2>${esc(who)}　TOP 10</h2><p>${esc(basis.join('；'))}</p>
-<div class="acts"><button type="button" class="act" data-top="copy">📋 複製全部</button><button type="button" class="act" data-top="shot">📷 存成圖片</button><button type="button" class="act line" data-top="line">分享到 LINE</button></div></div>
-<div class="top-body">${current.map((x, i) => cardHTML(x.n, { rank: i + 1, score: x.score, reasons: x.reasons })).join('')}
-<p class="top-foot">點名字可以展開原文、恢復本註解、背景故事和推薦理由。先依性別篩選，再計分：發音 45（中文名第一個字和最後一個字，與英文名開頭、結尾的音相近最重要）＋異象與期望 30＋個性外貌 15＋好唸常用 10＝100 分；沒填的項目不計分，再換算成 100 分。</p></div>`;
-    top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    // 第一次看到推薦結果：介紹結果卡片
-    if (!window.BNTour.seen('top')) setTimeout(() => window.BNTour.start('top', TOP_STEPS), 600);
+    showTop(r.top, `為「${q.name || '寶寶'}」推薦的英文名字`, basis.join('；'));
   });
-  // ---------- 其他父母找過的名字 ----------
+
+  // ---------- 其他父母找過的名字（只列名字，中間的字以○代替） ----------
   const API = window.BN_API;
   const past = document.getElementById('past'), pastList = document.getElementById('pastList'), pastMore = document.getElementById('pastMore');
-  const GL = { M: '男孩', F: '女孩', A: '' };
-  let pastItems = [], pastShown = 12;
+  /** 林恩慈 → 林○慈；歐陽恩慈 → 歐○○慈；恩慈 → 恩○ */
+  const mask = (s) => { const c = [...(s || '').replace(/[^一-鿿]/g, '')]; return c.length >= 3 ? c[0] + '○'.repeat(c.length - 2) + c[c.length - 1] : c.length === 2 ? c[0] + '○' : c.join(''); };
+  const byEn = new Map(); N.forEach((n) => { if (n.g && !n.avoid && !byEn.has(primaryEn(n))) byEn.set(primaryEn(n), n); });
+  let pastItems = [], pastShown = 24;
   function renderPast() {
     past.hidden = !pastItems.length;
-    pastList.innerHTML = pastItems.slice(0, pastShown).map((it, i) => {
-      const want = [it.v, it.t].filter(Boolean).join('、');
-      return `<button type="button" class="past-item" data-i="${i}">
-<span class="pi-name">${esc(it.n || '寶寶')}${GL[it.g] ? `<span class="gd ${it.g}">${GL[it.g]}</span>` : ''}${it.c > 1 ? `<span class="pi-c">${it.c} 次</span>` : ''}</span>
-${want ? `<span class="pi-want">${esc(want)}</span>` : ''}
-${it.top ? `<span class="pi-top">${esc(it.top.split(',').join('、'))}</span>` : ''}</button>`;
-    }).join('');
+    pastList.innerHTML = pastItems.slice(0, pastShown).map((it, i) => `<button type="button" class="past-item" data-i="${i}">${esc(it.n)}</button>`).join('');
     pastMore.hidden = pastItems.length <= pastShown;
   }
-  pastMore.addEventListener('click', () => { pastShown += 24; renderPast(); });
+  pastMore.addEventListener('click', () => { pastShown += 48; renderPast(); });
   pastList.addEventListener('click', (e) => {
     const b = e.target.closest('.past-item'); if (!b) return;
     const it = pastItems[+b.dataset.i];
-    document.getElementById('name').value = it.n || '';
-    (document.getElementById('g' + (it.g || 'A')) || document.getElementById('gA')).checked = true;
-    document.getElementById('vision').value = it.v || '';
-    document.getElementById('traits').value = it.t || '';
-    document.querySelectorAll('.chips .chip').forEach((c) => c.classList.toggle('on', document.getElementById(c.parentNode.dataset.for).value.includes(c.textContent)));
-    fromPast = true;
-    document.getElementById('f').requestSubmit();
+    const list = it.top.split(',').map((x) => { const [en, sc] = x.split(':'); const n = byEn.get(en); return n && { n, score: +sc || 0, reasons: [] }; }).filter(Boolean);
+    if (list.length) showTop(list, `為「${it.n}」推薦的英文名字`, '其他父母找過的名字；想照自己寶寶的情形推薦，請在上面填寫問題。');
   });
   function sharePast(q, r) {
-    const it = { n: r.nm.given || '', g: q.gender, v: r.wantV.join('、'), t: r.wantT.join('、'), top: r.top.slice(0, 3).map((x) => primaryEn(x.n)).join(','), c: 1 };
-    if (!it.n && !it.v && !it.t) return;
-    const same = pastItems.find((x) => x.n === it.n && x.g === it.g && x.v === it.v && x.t === it.t);
-    if (same) same.c++; else pastItems.unshift(it);
+    const n = mask(q.name);
+    if (!n || !r.top.length) return;
+    const it = { n, top: r.top.map((x) => primaryEn(x.n) + ':' + x.score).join(',') };
+    pastItems = [it].concat(pastItems.filter((x) => x.n !== it.n));
     renderPast();
     if (!API) return;
     const u = new URL(API);
-    Object.entries({ a: 'add', n: it.n, g: it.g, v: it.v, t: it.t, top: it.top }).forEach(([k, v]) => u.searchParams.set(k, v));
+    Object.entries({ a: 'add', n: it.n, g: q.gender, top: it.top }).forEach(([k, v]) => u.searchParams.set(k, v));
     fetch(u, { method: 'GET', mode: 'no-cors' }).catch(() => {});
   }
-  if (API) fetch(API + (API.includes('?') ? '&' : '?') + 'a=list').then((r) => r.json()).then((d) => { pastItems = (d.items || []).concat(pastItems.filter((x) => !(d.items || []).some((y) => y.n === x.n && y.g === x.g && y.v === x.v && y.t === x.t))); renderPast(); }).catch(() => {});
+  if (API) fetch(API + (API.includes('?') ? '&' : '?') + 'a=list').then((r) => r.json()).then((d) => {
+    const got = (d.items || []).filter((x) => x.n && x.top);
+    pastItems = pastItems.concat(got.filter((x) => !pastItems.some((y) => y.n === x.n)));
+    renderPast();
+  }).catch(() => {});
 
   // ---------- 使用教學 ----------
   const HOME_STEPS = [
@@ -232,12 +227,12 @@ ${it.top ? `<span class="pi-top">${esc(it.top.split(',').join('、'))}</span>` :
     { el: '#blocks', title: '點積木換名字', text: '點一下積木，會換成另一個聖經名字，下面顯示它的中文名和字義。' },
     { el: '#why', title: '名字的屬靈意義', text: '這裏摘錄聖經恢復本論取名、改名的註解；點出處可以讀註解全文，按「看更多註解」看其他幾則。' },
     { el: '.ask-head', title: '為寶寶找名字', text: '這是主要功能：回答下面四個問題，就為寶寶推薦十個英文名字。' },
-    { el: '#name', title: '寶寶的中文姓名', text: '用來比對發音（佔 45 分）：中文名第一個字和英文名開頭、最後一個字和英文名結尾的音相近，分數最高。中文名就是聖經人名（例如以撒）時，會直接推薦那個名字。' },
+    { el: '#name', title: '寶寶的中文姓名', text: '去掉姓氏後，先比對有沒有相近的聖經名字（佔 30 分，例如「以琳」「雅琳」都接近聖經的以琳），再比對和英文名的發音（佔 15 分）。' },
     { el: '.seg', title: '寶寶的性別', text: '性別用來篩選名字，不計分；還不知道就選「還不知道」，男女名字都會列出。' },
     { el: '#vision', title: '異象與期望', text: '寫下你們對孩子的盼望，例如「蒙恩典、有平安喜樂」。點下面的詞可以直接加進去，再點一次就拿掉。' },
     { el: '#traits', title: '個性、外貌的特點', text: '例如愛笑、大眼睛、頭好壯壯、禱告來的孩子，會找故事或意義相合的名字。' },
     { el: '.go', title: '推薦名字', text: '按下後列出最推薦的 TOP 10，每個都有 0～100 的推薦分。' },
-    { el: '#past', title: '其他父母找過的名字', text: '首頁最下面列出大家找過的名字和前三名推薦；點一筆，就用同樣的條件為你推薦。只列名字、不列姓氏，送出前可以取消勾選「列在首頁」。' },
+    { el: '#past', title: '其他父母找過的名字', text: '首頁最下面列出大家找過的名字（中間的字以○代替，例如「林○慈」），點一個名字就看到當時推薦的 TOP 10。不想列出，送出前取消勾選「列在首頁」就好。' },
     { el: '.topnav nav', title: '更多資料', text: '「名字資料庫」可以搜尋全部 643 個聖經名字；「原文聖經」開啟原文對照聖經。' },
   ];
   const TOP_STEPS = [
