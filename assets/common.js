@@ -31,7 +31,7 @@
       ? `<span class="rank">${opt.rank}</span>`
       : `<span class="rank" aria-hidden="true">${esc((n.g ? en : n.en)[0] || '·')}</span>`;
     const right = opt.score != null
-      ? `<span class="score">${opt.score}<small>推薦分</small></span>`
+      ? `<span class="score">${opt.score}<small>${opt.scoreLabel || '推薦分'}</small></span>`
       : `<span class="chev" aria-hidden="true">⌄</span>`;
     const tags = [];
     if (opt.showCat) tags.push(`<span class="tag">${CATS[n.c]}</span>`);
@@ -198,7 +198,26 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
   }
 
   /** 綁定卡片上的按鈕；getOpt(id) 回傳推薦分與理由 */
+  /** 記錄名字的熱度（後端 gas/Code.gs 的 ?a=ev）：同一個名字、同一種動作，一天只記一次 */
+  function track(ev, ids) {
+    if (!window.BN_API || !ids.length) return;
+    const day = new Date().toISOString().slice(0, 10);
+    let seen = {};
+    try { seen = JSON.parse(localStorage.getItem('bn.ev') || '{}'); } catch (e) { seen = {}; }
+    if (seen.d !== day) seen = { d: day, k: {} };
+    const fresh = ids.filter((x) => { const k = ev + ':' + String(x).split(':')[0]; if (seen.k[k]) return false; seen.k[k] = 1; return true; });
+    if (!fresh.length) return;
+    try { localStorage.setItem('bn.ev', JSON.stringify(seen)); } catch (e) { /* 無痕模式 */ }
+    const u = new URL(window.BN_API);
+    u.searchParams.set('a', 'ev'); u.searchParams.set('ev', ev); u.searchParams.set('ids', fresh.join(','));
+    fetch(u, { mode: 'no-cors' }).catch(() => {});
+  }
   function bindCards(root, getOpt = () => ({})) {
+    // 點開名字卡片看詳細
+    root.addEventListener('toggle', (e) => {
+      const d = e.target;
+      if (d.classList && d.classList.contains('nc') && d.open && N[+d.dataset.id]) track('open', [primaryEn(N[+d.dataset.id])]);
+    }, true);
     root.addEventListener('click', (e) => {
       const say = e.target.closest('.say');
       if (say) { e.preventDefault(); speak(say.dataset.t, say.dataset.l); return; }
@@ -206,11 +225,12 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
       if (!b) return;
       const card = b.closest('.nc'); const n = N[+card.dataset.id]; const opt = getOpt(n.id);
       const fn = `${primaryEn(n)}-${n.zh.replace(/（.*?）/g, '')}.png`;
+      if (['copy', 'shot', 'line'].includes(b.dataset.act)) track(b.dataset.act, [primaryEn(n)]);
       if (b.dataset.act === 'copy') copyText(nameText(n, opt) + '\n— ' + SITE + ' ' + pageUrl());
       if (b.dataset.act === 'shot') saveImage(shotOne(n, opt), fn);
       if (b.dataset.act === 'line') shareLine(shotOne(n, opt), fn, `${primaryEn(n)}｜${n.zh}：${n.m}`);
     });
   }
 
-  window.BN = { N, CATS, GEN, esc, cardHTML, nameText, bindCards, copyText, saveImage, shareLine, shotTop, shotOne, primaryEn, blocksHTML, speak, toast, pageUrl, shortM, SITE, origHTML, renderShot, showImage, RVURL, ibLink };
+  window.BN = { N, CATS, GEN, esc, track, cardHTML, nameText, bindCards, copyText, saveImage, shareLine, shotTop, shotOne, primaryEn, blocksHTML, speak, toast, pageUrl, shortM, SITE, origHTML, renderShot, showImage, RVURL, ibLink };
 })();

@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&text=%E7%82%BA%E8%AA%AA&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=26">
+<link rel="stylesheet" href="assets/style.css?v=27">
 </head>
 <body>
 <header class="topnav"><a href="./" class="home" aria-current="page"><span class="home-ico" aria-hidden="true">B</span><span>寶寶命名大師</span></a><nav aria-label="其他頁面"><a href="names.html" class="navbtn db"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9v16H5.5A1.5 1.5 0 0 1 4 18.5zM10.5 4h3v16h-3zM15.4 5.2l2.9-.8 3.3 14.5-2.9.8z" fill="currentColor"/></svg><span><span class="opt">名字</span>資料庫</span></a><a href="https://isaiahovercomer.github.io/interlinear-bible/" class="navbtn ib" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 6.5C10 5 7.5 4.5 3 4.8v13.4c4.5-.3 7 .2 9 1.7 2-1.5 4.5-2 9-1.7V4.8c-4.5-.3-7 .2-9 1.7zm0 0v13.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>原文聖經</span></a></nav></header>
@@ -118,6 +118,26 @@
     <button type="button" class="ghost" id="pastMore" hidden>看更多</button>
   </section>
 
+  <section class="past hot" id="hot" hidden aria-labelledby="hotTitle">
+    <h2 id="hotTitle">熱門的聖經英文名字 TOP 10</h2>
+    <p class="lead">依最近 90 天大家被推薦、點開、複製、存圖和分享的次數計算。</p>
+    <div class="seg hot-g" role="radiogroup" aria-label="熱門名字的性別">
+      <button type="button" class="chip on" data-g="" aria-pressed="true">全部</button>
+      <button type="button" class="chip" data-g="M" aria-pressed="false">男孩</button>
+      <button type="button" class="chip" data-g="F" aria-pressed="false">女孩</button>
+    </div>
+    <div class="hot-list" id="hotList"></div>
+    <details class="hot-how"><summary>熱度怎麼算？</summary>
+      <ul>
+        <li>出現在別人的推薦 TOP 10：第 1 名 3 分、第 2–3 名 2 分、其他 1 分</li>
+        <li>點開名字卡看詳細（首頁或名字資料庫）：3 分</li>
+        <li>複製 4 分、存成圖片 5 分、分享到 LINE 6 分</li>
+        <li>越近的越重要：30 天前的一次只算一半，90 天以前的不算</li>
+        <li>同一個人、同一個名字、同一種動作，一天只算一次</li>
+      </ul>
+    </details>
+  </section>
+
   <section class="note-box">
     <h3>想自己慢慢看？</h3>
     到<a href="names.html">名字資料庫</a>可以用中文、英文、原文或字義搜尋全部 643 個聖經名字與詞語，每個都連到<a href="https://isaiahovercomer.github.io/interlinear-bible/" target="_blank" rel="noopener">原文對照聖經</a>。
@@ -129,18 +149,18 @@
   <button type="button" class="replay" id="replay">重新觀看使用教學</button>
 </footer>
 
-<script src="data/names.js?v=26"></script>
+<script src="data/names.js?v=27"></script>
 <script src="vendor/pinyin-pro.js"></script>
 <script src="vendor/html2canvas.min.js" defer></script>
-<script src="assets/common.js?v=26"></script>
-<script src="data/cnames.js?v=26"></script>
-<script src="assets/recommend.js?v=26"></script>
-<script src="assets/cn.js?v=26"></script>
-<script src="assets/kw.js?v=26"></script>
-<script src="assets/meaning.js?v=26"></script>
-<script src="assets/tour.js?v=26"></script>
-<script src="assets/config.js?v=26"></script>
-<script src="assets/liff.js?v=26"></script>
+<script src="assets/common.js?v=27"></script>
+<script src="data/cnames.js?v=27"></script>
+<script src="assets/recommend.js?v=27"></script>
+<script src="assets/cn.js?v=27"></script>
+<script src="assets/kw.js?v=27"></script>
+<script src="assets/meaning.js?v=27"></script>
+<script src="assets/tour.js?v=27"></script>
+<script src="assets/config.js?v=27"></script>
+<script src="assets/liff.js?v=27"></script>
 <script>
 (function () {
   const { N, esc, cardHTML, bindCards, blocksHTML, primaryEn, copyText, saveImage, shareLine, shotTop } = window.BN;
@@ -336,6 +356,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     if (r.wantV.length) basis.push('期望：' + r.wantV.join('、'));
     if (r.wantT.length) basis.push('特點：' + r.wantT.join('、'));
     showTop(r.top, `為「${q.name || '寶寶'}」推薦的英文名字`, basis.join('；'));
+    window.BN.track('rec', r.top.map((x, i) => primaryEn(x.n) + ':' + (i + 1)));
   });
 
   // ---------- 其他父母找過的名字（只列名字，中間的字以○代替） ----------
@@ -369,6 +390,23 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     Object.entries({ a: 'add', n: it.n, g: q.gender, top: it.top }).forEach(([k, v]) => u.searchParams.set(k, v));
     fetch(u, { method: 'GET', mode: 'no-cors' }).catch(() => {});
   }
+  // 熱門的聖經英文名字
+  let hotItems = [], hotG = '';
+  const hotBox = document.getElementById('hotList');
+  const hotByEn = new Map(window.BN.N.filter((n) => n.g).map((n) => [primaryEn(n), n]));
+  function renderHot() {
+    const list = hotItems.map((x) => ({ x, n: hotByEn.get(x.id) })).filter((y) => y.n && (!hotG || y.n.g === hotG || y.n.g === 'A')).slice(0, 10);
+    document.getElementById('hot').hidden = !hotItems.length;
+    hotBox.innerHTML = list.length ? list.map((y, i) => cardHTML(y.n, { rank: i + 1, score: Math.round(y.x.s), scoreLabel: '熱度' })).join('')
+      : '<p class="lead">這個分類還沒有足夠的資料。</p>';
+  }
+  document.querySelectorAll('.hot-g .chip').forEach((c) => c.addEventListener('click', () => {
+    hotG = c.dataset.g;
+    document.querySelectorAll('.hot-g .chip').forEach((x) => { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c); });
+    renderHot();
+  }));
+  window.BN.bindCards(hotBox);
+  if (API) fetch(API + (API.includes('?') ? '&' : '?') + 'a=hot').then((r) => r.json()).then((d) => { hotItems = d.items || []; renderHot(); }).catch(() => {});
   if (API) fetch(API + (API.includes('?') ? '&' : '?') + 'a=list').then((r) => r.json()).then((d) => {
     const got = (d.items || []).filter((x) => x.n && x.top);
     pastItems = pastItems.concat(got.filter((x) => !pastItems.some((y) => y.n === x.n)));

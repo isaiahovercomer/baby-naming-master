@@ -320,3 +320,9 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
 }
 .src .vt{color:var(--plum-2);font-size:15px;line-height:1.7}
 [hidden]{display:none!important}
+/* 熱門的聖經英文名字 */
+.hot .hot-g{display:flex;gap:8px;margin:0 0 10px}
+.hot-list{background:#fff;border-radius:18px;border:1.5px solid var(--line);padding:4px 6px}
+.hot-how{margin-top:10px;font-size:15px;color:var(--plum-2)}
+.hot-how summary{cursor:pointer;font-weight:700}
+.hot-how ul{margin:6px 0 0;padding-left:1.2em;line-height:1.7}
