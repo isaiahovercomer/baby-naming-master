@@ -76,3 +76,42 @@ function doGet(e) {
   });
   return out_({ items: items.slice(0, 120) });
 }
+
+/* ---------- 分享圖片到 LINE：在 LINE 裏（LIFF）把名字圖卡上傳成公開圖片網址，給 shareTargetPicker 傳送 ----------
+ * POST body：{"a":"img","data":"<JPEG base64>"}　→ {ok:true, url:"https://lh3.googleusercontent.com/d/<id>"}
+ * 圖片放在雲端硬碟資料夾「寶寶命名大師・分享圖片」（知道連結的人可檢視），30 天後由 cleanImages() 自動刪除。
+ * 第一次加上這段後：在編輯器執行 setupImages() 授權雲端硬碟並建立每日清理，再「管理部署作業 › 編輯 › 新版本」。 */
+const IMG_FOLDER = '寶寶命名大師・分享圖片';
+const IMG_MAX = 1500000; // base64 字元數上限（約 1.1 MB 的 JPEG）
+function imgFolder_() {
+  const it = DriveApp.getFoldersByName(IMG_FOLDER);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(IMG_FOLDER);
+}
+function doPost(e) {
+  let req = {};
+  try { req = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return out_({ ok: false, error: 'bad json' }); }
+  if (req.a !== 'img') return out_({ ok: false });
+  const data = String(req.data || '');
+  if (!data || data.length > IMG_MAX || !/^[A-Za-z0-9+/=]+$/.test(data)) return out_({ ok: false, error: 'bad image' });
+  // 簡單的流量限制：每分鐘最多 30 張
+  const cache = CacheService.getScriptCache(), key = 'img' + Math.floor(Date.now() / 60000);
+  const n = Number(cache.get(key) || 0);
+  if (n >= 30) return out_({ ok: false, error: 'busy' });
+  cache.put(key, String(n + 1), 120);
+  const bytes = Utilities.base64Decode(data);
+  if (!(bytes[0] === -1 && bytes[1] === -40)) return out_({ ok: false, error: 'jpeg only' }); // JPEG 開頭 FF D8
+  const file = imgFolder_().createFile(Utilities.newBlob(bytes, 'image/jpeg', 'name-' + Date.now() + '.jpg'));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return out_({ ok: true, url: 'https://lh3.googleusercontent.com/d/' + file.getId() });
+}
+/** 刪除 30 天以前的分享圖片（每天自動執行） */
+function cleanImages() {
+  const limit = Date.now() - 30 * 864e5, files = imgFolder_().getFiles();
+  while (files.hasNext()) { const f = files.next(); if (f.getDateCreated().getTime() < limit) f.setTrashed(true); }
+}
+/** 執行一次：授權雲端硬碟、建立資料夾和每日清理 */
+function setupImages() {
+  imgFolder_();
+  ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'cleanImages'; }).forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('cleanImages').timeBased().everyDays(1).atHour(4).create();
+}

@@ -161,22 +161,39 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
       showImage(blob, filename, '圖片已下載；手機上也可以長按圖片儲存。');
     } catch (e) { toast('圖片製作失敗：' + e.message); }
   }
+  /** 分享圖片到 LINE：
+     1. 在 LINE 裏以 LIFF 開啟（liff.line.me）→ 直接選朋友或群組送出圖片（window.BN.liffShare，需 LIFF 與圖片上傳）
+     2. 手機瀏覽器 → 系統分享選單（只帶圖片，不帶文字：iPhone 的 LINE 收到文字時會把圖片丟掉）→ 選 LINE
+     3. LINE 內建瀏覽器不能分享檔案 → 提供「用瀏覽器開啟」（自動帶回剛才的結果），或長按圖片儲存
+     4. 電腦 → 下載圖片＋用 LINE 分享文字 */
+  const inLineApp = () => /\bLine\//i.test(navigator.userAgent);
   async function shareLine(html, filename, text) {
     toast('製作圖片中…');
     try {
       const blob = await renderShot(html);
+      if (window.BN.liffShare) {
+        const r = await window.BN.liffShare(blob, text);
+        if (r !== false) return;
+      }
       const file = new File([blob], filename, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: SITE, text }); return; }
+      if (!inLineApp() && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); return; }
         catch (e) { if (e.name === 'AbortError') return; }
       }
-      showImage(blob, filename, '這個瀏覽器不能直接分享圖片：請長按圖片儲存，再到 LINE 傳送。也可以先用下方按鈕把文字分享到 LINE。');
-      const box = document.querySelector('.modal .acts');
-      if (!box.querySelector('.line')) {
-        const b = document.createElement('a'); b.className = 'act line'; b.target = '_blank'; b.rel = 'noopener'; b.textContent = '用 LINE 分享文字';
-        box.prepend(b);
+      const box0 = document.querySelector('.modal .acts');
+      if (box0) box0.querySelectorAll('.line,.ext').forEach((x) => x.remove());
+      if (inLineApp()) {
+        showImage(blob, filename, 'LINE 裏的瀏覽器不能直接分享圖片。按「用瀏覽器開啟」，會在 Safari／Chrome 打開這一頁並帶回剛才的結果，再按一次「分享到 LINE」就能直接傳圖片。也可以長按圖片儲存，再到聊天室傳送。');
+        const u = new URL((window.BN.stateUrl && window.BN.stateUrl()) || location.href);
+        u.searchParams.set('openExternalBrowser', '1');
+        const b = document.createElement('a'); b.className = 'act ext'; b.href = u.toString(); b.textContent = '🌐 用瀏覽器開啟';
+        document.querySelector('.modal .acts').prepend(b);
+        return;
       }
-      box.querySelector('.line').href = 'https://line.me/R/share?text=' + encodeURIComponent(text + '\n' + pageUrl());
+      showImage(blob, filename, '這個瀏覽器不能直接分享圖片：請先下載圖片，再到 LINE 傳送；也可以用下方按鈕把文字和網址分享到 LINE。');
+      const b = document.createElement('a'); b.className = 'act line'; b.target = '_blank'; b.rel = 'noopener'; b.textContent = '用 LINE 分享文字';
+      b.href = 'https://line.me/R/share?text=' + encodeURIComponent(text + '\n' + pageUrl());
+      document.querySelector('.modal .acts').prepend(b);
     } catch (e) { toast('分享失敗：' + e.message); }
   }
 
