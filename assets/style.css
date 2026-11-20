@@ -319,3 +319,4 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
   .mean-name .cnb{width:52px;height:56px;font-size:30px}
 }
 .src .vt{color:var(--plum-2);font-size:15px;line-height:1.7}
+[hidden]{display:none!important}
