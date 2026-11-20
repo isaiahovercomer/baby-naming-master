@@ -2,7 +2,11 @@
 import json, re, sys
 W = '/home/claude/work/'
 SITE = '/home/claude/baby-english-names/'
-notes = {n['ref']: n['note_content'] for n in json.load(open(W + 'allnotes.json', encoding='utf-8'))}
+notes = {}
+for n in json.load(open(W + 'allnotes.json', encoding='utf-8')):
+    if n['note_content'].strip() or n['ref'] not in notes:
+        notes.setdefault(n['ref'], '')
+        if n['note_content'].strip(): notes[n['ref']] = n['note_content']
 auto = json.load(open(W + 'wordnotes.json', encoding='utf-8'))
 OVR = {'joy': '腓4:4註1', 'blessing': '弗1:3註4', 'good': '弗5:9註1', 'word': '約1:1註2', 'rhema': '弗6:17註6',
        'spirit': '羅8:16註2', 'grace_upon': None, 'morning_star': '啟22:16註4', 'amen': '林後1:20註2',
@@ -21,9 +25,19 @@ def ref_key(s):
                 return [osis, order, int(m.group(1)), int(m.group(2) or 0)]
     return None
 
-def gloss(c):
-    c = re.sub(r'^(意即|意，)', '', c)
-    first = re.split(r'(?<=[。])', c)[0]
+PICK = {'joy': ('約15:11註1', None), 'love': ('林前13:4註1', '愛是神這生命的彰顯'), 'life': ('羅8:2註3', '生命乃是那靈的內容與流出'),
+        'glory': ('太5:16註2', '榮耀乃是彰顯出來的神'), 'humble': ('太11:29註1', '謙卑，意即不重看自己'), 'lampstand': ('出25:34註1', None),
+        'build': ('詩68:18註1', '古時殿的建造乃是豫表召會的建造'), 'lamb': ('創22:13註1', None), 'zion': ('詩87:2註1', '錫安是對召會'),
+        'living_water': ('利14:5註1', '活水表徵神那活而永遠的靈'), 'praise': ('詩22:23註1', None)}
+def clean(t):
+    t = re.sub(r'（[^）]{0,40}）', lambda m: '' if re.search(r'[0-9０-９見參]', m.group(0)) else m.group(0), t)
+    t = re.sub(r'，如\d+節所啟示', '', t)
+    return t
+def gloss(c, has=None):
+    c = clean(re.sub(r'^(意即|意，)', '', c))
+    sents = [x for x in re.split(r'(?<=[。])', c) if x.strip()]
+    first = next((x for x in sents if has and has in x), sents[0] if sents else '')
+    first = first.strip()
     return first if len(first) <= 46 else first[:44] + '…'
 
 words = {}
@@ -32,9 +46,12 @@ for l in open(W + 'words.tsv', encoding='utf-8'):
         continue
     key, zh, orig, tr, en, mean, refs, tags, anchor = l.rstrip('\n').split('|')
     ref = OVR[key] if key in OVR else (auto.get(key) or [None])[0]
+    has = None
+    if key in PICK:
+        ref, has = PICK[key]
     rv = None
-    if ref:
-        rv = dict(ref=ref, gloss=gloss(notes[ref]), k=ref_key(ref.split('註')[0]))
+    if ref and notes.get(ref):
+        rv = dict(ref=ref, gloss=gloss(notes[ref], has), k=ref_key(ref.split('註')[0]))
     first = refs.split('；')[0]
     words[key] = dict(zh=zh, o=orig, t=tr, en=en, m=mean, refs=refs, k=ref_key(first), tags=tags, rv=rv)
 
