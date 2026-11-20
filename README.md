@@ -1,6 +1,6 @@
 # 主恢復寶寶命名大師
 
-網址：https://isaiahovercomer.github.io/baby-english-names/
+網址：https://isaiahovercomer.github.io/baby-naming-master/
 
 - `index.html`：首頁。恢復本論取名、改名的註解說明；「取英文名字」從中文名推薦 TOP 10 聖經英文名字，「取中文名字」依姓氏、期望與特點推薦 TOP 10 中文名字（都可複製、存成圖片、分享到 LINE）。
 - `names.html`：名字資料庫（643 筆），可搜尋、分類、篩選，經節連到原文對照聖經。

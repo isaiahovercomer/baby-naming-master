@@ -1,7 +1,7 @@
 """產生 data/cnames.js：屬靈詞語（含恢復本註解）＋中文名字（不含姓）"""
 import json, re, sys
 W = '/home/claude/work/'
-SITE = '/home/claude/baby-english-names/'
+SITE = '/home/claude/baby-naming-master/'
 notes = {}
 for n in json.load(open(W + 'allnotes.json', encoding='utf-8')):
     if n['note_content'].strip() or n['ref'] not in notes:
