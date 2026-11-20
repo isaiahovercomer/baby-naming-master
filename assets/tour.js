@@ -1,12 +1,13 @@
 /* 使用教學：第一次進來時，頁面變暗、亮出一個功能，旁邊有說明泡泡（跳過／上一步／下一步，「3 / 8」）。
-   每套教學看過一次就記在 localStorage（bn.tour.<名稱>），頁尾「重新觀看使用教學」可以再看。
+   每套教學看過一次就記在 localStorage（bn.tour2.<名稱>），頁尾「重新觀看使用教學」可以再看。
    找不到目標（例如還沒出現的元素）的步驟會自動略過。 */
 (function () {
   'use strict';
+  const KEY = 'bn.tour2.'; // 教學內容更新時換版本，讓看過的人再看一次新的
   const PAD = 6, GAP = 14, EDGE = 12;
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const seen = (name) => { try { return localStorage.getItem('bn.tour.' + name) === '1'; } catch { return true; } };
-  const mark = (name) => { try { localStorage.setItem('bn.tour.' + name, '1'); } catch {} };
+  const seen = (name) => { try { return localStorage.getItem(KEY + name) === '1'; } catch { return true; } };
+  const mark = (name) => { try { localStorage.setItem(KEY + name, '1'); } catch {} };
   const visible = (el) => el && el.getClientRects().length > 0 && !el.closest('[hidden]');
   let A = null; // 進行中的教學
 
