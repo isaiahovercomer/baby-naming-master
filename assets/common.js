@@ -195,5 +195,5 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
     });
   }
 
-  window.BN = { N, CATS, GEN, esc, cardHTML, nameText, bindCards, copyText, saveImage, shareLine, shotTop, primaryEn, blocksHTML, speak, toast, pageUrl, shortM };
+  window.BN = { N, CATS, GEN, esc, cardHTML, nameText, bindCards, copyText, saveImage, shareLine, shotTop, shotOne, primaryEn, blocksHTML, speak, toast, pageUrl, shortM };
 })();
