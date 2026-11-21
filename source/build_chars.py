@@ -25,6 +25,9 @@ def clip(t, w, n=38):
     if len(t) <= n + 4: return t.rstrip('，；：')
     j = t.find(w) if w and w in t else 0
     a = max(0, j - 12)
+    if a:  # 從句子的開頭截起，不要從字詞中間切開
+        k = max(t.rfind(p, a, j) for p in '，。；：！？')
+        if k >= a: a = k + 1
     out = t[a:a + n]
     return ('…' if a else '') + out + ('…' if a + n < len(t) else '')
 
