@@ -108,7 +108,8 @@
     const last = gl > 0 && bl > 0 ? sylSim(gpy[gl], py[bl]) : 0;
     // 長度差太多的名字打折（兩個字的中文名對五個字的聖經名字不算相似）
     const lenPen = Math.max(0.55, 1 - Math.max(0, py.length - gpy.length - 1) * 0.2);
-    const sp = (gl > 0 ? 0.5 * first + 0.5 * last : first * 0.8) * lenPen;
+    // 只有最後一個音相同（恩典 en dian ≈ 伊甸 yi dian）不算讀音相近：第一個音也要有幾分像
+    const sp = (gl > 0 ? (0.5 * first + 0.5 * last) * (first >= 0.5 ? 1 : 0.6) : first * 0.8) * lenPen;
     const s = Math.max(sc, sp * 0.9);
     return { s, how: sc >= sp * 0.9 ? 'char' : 'sound', shared };
   }

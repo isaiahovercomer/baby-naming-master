@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&text=%E7%82%BA%E8%AA%AA&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=30">
+<link rel="stylesheet" href="assets/style.css?v=31">
 </head>
 <body>
 <header class="topnav"><a href="./" class="home" aria-current="page"><span class="home-ico" aria-hidden="true">B</span><span>寶寶命名大師</span></a><nav aria-label="其他頁面"><a href="names.html" class="navbtn db"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9v16H5.5A1.5 1.5 0 0 1 4 18.5zM10.5 4h3v16h-3zM15.4 5.2l2.9-.8 3.3 14.5-2.9.8z" fill="currentColor"/></svg><span><span class="opt">名字</span>資料庫</span></a><a href="https://isaiahovercomer.github.io/interlinear-bible/" class="navbtn ib" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 6.5C10 5 7.5 4.5 3 4.8v13.4c4.5-.3 7 .2 9 1.7 2-1.5 4.5-2 9-1.7V4.8c-4.5-.3-7 .2-9 1.7zm0 0v13.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>原文聖經</span></a></nav></header>
@@ -131,8 +131,8 @@
     <div class="hot-list" id="hotList"></div>
     <details class="hot-how"><summary>熱度怎麼算？</summary>
       <ul>
-        <li>出現在別人的推薦 TOP 10：第 1 名 3 分、第 2–3 名 2 分、其他 1 分</li>
-        <li>點開名字卡看詳細（首頁或名字資料庫）：3 分</li>
+        <li>出現在別人的推薦 TOP 10：第 1 名 1 分、第 2–3 名 0.5 分、其他 0.25 分（這只反映推薦的計分規則，不是大家的選擇，所以算得輕）</li>
+        <li>點開名字卡看詳細（首頁或名字資料庫）：3 分；使用教學自動展開的不算</li>
         <li>複製 4 分、存成圖片 5 分、分享到 LINE 6 分</li>
         <li>越近的越重要：30 天前的一次只算一半，90 天以前的不算</li>
         <li>同一個人、同一個名字、同一種動作，一天只算一次</li>
@@ -151,18 +151,18 @@
   <button type="button" class="replay" id="replay">重新觀看使用教學</button>
 </footer>
 
-<script src="data/names.js?v=30"></script>
+<script src="data/names.js?v=31"></script>
 <script src="vendor/pinyin-pro.js"></script>
 <script src="vendor/html2canvas.min.js" defer></script>
-<script src="assets/common.js?v=30"></script>
-<script src="data/cnames.js?v=30"></script>
-<script src="assets/recommend.js?v=30"></script>
-<script src="assets/cn.js?v=30"></script>
-<script src="assets/kw.js?v=30"></script>
-<script src="assets/meaning.js?v=30"></script>
-<script src="assets/tour.js?v=30"></script>
-<script src="assets/config.js?v=30"></script>
-<script src="assets/liff.js?v=30"></script>
+<script src="assets/common.js?v=31"></script>
+<script src="data/cnames.js?v=31"></script>
+<script src="assets/recommend.js?v=31"></script>
+<script src="assets/cn.js?v=31"></script>
+<script src="assets/kw.js?v=31"></script>
+<script src="assets/meaning.js?v=31"></script>
+<script src="assets/tour.js?v=31"></script>
+<script src="assets/config.js?v=31"></script>
+<script src="assets/liff.js?v=31"></script>
 <script>
 (function () {
   const { N, esc, cardHTML, bindCards, blocksHTML, primaryEn, copyText, saveImage, shareLine, shotTop } = window.BN;

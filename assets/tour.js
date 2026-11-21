@@ -19,6 +19,7 @@
   function start(name, steps, { force = false, onEnd } = {}) {
     if (A || (!force && seen(name))) return false;
     mark(name);
+    if (window.BN) window.BN.touring = true; // 教學自動展開的卡片不算「點開」（不計入名字熱度）
     const list = steps.filter((s) => s.before || find(s)); // 有 before 的步驟可能要先打開東西才看得到
     if (!list.length) return false;
     A = { name, steps: list, i: -1, onEnd, focus: document.activeElement };
@@ -103,6 +104,7 @@
   function end() {
     if (!A) return;
     const a = A; A = null;
+    if (window.BN) window.BN.touring = false;
     removeEventListener('keydown', onKey, true);
     removeEventListener('resize', place); removeEventListener('scroll', place, true);
     a.root.classList.remove('on');

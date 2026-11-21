@@ -201,6 +201,7 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
   /** 記錄名字的熱度（後端 gas/Code.gs 的 ?a=ev）：同一個名字、同一種動作，一天只記一次 */
   function track(ev, ids) {
     if (!window.BN_API || !ids.length) return;
+    if (ev === 'open' && window.BN.touring) return; // 使用教學自動展開的不算
     const day = new Date().toISOString().slice(0, 10);
     let seen = {};
     try { seen = JSON.parse(localStorage.getItem('bn.ev') || '{}'); } catch (e) { seen = {}; }

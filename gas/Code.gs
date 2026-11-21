@@ -124,7 +124,7 @@ function setupImages() {
  * GET ?a=ev&ev=open|copy|shot|line&ids=David
  * GET ?a=hot → 近 90 天熱度最高的 40 個名字 {items:[{id,s,rec,open,act}]}（快取 10 分鐘）
  * 熱度 = Σ 權重 × 時間係數；時間係數 = 0.5^(天數/30)（30 天前的一次只算一半），90 天以前不算。
- *   推薦進 TOP 10：第 1 名 3 分、第 2–3 名 2 分、其他 1 分
+ *   推薦進 TOP 10：第 1 名 1 分、第 2–3 名 0.5 分、其他 0.25 分（只反映計分規則，所以算得輕）
  *   點開看詳細 3 分、複製 4 分、存成圖片 5 分、分享到 LINE 6 分
  * 網頁端同一個人、同一個名字、同一種動作，一天只記一次。工作表「名字熱度」可直接查看。 */
 const HOT = '名字熱度';
@@ -156,7 +156,7 @@ function event_(p) {
   return { ok: true };
 }
 function hot_() {
-  const cache = CacheService.getScriptCache(), c = cache.get('hot');
+  const cache = CacheService.getScriptCache(), c = cache.get('hot2');
   if (c) return JSON.parse(c);
   const s = hotSheet_(), last = s.getLastRow();
   const res = { items: [], at: new Date().toISOString() };
@@ -165,7 +165,10 @@ function hot_() {
     rows.forEach(function (r) {
       const days = (now - new Date(r[0]).getTime()) / 864e5;
       if (!(days >= 0 && days <= 90)) return;
-      const id = String(r[1]), ev = String(r[2]), w = Number(r[3]) * Math.pow(0.5, days / 30);
+      const id = String(r[1]), ev = String(r[2]);
+      // 「被推薦」反映的是計分規則，不是大家的選擇：只算小部分（第 1 名 1 分、第 2–3 名 0.5 分、其他 0.25 分）
+      const base = ev === 'rec' ? ({ 3: 1, 2: 0.5, 1: 0.25 }[Number(r[3])] || 0.25) : Number(r[3]);
+      const w = base * Math.pow(0.5, days / 30);
       const m = map[id] || (map[id] = { id: id, s: 0, rec: 0, open: 0, act: 0 });
       m.s += w;
       if (ev === 'rec') m.rec++; else if (ev === 'open') m.open++; else m.act++;
@@ -173,7 +176,7 @@ function hot_() {
     res.items = Object.keys(map).map(function (x) { const m = map[x]; m.s = Math.round(m.s * 10) / 10; return m; })
       .sort(function (a, b) { return b.s - a.s; }).slice(0, 40);
   }
-  cache.put('hot', JSON.stringify(res), 600);
+  cache.put('hot2', JSON.stringify(res), 600);
   return res;
 }
 /** 刪除 120 天以前的熱度紀錄（每天由 cleanImages 一併執行） */
