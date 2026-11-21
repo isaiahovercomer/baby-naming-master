@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&text=%E7%82%BA%E8%AA%AA&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=32">
+<link rel="stylesheet" href="assets/style.css?v=33">
 </head>
 <body>
 <header class="topnav"><a href="./" class="home" aria-current="page"><span class="home-ico" aria-hidden="true">B</span><span>寶寶命名大師</span></a><nav aria-label="其他頁面"><a href="names.html" class="navbtn db"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9v16H5.5A1.5 1.5 0 0 1 4 18.5zM10.5 4h3v16h-3zM15.4 5.2l2.9-.8 3.3 14.5-2.9.8z" fill="currentColor"/></svg><span><span class="opt">名字</span>資料庫</span></a><a href="https://isaiahovercomer.github.io/interlinear-bible/" class="navbtn ib" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 6.5C10 5 7.5 4.5 3 4.8v13.4c4.5-.3 7 .2 9 1.7 2-1.5 4.5-2 9-1.7V4.8c-4.5-.3-7 .2-9 1.7zm0 0v13.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>原文聖經</span></a></nav></header>
@@ -151,18 +151,18 @@
   <button type="button" class="replay" id="replay">重新觀看使用教學</button>
 </footer>
 
-<script src="data/names.js?v=32"></script>
+<script src="data/names.js?v=33"></script>
 <script src="vendor/pinyin-pro.js"></script>
 <script src="vendor/html2canvas.min.js" defer></script>
-<script src="assets/common.js?v=32"></script>
-<script src="data/cnames.js?v=32"></script>
-<script src="assets/recommend.js?v=32"></script>
-<script src="assets/cn.js?v=32"></script>
-<script src="assets/kw.js?v=32"></script>
-<script src="assets/meaning.js?v=32"></script>
-<script src="assets/tour.js?v=32"></script>
-<script src="assets/config.js?v=32"></script>
-<script src="assets/liff.js?v=32"></script>
+<script src="assets/common.js?v=33"></script>
+<script src="data/cnames.js?v=33"></script>
+<script src="assets/recommend.js?v=33"></script>
+<script src="assets/cn.js?v=33"></script>
+<script src="assets/kw.js?v=33"></script>
+<script src="assets/meaning.js?v=33"></script>
+<script src="assets/tour.js?v=33"></script>
+<script src="assets/config.js?v=33"></script>
+<script src="assets/liff.js?v=33"></script>
 <script>
 (function () {
   const { N, esc, cardHTML, bindCards, blocksHTML, primaryEn, copyText, saveImage, shareLine, shotTop } = window.BN;
@@ -311,7 +311,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     top.innerHTML = `<div class="top-head"><h2>${esc(cnWho)}　TOP 10</h2><p>${esc(basis.join('；'))}</p>
 <div class="acts"><button type="button" class="act" data-top="copy">📋 複製全部</button><button type="button" class="act" data-top="shot">📷 存成圖片</button><button type="button" class="act line" data-top="line">分享到 LINE</button></div></div>
 <div class="top-body">${kwHTML}${cnList.map((x, i) => window.BN.cn.cardHTML(x, i + 1)).join('')}
-<p class="top-foot">${q.len === 1 ? '單名取自名字常用字裏有聖經經文和恢復本註解的字。' : ''}點名字可以展開名字的出處：原文、意義、恢復本註解和經節。先依性別篩選，再計分：異象與期望 40＋個性外貌 15＋與姓氏唸起來的搭配 25（聲調起伏、避免同音同韻）＋召會中常見 10＋有聖經或恢復本註解出處 10＝100 分；沒填的項目不計分，再換算成 100 分。女孩會優先用女孩名字常用的字（多是草字頭、玉字旁、女字旁、雨字頭的字），也會把同音的字換成這類的字（新→馨、主→珠、月→玥）；填了兄姊的名字，會找同一個字、同音的字或意思呼應的字。名字來自召會中常見、取自聖經詞語和人名的中文名字。</p></div>`;
+<p class="top-foot">${q.len === 1 ? '單名取自名字常用字裏有聖經經文和恢復本註解的字。' : ''}點名字可以展開名字的出處：原文、意義、恢復本註解和經節。先依性別篩選，再計分：異象與期望 40＋個性外貌 15＋與姓氏唸起來的搭配 25（聲調起伏、避免同音同韻）＋召會中常見 10＋有聖經或恢復本註解出處 10＝100 分；沒填的項目不計分，再換算成 100 分。女孩會優先用女孩名字常用的字（參考全國姓名統計和召會年輕一代的名字用字，多是草字頭、玉字旁、女字旁、雨字頭的字，例如心、芯、悅、琳、妤、依），也會把同音的字換成這類的字（新→馨、主→珠、月→玥）；填了兄姊的名字，會找同一個字、同音的字或意思呼應的字。名字來自召會中常見、取自聖經詞語和人名的中文名字。</p></div>`;
     top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     if (!window.BNTour.seen('topcn')) setTimeout(() => window.BNTour.start('topcn', CN_STEPS), 600);
   }
