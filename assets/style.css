@@ -308,7 +308,6 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
 .mean-card{padding:6px 8px 12px}
 .mean-name{display:flex;justify-content:center;gap:10px;margin:10px 0 4px}
 .mean-name .cnb{width:62px;height:66px;font:700 36px/1 var(--zh)}
-.mean-name .sur{opacity:.55}
 .mean-text{margin:12px 0;padding:14px 16px;background:#FFFBF2;border-radius:16px;border:1.5px solid var(--butter)}
 .mean-text p{margin:0 0 10px;line-height:1.85}
 .mean-text p:last-child{margin-bottom:0;font-weight:700;color:var(--plum)}

@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&text=%E7%82%BA%E8%AA%AA&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=37">
+<link rel="stylesheet" href="assets/style.css?v=38">
 </head>
 <body>
 <header class="topnav"><a href="./" class="home" aria-current="page"><span class="home-ico" aria-hidden="true">B</span><span>寶寶命名大師</span></a><nav aria-label="其他頁面"><a href="names.html" class="navbtn db"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9v16H5.5A1.5 1.5 0 0 1 4 18.5zM10.5 4h3v16h-3zM15.4 5.2l2.9-.8 3.3 14.5-2.9.8z" fill="currentColor"/></svg><span><span class="opt">名字</span>資料庫</span></a><a href="https://isaiahovercomer.github.io/interlinear-bible/" class="navbtn ib" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 6.5C10 5 7.5 4.5 3 4.8v13.4c4.5-.3 7 .2 9 1.7 2-1.5 4.5-2 9-1.7V4.8c-4.5-.3-7 .2-9 1.7zm0 0v13.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>原文聖經</span></a></nav></header>
@@ -73,7 +73,7 @@
       </div>
       <div class="q" id="qFull" hidden>
         <label for="fullname"><span class="qn">1</span>寶寶的全名？</label>
-        <small>會自動去掉姓氏，從名字的每一個字找聖經裏相關的詞語和恢復本註解，寫出這個名字的屬靈意義。</small>
+        <small>姓和名字的每一個字都會解釋：從聖經裏相關的詞語、恢復本註解和詩歌找出每個字的意思，也看姓和名字連起來讀的意思（例如「吳論福」讀作「無論福」），最後照著神的經綸寫出結語。</small>
         <input class="inp" id="fullname" autocomplete="off" placeholder="例如：林其憫">
       </div>
       <div class="q" id="qName">
@@ -151,18 +151,18 @@
   <button type="button" class="replay" id="replay">重新觀看使用教學</button>
 </footer>
 
-<script src="data/names.js?v=37"></script>
+<script src="data/names.js?v=38"></script>
 <script src="vendor/pinyin-pro.js"></script>
 <script src="vendor/html2canvas.min.js" defer></script>
-<script src="assets/common.js?v=37"></script>
-<script src="data/cnames.js?v=37"></script>
-<script src="assets/recommend.js?v=37"></script>
-<script src="assets/cn.js?v=37"></script>
-<script src="assets/kw.js?v=37"></script>
-<script src="assets/meaning.js?v=37"></script>
-<script src="assets/tour.js?v=37"></script>
-<script src="assets/config.js?v=37"></script>
-<script src="assets/liff.js?v=37"></script>
+<script src="assets/common.js?v=38"></script>
+<script src="data/cnames.js?v=38"></script>
+<script src="assets/recommend.js?v=38"></script>
+<script src="assets/cn.js?v=38"></script>
+<script src="assets/kw.js?v=38"></script>
+<script src="assets/meaning.js?v=38"></script>
+<script src="assets/tour.js?v=38"></script>
+<script src="assets/config.js?v=38"></script>
+<script src="assets/liff.js?v=38"></script>
 <script>
 (function () {
   const { N, esc, cardHTML, bindCards, blocksHTML, primaryEn, copyText, saveImage, shareLine, shotTop } = window.BN;
@@ -332,7 +332,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
       if (!r) { err.textContent = '請輸入寶寶的名字（例如：林其憫）。'; return; }
       err.textContent = ''; meanR = r; cnList = []; current = [];
       top.hidden = false;
-      top.innerHTML = `<div class="top-head"><h2>「${esc(r.full)}」的屬靈意義</h2><p>照著聖經和恢復本註解說文解字；已去掉姓「${esc(r.sur)}」，解釋名字「${esc(r.given)}」。</p></div><div class="top-body">${window.BN.meaning.cardHTML(r)}</div>`;
+      top.innerHTML = `<div class="top-head"><h2>「${esc(r.full)}」的屬靈意義</h2><p>照著聖經和恢復本註解說文解字；${r.sur ? `姓「${esc(r.sur)}」和名字「${esc(r.given)}」的每一個字都解釋，也看姓和名字連起來讀的意思。` : `解釋名字「${esc(r.given)}」的每一個字。`}</p></div><div class="top-body">${window.BN.meaning.cardHTML(r)}</div>`;
       top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       if (!window.BNTour.seen('mean')) setTimeout(() => window.BNTour.start('mean', MEAN_STEPS), 600);
       return;
@@ -428,7 +428,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
   const HOME_STEPS = [
     { el: '.home', title: '回到首頁', text: '左上角的積木和「寶寶命名大師」，在任何一頁點它都會回到這裏。' },
     { el: '#blocks', title: '點積木換名字', text: '點一下積木，會換成另一個聖經名字，下面顯示它的中文名和字義。' },
-    { el: '.ctas', title: '三個功能', text: '「取英文名字」：從寶寶的中文名找聖經英文名。「取中文名字」：從聖經詞語和恢復本註解取中文名字。「名字的屬靈意義」：把已經取好的名字照著聖經說文解字。點按鈕會直接跳到下面的問題。' },
+    { el: '.ctas', title: '三個功能', text: '「取英文名字」：從寶寶的中文名找聖經英文名。「取中文名字」：從聖經詞語和恢復本註解取中文名字。「名字的屬靈意義」：把已經取好的名字連同姓氏，照著聖經說文解字。點按鈕會直接跳到下面的問題。' },
     { el: '#why', title: '聖經裏名字的意義', text: '這裏摘錄聖經恢復本論取名、改名的註解；點出處可以讀註解全文，按「看更多註解」看其他幾則。' },
     { el: '.ask-head', title: '為寶寶命名', text: '這是主要功能：回答下面的問題，就為寶寶推薦十個名字。' },
     { el: '.modes', title: '切換功能', text: '上面三個分頁就是三個功能，點一下就換成那個功能要回答的問題。' },
@@ -440,7 +440,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     { el: '#qSur', before: M('cn'), title: '取中文名字：要給寶寶的姓', text: '寫下父親或母親要給孩子的姓。系統從聖經的人名、詞語和恢復本註解取名，也會把兩個字組起來，並留意諧音。例如「其憫」是「祂（神）的憐憫」，讀起來又像「器皿」。' },
     { el: '#nlen', before: M('cn'), title: '單名或兩個字', text: '選「一個字（單名）」，會從有聖經經文和恢復本註解的常用字裏推薦單名，也會看姓和名連起來讀的聲調和意思；選「兩個字」就推薦一般的名字。' },
     { el: '.sib', before: M('cn'), title: '這是第幾胎？', text: '選第二胎以上，會出現哥哥、姊姊名字的空格（只要名字，不用姓）。如果他們的名字有相同的字（輩分字），寶寶的名字也會在同樣的位置用這個字，只取另一個字。' },
-    { el: '#qFull', before: M('mean'), title: '名字的屬靈意義', text: '輸入寶寶的全名，會自動去掉姓。每個字對照聖經相關的詞語和恢復本註解，寫出照著神聖經綸的屬靈意義，並附上經文和註解出處。' },
+    { el: '#qFull', before: M('mean'), title: '名字的屬靈意義', text: '輸入寶寶的全名，姓和名字的每個字都會對照聖經相關的詞語和恢復本註解，也看連起來讀的意思，寫出照著神聖經綸的屬靈意義，並附上經文和註解出處。' },
     { el: '.go', before: M('en'), title: '送出', text: '按下後，取英文名字、取中文名字會列出 TOP 10，每個都有 0～100 的推薦分；名字的屬靈意義會列出這個名字的解釋。' },
     { el: '#past', title: '其他父母找過的名字', text: '首頁最下面列出大家找過的名字（中間的字以○代替，例如「林○慈」），點一個名字就看到當時推薦的 TOP 10。' },
     { el: '.topnav nav', title: '更多資料', text: '「名字資料庫」可以搜尋全部 643 個聖經名字；「原文聖經」開啟原文對照聖經。' },
@@ -457,7 +457,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     { el: '#top .nc .acts', title: '每個名字都能分享', text: '複製這個名字的資料、存成名字卡圖片，或分享到 LINE。' },
   ];
   const MEAN_STEPS = [
-    { el: '#top .mean-name', title: '寶寶的名字', text: '姓（淡色）和名字的每一個字，下面是拼音。只解釋名字，不解釋姓。' },
+    { el: '#top .mean-name', title: '寶寶的名字', text: '姓和名字的每一個字，下面是拼音。姓氏不能改變，但也有意義：姓的字義或讀音，以及和名字連起來讀的意思，都會一起解釋。' },
     { el: '#top .mean-text', title: '名字的屬靈意義', text: '每個字取自聖經的哪個詞語或人名、恢復本註解怎麼說；兩個字合起來的意思和諧音；最後照著神的經綸歸納這個名字的盼望。' },
     { el: '#top .mean-card .src', title: '出處', text: '原文、意義、恢復本註解和經節；點出處開啟網上聖經恢復本，點經節開啟原文聖經。' },
     { el: '#top .mean-card .acts', title: '複製、存圖、分享', text: '把這段屬靈意義複製、存成圖片，或分享到 LINE。' },

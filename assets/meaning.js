@@ -1,4 +1,4 @@
-/* 名字的屬靈意義：輸入全名（自動去掉姓），每個字找聖經裏相關的詞語、人名和恢復本註解，
+/* 名字的屬靈意義：輸入全名，姓和名字的每個字都解釋，每個字找聖經裏相關的詞語、人名和恢復本註解，
    再照著神的經綸，寫出幾句名字的屬靈意義，並附上經節和註解出處 */
 (function () {
   'use strict';
@@ -116,7 +116,7 @@
     const top = [...tc.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 4);
 
     const paras = [];
-    paras.push(`「${given}」這個名字，照著聖經和恢復本的註解，可以這樣來看：`);
+    paras.push(`「${sur}${given}」這個名字${sur ? `，連同姓「${sur}」` : ""}，照著聖經和恢復本的註解，可以這樣來看：`);
     // 姓氏雖然不能改變，也可以帶著意義：字義（葉＝葉子）或讀音聯想（吳→無），以及和名字連起來讀成的詞（吳論→無論）
     const se = sur ? ((kw().CH && kw().CH.s) || {})[sur] : null;
     const cut = (t) => t.replace(/^…[，。；、：]+/, '…').replace(/[，；：。、]$/, '');
@@ -244,7 +244,7 @@ ${rv ? `<div class="rv">${rv}</div>` : ''}${ref ? `<div class="refs">${ref}</div
   }
   function cardHTML(r) {
     return `<div class="mean-card" data-mean="1">
-<div class="mean-name">${[...r.full].map((c, i) => `<span class="blk cnb${i < [...r.sur].length ? ' sur' : ''}">${esc(c)}</span>`).join('')}</div>
+<div class="mean-name">${[...r.full].map((c, i) => `<span class="blk cnb">${esc(c)}</span>`).join('')}</div>
 <div class="cn-py" style="text-align:center">${esc(r.marks)}</div>
 <div class="mean-text">${r.paras.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
 <div class="row"><h4>出處（原文、意義、恢復本註解、經節）</h4>${r.srcs.map(srcHTML).join('')}</div>
