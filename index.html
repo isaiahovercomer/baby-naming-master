@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&text=%E7%82%BA%E8%AA%AA&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=29">
+<link rel="stylesheet" href="assets/style.css?v=30">
 </head>
 <body>
 <header class="topnav"><a href="./" class="home" aria-current="page"><span class="home-ico" aria-hidden="true">B</span><span>寶寶命名大師</span></a><nav aria-label="其他頁面"><a href="names.html" class="navbtn db"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9v16H5.5A1.5 1.5 0 0 1 4 18.5zM10.5 4h3v16h-3zM15.4 5.2l2.9-.8 3.3 14.5-2.9.8z" fill="currentColor"/></svg><span><span class="opt">名字</span>資料庫</span></a><a href="https://isaiahovercomer.github.io/interlinear-bible/" class="navbtn ib" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 6.5C10 5 7.5 4.5 3 4.8v13.4c4.5-.3 7 .2 9 1.7 2-1.5 4.5-2 9-1.7V4.8c-4.5-.3-7 .2-9 1.7zm0 0v13.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>原文聖經</span></a></nav></header>
@@ -62,6 +62,8 @@
         <label for="surname"><span class="qn">1</span>要給寶寶的姓？</label>
         <small>父親或母親的姓，用來搭配名字唸起來的聲調；複姓（例如歐陽）也可以。</small>
         <input class="inp" id="surname" name="surname" autocomplete="off" maxlength="2" placeholder="例如：林">
+        <label for="nlen" class="sub-lbl nlen-lbl">名字要幾個字？</label>
+        <select id="nlen" class="inp sel"><option value="2">兩個字（一般的名字）</option><option value="1">一個字（單名）</option></select>
         <div class="sib">
           <label for="order" class="sub-lbl">這是第幾胎？</label>
           <select id="order" class="inp sel"><option value="1">第一胎</option><option value="2">第二胎</option><option value="3">第三胎</option><option value="4">第四胎</option><option value="5">第五胎</option></select>
@@ -149,18 +151,18 @@
   <button type="button" class="replay" id="replay">重新觀看使用教學</button>
 </footer>
 
-<script src="data/names.js?v=29"></script>
+<script src="data/names.js?v=30"></script>
 <script src="vendor/pinyin-pro.js"></script>
 <script src="vendor/html2canvas.min.js" defer></script>
-<script src="assets/common.js?v=29"></script>
-<script src="data/cnames.js?v=29"></script>
-<script src="assets/recommend.js?v=29"></script>
-<script src="assets/cn.js?v=29"></script>
-<script src="assets/kw.js?v=29"></script>
-<script src="assets/meaning.js?v=29"></script>
-<script src="assets/tour.js?v=29"></script>
-<script src="assets/config.js?v=29"></script>
-<script src="assets/liff.js?v=29"></script>
+<script src="assets/common.js?v=30"></script>
+<script src="data/cnames.js?v=30"></script>
+<script src="assets/recommend.js?v=30"></script>
+<script src="assets/cn.js?v=30"></script>
+<script src="assets/kw.js?v=30"></script>
+<script src="assets/meaning.js?v=30"></script>
+<script src="assets/tour.js?v=30"></script>
+<script src="assets/config.js?v=30"></script>
+<script src="assets/liff.js?v=30"></script>
 <script>
 (function () {
   const { N, esc, cardHTML, bindCards, blocksHTML, primaryEn, copyText, saveImage, shareLine, shotTop } = window.BN;
@@ -222,6 +224,8 @@
   }
   // 第幾胎 → 兄姊名字的空格
   const order = document.getElementById('order'), sibBox = document.getElementById('sibs');
+  const nlen = document.getElementById('nlen');
+  nlen.addEventListener('change', () => { document.querySelector('.sib').hidden = nlen.value === '1'; });
   order.addEventListener('change', () => {
     const n = +order.value - 1, old = [...sibBox.querySelectorAll('input')].map((i) => i.value);
     sibBox.innerHTML = Array.from({ length: n }, (_, i) => `<input class="inp sib-in" aria-label="第${i + 1}胎的名字" placeholder="第${i + 1}胎的名字（只要名字，例如：恩慈）" value="${esc(old[i] || '')}">`).join('');
@@ -244,13 +248,13 @@
     const m = P.get('mode') || 'en';
     setMode(m);
     const set = (id, k) => { const el = document.getElementById(id); if (el && P.has(k)) el.value = P.get(k); };
-    set('name', 'name'); set('surname', 'sur'); set('vision', 'v'); set('traits', 't'); set('fullname', 'full');
+    set('name', 'name'); set('surname', 'sur'); set('nlen', 'len'); document.querySelector('.sib').hidden = document.getElementById('nlen').value === '1'; set('vision', 'v'); set('traits', 't'); set('fullname', 'full');
     const g = document.querySelector(`input[name=gender][value="${P.get('g') || 'A'}"]`); if (g) g.checked = true;
     const sibs = (P.get('sib') || '').split(',').filter(Boolean);
     if (sibs.length) { order.value = String(Math.min(5, sibs.length + 1)); order.dispatchEvent(new Event('change')); document.querySelectorAll('.sib-in').forEach((el, i) => (el.value = sibs[i] || '')); }
     const so = document.getElementById('shareOk'); if (so) so.checked = false; // 重新開啟時不重複列到首頁
     const keep = new URLSearchParams(location.search);
-    ['run', 'mode', 'name', 'sur', 'g', 'v', 't', 'full', 'sib', 'openExternalBrowser'].forEach((k) => keep.delete(k)); // 網址不留下剛才填的內容（LINE 登入帶回的參數留給 LINE SDK）
+    ['run', 'mode', 'name', 'sur', 'g', 'v', 't', 'full', 'sib', 'len', 'openExternalBrowser'].forEach((k) => keep.delete(k)); // 網址不留下剛才填的內容（LINE 登入帶回的參數留給 LINE SDK）
     history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep : '') + (m === 'en' ? '' : '#' + m));
     setTimeout(() => document.getElementById('f').requestSubmit(), 400);
   })();
@@ -292,7 +296,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
   window.BN.cn.bind(top, () => cnList);
   function showCN(q) {
     const r = window.BN.cn.recommend(q);
-    cnList = r.top; current = []; cnWho = `${r.sur ? '為姓「' + r.sur + '」的寶寶' : '為寶寶'}推薦的中文名字`;
+    cnList = r.top; current = []; cnWho = `${r.sur ? '為姓「' + r.sur + '」的寶寶' : '為寶寶'}推薦的中文${q.len === 1 ? '單名' : '名字'}`;
     const basis = [q.gender === 'M' ? '男孩' : q.gender === 'F' ? '女孩' : '不限性別'];
     if (r.wantV.length) basis.push('期望：' + r.wantV.join('、'));
     if (r.wantT.length) basis.push('特點：' + r.wantT.join('、'));
@@ -303,7 +307,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     top.innerHTML = `<div class="top-head"><h2>${esc(cnWho)}　TOP 10</h2><p>${esc(basis.join('；'))}</p>
 <div class="acts"><button type="button" class="act" data-top="copy">📋 複製全部</button><button type="button" class="act" data-top="shot">📷 存成圖片</button><button type="button" class="act line" data-top="line">分享到 LINE</button></div></div>
 <div class="top-body">${kwHTML}${cnList.map((x, i) => window.BN.cn.cardHTML(x, i + 1)).join('')}
-<p class="top-foot">點名字可以展開名字的出處：原文、意義、恢復本註解和經節。先依性別篩選，再計分：異象與期望 40＋個性外貌 15＋與姓氏唸起來的搭配 25（聲調起伏、避免同音同韻）＋召會中常見 10＋有聖經或恢復本註解出處 10＝100 分；沒填的項目不計分，再換算成 100 分。名字來自召會中常見、取自聖經詞語和人名的中文名字。</p></div>`;
+<p class="top-foot">${q.len === 1 ? '單名取自名字常用字裏有聖經經文和恢復本註解的字。' : ''}點名字可以展開名字的出處：原文、意義、恢復本註解和經節。先依性別篩選，再計分：異象與期望 40＋個性外貌 15＋與姓氏唸起來的搭配 25（聲調起伏、避免同音同韻）＋召會中常見 10＋有聖經或恢復本註解出處 10＝100 分；沒填的項目不計分，再換算成 100 分。名字來自召會中常見、取自聖經詞語和人名的中文名字。</p></div>`;
     top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     if (!window.BNTour.seen('topcn')) setTimeout(() => window.BNTour.start('topcn', CN_STEPS), 600);
   }
@@ -314,7 +318,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     const err = document.getElementById('err'), go = document.getElementById('goBtn');
     lastQ = { mode, name: document.getElementById('name').value.trim(), sur: document.getElementById('surname').value.trim(), g: document.querySelector('input[name=gender]:checked').value,
       v: document.getElementById('vision').value.trim(), t: document.getElementById('traits').value.trim(), full: document.getElementById('fullname').value.trim(),
-      sib: [...document.querySelectorAll('.sib-in')].map((i) => i.value.trim()).filter(Boolean).join(',') };
+      sib: [...document.querySelectorAll('.sib-in')].map((i) => i.value.trim()).filter(Boolean).join(','), len: document.getElementById('nlen').value };
     go.disabled = true; const label = go.textContent; go.textContent = '從恢復本查詢中…';
     await window.BN.kw.load();
     go.disabled = false; go.textContent = label;
@@ -335,7 +339,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     kwHTML = kwPanel(kws, extraV);
     if (mode === 'cn') {
       const q = { surname: document.getElementById('surname').value.trim(), gender: document.querySelector('input[name=gender]:checked').value,
-        vision, traits, kws, extraV, siblings: [...document.querySelectorAll('.sib-in')].map((i) => i.value.trim()).filter(Boolean) };
+        vision, traits, kws, extraV, len: +document.getElementById('nlen').value, siblings: +document.getElementById('nlen').value === 1 ? [] : [...document.querySelectorAll('.sib-in')].map((i) => i.value.trim()).filter(Boolean) };
       if (!q.surname && !q.vision && !q.traits && !q.siblings.length) { err.textContent = '請至少填寫姓、期望或特點其中一項，推薦才會貼近寶寶。'; return; }
       err.textContent = '';
       showCN(q);
@@ -430,6 +434,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     { el: '#traits', before: M('en'), title: '個性、外貌的特點', text: '例如愛笑、大眼睛、頭好壯壯、禱告來的孩子，會找故事或意義相合的名字。' },
     { el: '#shareBox', before: M('en'), title: '列在首頁', text: '勾選時，寶寶的名字（中間的字以○代替）和推薦結果會列在首頁最下面給其他父母參考；不想列出就取消勾選。' },
     { el: '#qSur', before: M('cn'), title: '取中文名字：要給寶寶的姓', text: '寫下父親或母親要給孩子的姓。系統從聖經的人名、詞語和恢復本註解取名，也會把兩個字組起來，並留意諧音。例如「其憫」是「祂（神）的憐憫」，讀起來又像「器皿」。' },
+    { el: '#nlen', before: M('cn'), title: '單名或兩個字', text: '選「一個字（單名）」，會從有聖經經文和恢復本註解的常用字裏推薦單名，也會看姓和名連起來讀的聲調和意思；選「兩個字」就推薦一般的名字。' },
     { el: '.sib', before: M('cn'), title: '這是第幾胎？', text: '選第二胎以上，會出現哥哥、姊姊名字的空格（只要名字，不用姓）。如果他們的名字有相同的字（輩分字），寶寶的名字也會在同樣的位置用這個字，只取另一個字。' },
     { el: '#qFull', before: M('mean'), title: '名字的屬靈意義', text: '輸入寶寶的全名，會自動去掉姓。每個字對照聖經相關的詞語和恢復本註解，寫出照著神聖經綸的屬靈意義，並附上經文和註解出處。' },
     { el: '.go', before: M('en'), title: '送出', text: '按下後，取英文名字、取中文名字會列出 TOP 10，每個都有 0～100 的推薦分；名字的屬靈意義會列出這個名字的解釋。' },

@@ -330,3 +330,5 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
 .hy{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;font-size:14px;align-items:baseline}
 .hy a{font-weight:700;color:var(--berry-d)}
 .hy small{margin-left:4px;color:var(--plum-2)}
+.nlen-lbl{margin-top:12px}
+#nlen{margin-bottom:2px}

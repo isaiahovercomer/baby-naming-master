@@ -25,6 +25,13 @@
     const s = nums.slice(0, [...sur].length), g = nums.slice([...sur].length);
     const ts = tone(s[s.length - 1]), t1 = tone(g[0]), t2 = tone(g[g.length - 1]);
     let v = 1; const bad = [], good = [];
+    if ([...name].length === 1) { // 單名：姓和名兩個字
+      if (ts === t1) { v -= 0.3; bad.push('姓和名同一個聲調，唸起來平板'); } else good.push('聲調一高一低，唸起來好聽');
+      if (ts === 3 && t1 === 3) { v -= 0.3; bad.push('兩個三聲連讀會變調'); }
+      if (strip(s[s.length - 1]) === strip(g[0])) { v -= 0.5; bad.push('姓和名同音'); }
+      if (sur.includes(name)) { v -= 0.5; bad.push('名字和姓相同'); }
+      return { v: Math.max(0, v), good, bad, marks: py(full, { surname: 'head' }).join(' ') };
+    }
     if (ts === t1 && t1 === t2) { v -= 0.5; bad.push('三個字同一個聲調，唸起來平板'); }
     else if (ts !== t1 && t1 !== t2) good.push('聲調高低起伏，唸起來好聽');
     if (t1 === 3 && t2 === 3) { v -= 0.3; bad.push('名字兩個三聲連讀會變調'); }
@@ -120,23 +127,37 @@
     });
   }
 
+  /** 單名的候選：名字常用字裏、有聖經連結的字（data/chars.json） */
+  let SINGLES = null;
+  function singles() {
+    if (SINGLES) return SINGLES;
+    const kw = window.BN.kw, C = (kw.CH && kw.CH.c) || {};
+    SINGLES = Object.entries(C).filter(([c, d]) => d.v && NAMECHARS.has(c) && !(d.g || []).includes('不用') && !BAD_SINGLE.has(c)).map(([c, d]) => ({
+      n: c, g: FEM.has(c) ? 'F' : MAS.has(c) ? 'M' : 'U', why: `${d.m}${d.w ? '：盼望孩子' + d.w : ''}。`, tags: new Set(d.g || []), traits: [], pop: COMMON.includes(c) ? 2 : 1,
+      srcs: [{ zh: c, m: d.m, o: '', t: '', en: '', vt: d.v[2], refs: d.v[0], k: kw.kOf(d.v[1]), rv: (d.s || []).map(([r, g]) => ({ ref: r, gloss: g, k: kw.refK(r) })), tags: (d.g || []).join(' '), hy: kw.hymns('c', c, 2) }],
+      text: [d.m, d.w].join(' ') }));
+    return SINGLES;
+  }
+  const BAD_SINGLE = new Set('以其主蒙得承亦伊亞莉娜莎迦彼撒拿但約');
   function recommend(q) {
+    const single = q.len === 1;
     const sur = (q.surname || '').replace(/[^一-鿿]/g, '').slice(0, 2);
     const wantV = window.BN.detect.vision(q.vision), wantT = window.BN.detect.traits(q.traits);
+    const baseV = wantV.slice(); // 父母直接寫的期望；從恢復本關鍵詞延伸出的意義只算一半
     (q.extraV || []).forEach((t) => { if (!wantV.includes(t)) wantV.push(t); });
     const traitAsV = window.BN.detect.vision(q.traits).filter((t) => !wantV.includes(t));
     const sibs = (q.siblings || []).map((x) => givenOf(x, sur)).filter(Boolean);
-    const gens = generation(sibs);
+    const gens = single ? [] : generation(sibs);
     const kws = q.kws || [];
     const useV = wantV.length > 0, useT = wantT.length + traitAsV.length > 0, useS = !!sur, useG = gens.length > 0, useK = kws.length > 0;
     // 姓氏的字義或讀音聯想（data/chars.json 的 s：葉＝葉子、吳→無），以及和名字第一個字連成的詞（吳＋論＝無論）
     const SE = useS ? ((window.BN.kw.CH && window.BN.kw.CH.s) || {})[sur] : null;
     const max = 10 + 10 + (useV ? 40 : 0) + (useT ? 15 : 0) + (useS ? 25 : 0) + (useG ? 20 : 0) + (useK ? 15 : 0) + (SE ? 10 : 0);
     // 候選：整理好的名字＋組出來的名字
-    const cands = NAMES.map((x, i) => ({ n: x.n, g: x.g, why: x.why, tags: new Set([...x.tags.split(/\s+/), ...SRC[i].flatMap((s) => (s.tags || '').split(/\s+/))].filter(Boolean)),
+    const cands = single ? singles().map((x) => ({ ...x })) : NAMES.map((x, i) => ({ n: x.n, g: x.g, why: x.why, tags: new Set([...x.tags.split(/\s+/), ...SRC[i].flatMap((s) => (s.tags || '').split(/\s+/))].filter(Boolean)),
       traits: x.tr2.split(/\s+/), srcs: SRC[i], pop: x.pop, text: [x.why, ...SRC[i].map((s) => s.m)].join(' ') }));
     const have = new Set(cands.map((c) => c.n));
-    generate(kws, gens, wantV).forEach((x) => { if (!have.has(x.n)) cands.push({ ...x, why: x.desc.join('；') + (x.whole ? `；合起來是「${x.whole}」` : '') + '。', traits: [], text: x.desc.join(' ') }); });
+    if (!single) generate(kws, gens, wantV).forEach((x) => { if (!have.has(x.n)) cands.push({ ...x, why: x.desc.join('；') + (x.whole ? `；合起來是「${x.whole}」` : '') + '。', traits: [], text: x.desc.join(' ') }); });
     const out = [];
     for (const x of cands) {
       if (q.gender !== 'A' && x.g !== 'U' && x.g !== q.gender) continue;
@@ -151,8 +172,9 @@
       if (useV) {
         let hit = 0; const got = [];
         for (const t of wantV) {
-          if (x.tags.has(t)) { hit += 1; got.push(t); }
-          else if ((window.BN.detect.VISION[t] || [t]).some((w) => w.length > 1 && x.text.includes(w))) { hit += 0.6; got.push(t); }
+          const wt = baseV.length && !baseV.includes(t) ? 0.5 : 1;
+          if (x.tags.has(t)) { hit += wt; got.push(t); }
+          else if ((window.BN.detect.VISION[t] || [t]).some((w) => w.length > 1 && x.text.includes(w))) { hit += 0.6 * wt; got.push(t); }
         }
         pts += Math.round(40 * Math.min(1, hit / Math.min(wantV.length, 2)));
         if (got.length) reasons.push(`呼應你們的期望：${got.join('、')}`);
@@ -170,10 +192,10 @@
       }
       // 諧音
       let homo = null;
-      const hs = window.BN.kw.homophones(x.n);
+      const hs = window.BN.kw.homophones(single ? sur + x.n : x.n);
       const bad = hs.find((h) => h.bad && h.same), good = hs.find((h) => !h.bad && (h.d.s || (h.d.g || []).length));
       if (bad) { pts -= 30; reasons.push(`注意：讀音和「${bad.w}」相同`); }
-      else if (good) { homo = good; pts += good.same ? 8 : 5; reasons.push(`讀起來像「${good.w}」${good.d.s ? '（' + good.d.s[0][0] + '）' : ''}`); }
+      else if (good && !single) { homo = good; pts += good.same ? 8 : 5; reasons.push(`讀起來像「${good.w}」${good.d.s ? '（' + good.d.s[0][0] + '）' : ''}`); }
       let h = null;
       if (useS) {
         h = harmony(sur, x.n);
@@ -181,10 +203,16 @@
         reasons.push(`「${sur}${x.n}」（${h.marks}）` + (h.bad.length ? `：${h.bad.join('；')}` : h.good.length ? `：${h.good[0]}` : '：唸起來順口'));
       }
       if (SE) {
-        const st = (SE.g || []).filter((t) => x.tags.has(t));
-        if (st.length) { pts += 6; reasons.push(`接續姓「${sur}」${SE.h ? `（讀音同「${SE.h}」）` : ''}的意義：${st.join('、')}`); }
-        const ph = SE.p && SE.p[[...x.n][0]];
-        if (ph && ph[4]) { pts += 8; reasons.push(`和姓連起來讀是「${ph[0]}」（${ph[1]}）`); }
+        const c0 = [...x.n][0], ph = SE.p && SE.p[c0];
+        if (SE.h === '無') {
+          // 姓讀作「無」：名字第一個字會被讀成否定（吳聖→無聖），只有「無瑕」這類好詞才加分
+          if (ph && ph[4]) { pts += 8; reasons.push(`和姓連起來讀是「${ph[0]}」（${ph[1]}）`); }
+          else { pts -= single ? 25 : 8; reasons.push(`注意：姓「${sur}」讀音同「無」，連起來讀像「無${c0}」`); }
+        } else {
+          const st = (SE.g || []).filter((t) => x.tags.has(t));
+          if (st.length) { pts += 6; reasons.push(`接續姓「${sur}」${SE.h ? `（讀音同「${SE.h}」）` : ''}的意義：${st.join('、')}`); }
+          if (ph && ph[4]) { pts += 8; reasons.push(`和姓連起來讀是「${ph[0]}」（${ph[1]}）`); }
+        }
       }
       const from = x.srcs.map((s) => s.zh).filter((v, k, a) => a.indexOf(v) === k);
       if (from.length) reasons.push(`出自聖經的「${from.join('」「')}」` + (x.srcs.some((s) => s.rv.length) ? '，有恢復本註解解明' : ''));
@@ -219,7 +247,7 @@
     const refLink = s.k ? `<a href="${ibLink([s.refs, s.k[0], s.k[1], s.k[2], s.k[3]])}" target="_blank" rel="noopener">📖 ${esc(s.refs.split('；')[0])}</a>` : esc(s.refs);
     return `<div class="src"><div class="src-h">${s.label ? `<span class="tag">${esc(s.label)}</span> ` : ''}<b>${esc(s.zh)}</b>${s.o ? `　<span class="orig">${origHTML(s.o)}</span>` : ''}</div>
 ${s.t || s.en ? `<div class="tr">${esc(s.t)}　${esc(s.en)}</div>` : ''}
-<div>${esc(s.m)}</div>
+<div>${esc(s.m)}</div>${s.vt ? `<div class="vt">「${esc(s.vt.replace(/^…[，。；、：]+/, '…'))}」</div>` : ''}
 ${rv ? `<div class="rv">${rv}</div>` : ''}
 <div class="refs">${refLink}</div>${window.BN.kw && s.hy ? window.BN.kw.hymnHTML(s.hy) : ''}</div>`;
   }
