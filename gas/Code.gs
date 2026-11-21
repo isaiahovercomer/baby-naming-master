@@ -129,6 +129,7 @@ function setupImages() {
  * 網頁端同一個人、同一個名字、同一種動作，一天只記一次。工作表「名字熱度」可直接查看。 */
 const HOT = '名字熱度';
 const EV_W = { open: 3, copy: 4, shot: 5, line: 6 };
+const TOUR_FIX = new Date('2026-11-21T04:15:00Z').getTime();
 function hotSheet_() {
   const ss = book_();
   let s = ss.getSheetByName(HOT);
@@ -166,6 +167,8 @@ function hot_() {
       const days = (now - new Date(r[0]).getTime()) / 864e5;
       if (!(days >= 0 && days <= 90)) return;
       const id = String(r[1]), ev = String(r[2]);
+      // 2026-11-21 以前，名字資料庫的使用教學會自動展開第一張卡（亞當 Adam），被誤算成點開：這些不算
+      if (ev === 'open' && id === 'Adam' && new Date(r[0]).getTime() < TOUR_FIX) return;
       // 「被推薦」反映的是計分規則，不是大家的選擇：只算小部分（第 1 名 1 分、第 2–3 名 0.5 分、其他 0.25 分）
       const base = ev === 'rec' ? ({ 3: 1, 2: 0.5, 1: 0.25 }[Number(r[3])] || 0.25) : Number(r[3]);
       const w = base * Math.pow(0.5, days / 30);
