@@ -6,7 +6,10 @@
   const WORDS = window.CN_WORDS || {}, NAMES = window.CN_NAMES || [];
   const GEN = { M: '男', F: '女', U: '男女皆可' };
   const POP = [0, 4, 7, 10];
+  if (window.pinyinPro && window.pinyinPro.customPinyin) window.pinyinPro.customPinyin({ 郇: 'xún' }); // 錫安的古譯，召會中讀 xún
   const py = (s, opt = {}) => (window.pinyinPro ? window.pinyinPro.pinyin(s, { type: 'array', ...opt }) : []);
+  // 姓和名分開轉拼音：姓用姓氏讀音，名字不受姓氏讀音影響（「郇」當姓讀 huán，名字裏讀 xún）
+  const pyName = (sur, name, opt = {}) => [...py(sur, { ...opt, surname: 'all' }), ...py(name, opt)];
   const tone = (syl) => { const m = /\d$/.exec(syl); return m ? +m[0] : 0; };
   const strip = (syl) => syl.replace(/\d$/, '');
 
@@ -21,7 +24,7 @@
   /** 姓＋名唸起來的搭配 0~1，附說明 */
   function harmony(sur, name) {
     const full = sur + name;
-    const nums = py(full, { toneType: 'num', surname: 'head' });
+    const nums = pyName(sur, name, { toneType: 'num' });
     const s = nums.slice(0, [...sur].length), g = nums.slice([...sur].length);
     const ts = tone(s[s.length - 1]), t1 = tone(g[0]), t2 = tone(g[g.length - 1]);
     let v = 1; const bad = [], good = [];
@@ -30,7 +33,7 @@
       if (ts === 3 && t1 === 3) { v -= 0.3; bad.push('兩個三聲連讀會變調'); }
       if (strip(s[s.length - 1]) === strip(g[0])) { v -= 0.5; bad.push('姓和名同音'); }
       if (sur.includes(name)) { v -= 0.5; bad.push('名字和姓相同'); }
-      return { v: Math.max(0, v), good, bad, marks: py(full, { surname: 'head' }).join(' ') };
+      return { v: Math.max(0, v), good, bad, marks: pyName(sur, name).join(' ') };
     }
     if (ts === t1 && t1 === t2) { v -= 0.5; bad.push('三個字同一個聲調，唸起來平板'); }
     else if (ts !== t1 && t1 !== t2) good.push('聲調高低起伏，唸起來好聽');
@@ -40,7 +43,7 @@
     if (strip(s[s.length - 1]) === strip(g[0])) { v -= 0.5; bad.push('姓和名的第一個字同音'); }
     else if (strip(s[s.length - 1]).replace(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])/, '') === strip(g[0]).replace(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])/, '')) { v -= 0.15; bad.push('姓和名的第一個字押同一個韻'); }
     if ([...name].some((c) => sur.includes(c))) { v -= 0.5; bad.push('名字裏有和姓相同的字'); }
-    const marks = py(full, { surname: 'head' }).join(' ');
+    const marks = pyName(sur, name).join(' ');
     return { v: Math.max(0, v), good, bad, marks };
   }
 
@@ -60,13 +63,13 @@
     宣: ['宣揚', '宣揚{t}', '傳福音', '', 'M', 'pre'], 得: ['得著', '得著{t}', '得勝', '', 'M', 'pre'], 雅: ['優雅', '優雅的{t}', '美麗', '', 'F', 'pre'],
   };
   // 常用來取名的字；不常用的字（例如「皿」）只放在「其、以、主……」後面，組成像「其憫」這樣的名字
-  const COMMON = '雅婷怡欣佳佩宜君慧美玲芳雯靜淑惠珊琪涵萱妍柔瑜瑄筠彤晴安寧心恩慈樂恬詩語晨曦星月雨霖琳馨薇蓉芸貞潔真誠信義仁禮智勇毅剛強偉傑豪宇軒翔鴻浩澤宏志明光亮輝耀華文斌彬承恆嘉睿哲思維祐佑賜福祥平和康健喜悅頌歌詠讚望愛慕念謙沐霈澄清淳昕晞曜昱立建主以約迦彼得撒拿但琦瑋璇瑩璟瑞珍珠寶玉晶鈞銘森林柏松桐楓樺蘭荷蓮菁茵芊芷若沁泉潤霓霞欽敬崇尊榮卓越凱勝冠磐石峰岳川海洋江河舟航帆遠達道理德善良正直謹恕寬容喬依伊亞妮娜莉莎蕾菲婕媛嫣姿晏昀暄暖晟昊宸宥翊翰奕修齊允亦宣憫憐果實穗麥橄欖新晴初芯悅妤依書庭沛芷羽溱筑予歆品言牧豫沐祐諾澔呈允博翔';
+  const COMMON = '雅婷怡欣佳佩宜君慧美玲芳雯靜淑惠珊琪涵萱妍柔瑜瑄筠彤晴安寧心恩慈樂恬詩語晨曦星月雨霖琳馨薇蓉芸貞潔真誠信義仁禮智勇毅剛強偉傑豪宇軒翔鴻浩澤宏志明光亮輝耀華文斌彬承恆嘉睿哲思維祐佑賜福祥平和康健喜悅頌歌詠讚望愛慕念謙沐霈澄清淳昕晞曜昱立建主以約迦彼得撒拿但琦瑋璇瑩璟瑞珍珠寶玉晶鈞銘森林柏松桐楓樺蘭荷蓮菁茵芊芷若沁泉潤霓霞欽敬崇尊榮卓越凱勝冠磐石峰岳川海洋江河舟航帆遠達道理德善良正直謹恕寬容喬依伊亞妮娜莉莎蕾菲婕媛嫣姿晏昀暄暖晟昊宸宥翊翰奕修齊允亦宣憫憐果實穗麥橄欖新晴初郇芯悅妤依書庭沛芷羽溱筑予歆品言牧豫沐祐諾澔呈允博翔';
   const NAMECHARS = new Set([...NAMES.flatMap((x) => [...x.n]), ...Object.keys(CONN), ...COMMON]);
   // 名字的性別傾向：參考內政部《全國姓名統計分析》常見的女孩、男孩名字（淑芬、雅婷、品妍、子晴、苡菲、雨霏；家豪、承恩、宥廷、恩碩），
   // 以及召會大學以下年輕一代的名字用字（只統計每個字在弟兄、姊妹名字裏出現的次數，不收錄任何人的名字）：
-  // 姊妹常用心、芯、悅、琳、愛、妤、依、書、庭、芷、晴……；弟兄常用翔、凱、宇、光、宏、允、柏、博、勝……；恩、新、子、佳、品男女都用
-  const FEM = new Set('雅欣慈惠嘉柔詩馨琳寧恬曦婷娟美麗珍珠玫蓮怡淑玲芳芬秀琴貞慧珊琪涵萱妍瑜瑄筠彤晴薇蓉芸潔菁茵芊芷沁霓霞妮娜莉莎蕾菲婕媛嫣姿昀暄苡霏蓁璇瑩玥芯嫻婉蘭荷梅雯綺夢瑤茜倩妤芮佩甯珈婧萍依伊心悅愛書庭沛真純羽溱筑雨容願琦歆如韻懿予云珮靜華');
-  const FEM1 = new Set('宜佳語若君霖晶寶頌詠以昕言亞思');
+  // 姊妹常用心、芯、悅、琳、愛、妤、依、書、庭、芷、晴……，心部的字女孩居多；「郇」（錫安的古譯，指得勝者）多用在女孩名字（新郇、心郇、慕郇、悅郇）；弟兄常用翔、凱、宇、光、宏、允、柏、博、勝……；恩、新、子、佳、品男女都用
+  const FEM = new Set('郇雅欣慈惠嘉柔詩馨琳寧恬曦婷娟美麗珍珠玫蓮怡淑玲芳芬秀琴貞慧珊琪涵萱妍瑜瑄筠彤晴薇蓉芸潔菁茵芊芷沁霓霞妮娜莉莎蕾菲婕媛嫣姿昀暄苡霏蓁璇瑩玥芯嫻婉蘭荷梅雯綺夢瑤茜倩妤芮佩甯珈婧萍依伊心悅愛書庭沛真純羽溱筑雨容願琦歆如韻懿予云珮靜華');
+  const FEM1 = new Set('慕念思憶懷悠宜佳語若君霖晶寶頌詠以昕言亞思');
   const MAS = new Set('承信睿恆誠得剛毅勝冠磐柏建偉強雄軍豪志宏俊傑翰宇碩廷勇威武鴻浩峰岳磊鋒凱彬斌昊宸翔軒哲銘鈞達齊勳棟樑鵬龍虎霆關光允博呈榮祥祐諾德立揚澔湧育峻政尚聖宗智享道永');
   const femOf = (n) => { let f = 0, m = 0; [...n].forEach((c) => { if (FEM.has(c)) f += 1; else if (FEM1.has(c)) f += 0.5; if (MAS.has(c)) m += 1; }); return { f, m }; };
   const genderOf = (n) => { const { f, m } = femOf(n); return f >= 1 && f > m ? 'F' : m > 0 && m > f ? 'M' : 'U'; };
@@ -329,6 +332,7 @@
       if (!r.gen && top.filter((t) => !t.gen).length >= 10 - Math.min(genTop.length, link ? 6 : 4) && genTop.some((g) => !seen.has(g.x.n))) continue;
       top.push(r); seen.add(r.x.n);
     }
+    for (const r of [...out.filter((o) => !o.gen), ...out]) { if (top.length >= 10) break; if (!seen.has(r.x.n)) { top.push(r); seen.add(r.x.n); } }
     top.sort((a, b) => b.raw - a.raw);
     return { top, sur, wantV, wantT: wantT.concat(traitAsV), gens, sibs, kws };
   }

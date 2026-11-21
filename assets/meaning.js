@@ -231,7 +231,7 @@
     if (!whole) chars.forEach((x, i) => !skip(x, i) && x.src.forEach((s) => { if (!s.conn && !(s.chr && !s.vt) && !srcs.some((y) => y.zh === s.zh)) srcs.push({ ...s, label: s.homo ? `「${x.c}」→ 讀音「${s.zh}」` : `「${x.c}」` }); }));
     if (homoSrc && !srcs.some((y) => y.zh === homoSrc.zh)) srcs.push(homoSrc);
     econRefs.forEach((e) => { if (!srcs.some((y) => y.refs === e.refs)) srcs.push(e); });
-    const marks = window.pinyinPro ? window.pinyinPro.pinyin(sur + given, { surname: 'head', type: 'array' }).join(' ') : '';
+    const marks = window.pinyinPro ? [...window.pinyinPro.pinyin(sur, { surname: 'all', type: 'array' }), ...window.pinyinPro.pinyin(given, { type: 'array' })].join(' ') : '';
     return { sur, given, full: sur + given, marks, paras, srcs, top };
   }
 

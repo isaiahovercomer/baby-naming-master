@@ -11,7 +11,7 @@
     if (T) return Promise.resolve(T);
     if (!loading) loading = Promise.all([
       fetch('data/terms.json?v=28').then((r) => r.json()).then((d) => (T = d)).catch(() => (T = {})),
-      fetch('data/chars.json?v=28').then((r) => r.json()).then((d) => (CH = d)).catch(() => (CH = { c: {}, e: {} })),
+      fetch('data/chars.json?v=30').then((r) => r.json()).then((d) => (CH = d)).catch(() => (CH = { c: {}, e: {} })),
       fetch('data/hymns.json?v=29').then((r) => r.json()).then((d) => (HY = d)).catch(() => (HY = null)),
     ]).then(() => T);
     return loading;
