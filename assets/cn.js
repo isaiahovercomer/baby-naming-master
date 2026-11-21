@@ -35,6 +35,7 @@
     if (ts === t1 && t1 === t2) { v -= 0.5; bad.push('三個字同一個聲調，唸起來平板'); }
     else if (ts !== t1 && t1 !== t2) good.push('聲調高低起伏，唸起來好聽');
     if (t1 === 3 && t2 === 3) { v -= 0.3; bad.push('名字兩個三聲連讀會變調'); }
+    if (name[0] !== name[1] && strip(g[0]) === strip(g[g.length - 1])) { v -= 0.6; bad.push('名字兩個字同音，聽起來像疊字'); }
     if (t2 === 3 && !(t1 === 3)) v -= 0.1;
     if (strip(s[s.length - 1]) === strip(g[0])) { v -= 0.5; bad.push('姓和名的第一個字同音'); }
     else if (strip(s[s.length - 1]).replace(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])/, '') === strip(g[0]).replace(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])/, '')) { v -= 0.15; bad.push('姓和名的第一個字押同一個韻'); }
@@ -61,7 +62,36 @@
   // 常用來取名的字；不常用的字（例如「皿」）只放在「其、以、主……」後面，組成像「其憫」這樣的名字
   const COMMON = '雅婷怡欣佳佩宜君慧美玲芳雯靜淑惠珊琪涵萱妍柔瑜瑄筠彤晴安寧心恩慈樂恬詩語晨曦星月雨霖琳馨薇蓉芸貞潔真誠信義仁禮智勇毅剛強偉傑豪宇軒翔鴻浩澤宏志明光亮輝耀華文斌彬承恆嘉睿哲思維祐佑賜福祥平和康健喜悅頌歌詠讚望愛慕念謙沐霈澄清淳昕晞曜昱立建主以約迦彼得撒拿但琦瑋璇瑩璟瑞珍珠寶玉晶鈞銘森林柏松桐楓樺蘭荷蓮菁茵芊芷若沁泉潤霓霞欽敬崇尊榮卓越凱勝冠磐石峰岳川海洋江河舟航帆遠達道理德善良正直謹恕寬容喬依伊亞妮娜莉莎蕾菲婕媛嫣姿晏昀暄暖晟昊宸宥翊翰奕修齊允亦宣憫憐果實穗麥橄欖新晴初';
   const NAMECHARS = new Set([...NAMES.flatMap((x) => [...x.n]), ...Object.keys(CONN), ...COMMON]);
-  const FEM = new Set('雅欣慈惠嘉柔詩馨琳寧恬曦婷娟美麗珍珠玫蓮'), MAS = new Set('承信睿恆誠宣得剛毅勝冠磐柏建偉強雄軍');
+  // 名字的性別傾向：參考內政部《全國姓名統計分析》常見的女孩、男孩名字（淑芬、美玲、雅婷、品妍、子晴、詠晴、苡菲、雨霏；家豪、志明、承恩、宥廷、恩碩、子睿）
+  // 女孩名字常用草字頭、玉字旁、女字旁、雨字頭的字（芯、玥、婷、霏）
+  const FEM = new Set('雅欣慈惠嘉柔詩馨琳寧恬曦婷娟美麗珍珠玫蓮怡淑玲芳芬秀琴貞慧珊琪涵萱妍瑜瑄筠彤晴薇蓉芸潔菁茵芊芷沁霓霞妮娜莉莎蕾菲婕媛嫣姿昀暄苡霏蓁璇瑩玥芯嫻婉蘭荷梅雯綺夢瑤茜倩妤芮佩甯珈婧萍依伊');
+  const FEM1 = new Set('心宜佳語若君霖晶寶頌晨星樂詠');
+  const MAS = new Set('承信睿恆誠宣得剛毅勝冠磐柏建偉強雄軍豪志宏俊傑翰宇碩廷勇威武鴻浩峰岳磊鋒彬斌昊宸翔軒哲銘鈞達齊勳棟樑鵬龍虎霆關');
+  const femOf = (n) => { let f = 0, m = 0; [...n].forEach((c) => { if (FEM.has(c)) f += 1; else if (FEM1.has(c)) f += 0.5; if (MAS.has(c)) m += 1; }); return { f, m }; };
+  const genderOf = (n) => { const { f, m } = femOf(n); return f >= 1 && f > m ? 'F' : m > 0 && m > f ? 'M' : 'U'; };
+  // 女孩：同音或音近、加上部首後更像女孩名字的字（新→馨、心→芯、月→玥、主→珠、其→琪）
+  const FEMV = { 新: '馨欣昕', 心: '芯馨欣', 信: '馨欣', 興: '馨', 星: '馨', 欣: '馨', 主: '珠', 其: '琪', 以: '怡', 義: '怡', 意: '怡', 非: '霏菲', 林: '琳霖', 加: '嘉', 家: '嘉佳',
+    真: '蓁珍', 貞: '蓁珍', 靈: '玲', 令: '玲', 宣: '萱瑄', 亭: '婷', 庭: '婷', 廷: '婷', 宇: '瑜語', 予: '妤瑜', 余: '瑜', 月: '玥', 悅: '玥', 越: '玥',
+    經: '菁晶', 精: '菁晶', 青: '晴菁', 清: '晴', 文: '雯', 聞: '雯', 方: '芳', 平: '萍', 為: '薇', 維: '薇', 偉: '薇', 磊: '蕾', 傑: '潔', 節: '潔', 捷: '潔', 獻: '嫻', 賢: '嫻', 顯: '嫻' };
+  const COMP = { 芯: '心草字頭', 菲: '非草字頭', 霏: '非雨字頭', 琪: '其玉字旁', 琳: '林玉字旁', 霖: '林雨字頭', 玥: '月玉字旁', 瑄: '宣玉字旁', 萱: '宣草字頭', 婷: '亭女字旁',
+    妤: '予女字旁', 菁: '青草字頭', 晴: '青日字旁', 雯: '文雨字頭', 芳: '方草字頭', 萍: '平草字頭', 玲: '令玉字旁', 嘉: '加' };
+  const pyBare = (c) => (py(c, { toneType: 'none' })[0] || '');
+  const sameSound = (a, b) => (py(a, { toneType: 'num' })[0] === py(b, { toneType: 'num' })[0] ? '相同' : pyBare(a) === pyBare(b) ? '相同（聲調不同）' : '相近');
+  function femVariants(c) {
+    const C = (window.BN.kw.CH && window.BN.kw.CH.c) || {};
+    return [...(FEMV[c] || '')].filter((v) => C[v] && !(C[v].g || []).includes('不用')).sort((a, b) => !!C[b].v - !!C[a].v);
+  }
+  function viaText(v, b) {
+    const d = ((window.BN.kw.CH && window.BN.kw.CH.c) || {})[v] || {}, cp = COMP[v];
+    const m = d.m ? `，意思是${d.m}` : '';
+    return cp && cp[0] === b && cp.length > 1 ? `「${v}」是「${b}」加上${cp.slice(1)}，讀音${sameSound(v, b)}${m}` : `「${v}」和「${b}」讀音${sameSound(v, b)}${m}`;
+  }
+  /** 單一個字的出處卡（data/chars.json） */
+  function charSrc(c) {
+    const kw = window.BN.kw, d = ((kw.CH && kw.CH.c) || {})[c];
+    if (!d || !d.v) return null;
+    return { zh: c, m: d.m, o: '', t: '', en: '', vt: d.v[2], refs: d.v[0], k: kw.kOf(d.v[1]), rv: (d.s || []).map(([r, g]) => ({ ref: r, gloss: g, k: kw.refK(r) })), tags: (d.g || []).join(' '), hy: kw.hymns('c', c, 2) };
+  }
 
   /** 兄姊的名字 → 輩分字（固定在第幾個字） */
   function generation(sibs) {
@@ -77,10 +107,19 @@
   };
 
   /** 從關鍵詞、兄姊的輩分字組出新名字 */
-  function generate(kws, gens, wantV) {
+  function generate(kws, gens, wantV, gender) {
     const kw = window.BN.kw; const out = new Map();
     const keyChars = [];
     kws.forEach((k) => kw.nameChars(k.w).forEach((c) => { if (!keyChars.some((x) => x.c === c)) keyChars.push({ c, t: k.w }); }));
+    // 女孩：關鍵詞的字都是男孩常用的字（得勝者→得、勝），另外從字典找有同樣意義、男女都適合的字（得勝→凱）
+    if (gender === 'F' && keyChars.length && keyChars.every((x) => MAS.has(x.c))) {
+      const C0 = (kw.CH && kw.CH.c) || {};
+      const D = window.BN.detect;
+      kws.forEach((k) => D.vision(k.w).forEach((tag) => Object.entries(C0)
+        .filter(([c, d]) => (d.g || []).includes(tag) && d.v && COMMON.includes(c) && !MAS.has(c) && !keyChars.some((x) => x.c === c)
+          && (D.VISION[tag] || [tag]).some((w) => (d.m + (d.w || '')).includes(w)))
+        .slice(0, 3).forEach(([c, d]) => keyChars.push({ c, t: tag, m: d.m }))));
+    }
     // 期望的意義標籤 → 對應的屬靈詞語的字（恩典→恩）
     Object.entries(CONN).forEach(([c, v]) => { if (v[2] && wantV.includes(v[2]) && !keyChars.some((x) => x.c === c)) keyChars.push({ c, t: '', conn: true }); });
     const add = (name, parts) => {
@@ -90,40 +129,63 @@
     const conns = Object.keys(CONN);
     const PRE = conns.filter((c) => CONN[c][5] !== 'post'), POST = conns.filter((c) => CONN[c][5] !== 'pre');
     for (const k of keyChars.filter((x) => !x.conn)) {
-      for (const c of PRE) add(c + k.c, [{ c, conn: 1 }, { c: k.c, t: k.t }]);
-      if (NAMECHARS.has(k.c)) for (const c of POST) add(k.c + c, [{ c: k.c, t: k.t }, { c, conn: 1 }]);
+      for (const c of PRE) add(c + k.c, [{ c, conn: 1 }, { c: k.c, t: k.t, m: k.m }]);
+      if (NAMECHARS.has(k.c)) for (const c of POST) add(k.c + c, [{ c: k.c, t: k.t, m: k.m }, { c, conn: 1 }]);
     }
     const kk = keyChars.filter((x) => !x.conn && NAMECHARS.has(x.c));
-    for (const a of kk) for (const b of kk) if (a.c !== b.c && (a.t !== b.t || a.t.indexOf(a.c) < a.t.indexOf(b.c))) add(a.c + b.c, [{ c: a.c, t: a.t }, { c: b.c, t: b.t }]);
+    for (const a of kk) for (const b of kk) if (a.c !== b.c && (a.t !== b.t || a.t.indexOf(a.c) < a.t.indexOf(b.c))) add(a.c + b.c, [{ c: a.c, t: a.t, m: a.m }, { c: b.c, t: b.t, m: b.m }]);
     // 兄姊的輩分字固定在同一個位置
     for (const g of gens) {
       const roleOk = (c) => (g.pos === 0 ? CONN[c][5] !== 'pre' : CONN[c][5] !== 'post');
       const pool = [...keyChars.filter((x) => !x.conn && NAMECHARS.has(x.c)), ...conns.filter(roleOk).map((c) => ({ c, conn: 1 }))];
       for (const p of pool) {
         if (p.c === g.ch) continue;
-        const gp = { c: g.ch, gen: 1 }, other = p.conn ? { c: p.c, conn: 1 } : { c: p.c, t: p.t };
+        const gp = { c: g.ch, gen: 1, base: g.base }, other = p.conn ? { c: p.c, conn: 1 } : { c: p.c, t: p.t, m: p.m };
         const parts = g.pos === 0 ? [gp, other] : [other, gp];
         const name = parts.map((x) => x.c).join('');
         if (!out.has(name)) out.set(name, parts);
       }
     }
+    // 女孩：名字裏沒有女孩常用的字，就把同音的字換成加上部首的字（主恩→珠恩，讀起來還是「主恩」）
+    if (gender === 'F') {
+      for (const [name, parts] of [...out.entries()]) {
+        if (genderOf(name) === 'F') continue;
+        for (let i = 0; i < parts.length; i++) {
+          const p = parts[i]; if (p.via || p.base) continue;
+          const v = femVariants(p.c).find((v) => !name.includes(v));
+          if (!v) continue;
+          const np = parts.slice(); np[i] = { ...p, c: v, via: p.c };
+          const nn = np.map((x) => x.c).join('');
+          if (!out.has(nn) && nn[0] !== nn[1]) out.set(nn, np);
+          break;
+        }
+      }
+    }
     // 組成名字卡片要的資料
+    const C = (kw.CH && kw.CH.c) || {};
     return [...out.entries()].map(([name, parts]) => {
       const desc = [], tags = new Set(), srcs = [];
-      let fem = 0, mas = 0;
+      const addTags = (c) => ((C[c] && C[c].g) || []).forEach((t) => t !== '不用' && tags.add(t));
       parts.forEach((p) => {
-        if (FEM.has(p.c)) fem++; if (MAS.has(p.c)) mas++;
-        if (p.t) { desc.push(`「${p.c}」取自「${p.t}」`); const sr = kw.src(p.t); if (sr) { srcs.push(sr); sr.tags.split(' ').forEach((t) => t && tags.add(t)); } }
-        else if (CONN[p.c]) { const v = CONN[p.c]; desc.push(`「${p.c}」是${v[0]}`); if (v[2]) tags.add(v[2]); if (v[3] && WORDS[v[3]]) srcs.push(source({ w: v[3] })); }
-        else if (p.gen) desc.push(`「${p.c}」是兄姊名字裏的輩分字`);
+        const o = p.via || p.c; // 原來的字（換了部首的字照原來的字解釋，另外說明讀音）
+        if (p.via) { desc.push(viaText(p.c, p.via)); addTags(p.c); const cs = charSrc(p.c); if (cs) srcs.push(cs); }
+        if (p.t) { desc.push(p.m ? `「${p.c}」是${p.m}，有「${p.t}」的意思` : p.via ? `「${o}」取自「${p.t}」` : `「${p.c}」取自「${p.t}」`); const sr = kw.src(p.t); if (sr) { srcs.push(sr); sr.tags.split(' ').forEach((t) => t && tags.add(t)); } }
+        else if (CONN[o]) { const v = CONN[o]; if (!p.via) desc.push(`「${p.c}」是${v[0]}`); if (v[2]) tags.add(v[2]); if (v[3] && WORDS[v[3]]) srcs.push(source({ w: v[3] })); }
+        else if (p.gen) {
+          desc.push(p.base ? `${viaText(p.c, p.base)}，和兄姊名字裏的「${p.base}」相呼應` : `「${p.c}」是兄姊名字裏的輩分字${C[p.c] ? `，意思是${C[p.c].m}` : ''}`);
+          addTags(p.c); const cs = charSrc(p.c); if (cs) srcs.push(cs);
+        }
       });
-      const key = parts.find((p) => p.t), conn = parts.find((p) => p.conn && CONN[p.c]);
+      const key = parts.find((p) => p.t), conn = parts.find((p) => p.conn && CONN[p.via || p.c]);
+      const co = conn && (conn.via || conn.c);
       let whole = '';
-      if (key && conn && parts[0] === conn) whole = CONN[conn.c][1].replace('{t}', key.t);
-      else if (key && conn) whole = `${key.t.includes('的') ? key.t.slice(key.t.lastIndexOf('的') + 1) : key.t}與${CONN[conn.c][0].split('、')[0]}`;
-      const g = fem > mas ? 'F' : mas > fem ? 'M' : 'U';
+      if (key && conn && parts[0] === conn) whole = CONN[co][1].replace('{t}', key.t);
+      else if (key && conn) whole = `${key.t.includes('的') ? key.t.slice(key.t.lastIndexOf('的') + 1) : key.t}與${CONN[co][0].split('、')[0]}`;
+      if (whole && parts.some((p) => p.via)) whole = `${parts.map((p) => p.via || p.c).join('')}」，就是「${whole}`;
       const pop = [...name].every((c) => NAMECHARS.has(c)) ? 2 : 1;
-      return { n: name, g, gen: 1, parts, desc, whole, tags, srcs: srcs.filter((v, i, a) => a.findIndex((x) => x.zh === v.zh) === i), pop, keyed: !!key };
+      const sib = parts.find((p) => p.gen);
+      return { n: name, g: genderOf(name), gen: 1, parts, desc, whole, tags, srcs: srcs.filter((v, i, a) => a.findIndex((x) => x.zh === v.zh) === i), pop, keyed: !!key,
+        via: parts.find((p) => p.via), sibCh: sib ? sib.c : '' };
     });
   }
 
@@ -133,7 +195,7 @@
     if (SINGLES) return SINGLES;
     const kw = window.BN.kw, C = (kw.CH && kw.CH.c) || {};
     SINGLES = Object.entries(C).filter(([c, d]) => d.v && NAMECHARS.has(c) && !(d.g || []).includes('不用') && !BAD_SINGLE.has(c)).map(([c, d]) => ({
-      n: c, g: FEM.has(c) ? 'F' : MAS.has(c) ? 'M' : 'U', why: `${d.m}${d.w ? '：盼望孩子' + d.w : ''}。`, tags: new Set(d.g || []), traits: [], pop: COMMON.includes(c) ? 2 : 1,
+      n: c, g: genderOf(c), why: `${d.m}${d.w ? '：盼望孩子' + d.w : ''}。`, tags: new Set(d.g || []), traits: [], pop: COMMON.includes(c) ? 2 : 1,
       srcs: [{ zh: c, m: d.m, o: '', t: '', en: '', vt: d.v[2], refs: d.v[0], k: kw.kOf(d.v[1]), rv: (d.s || []).map(([r, g]) => ({ ref: r, gloss: g, k: kw.refK(r) })), tags: (d.g || []).join(' '), hy: kw.hymns('c', c, 2) }],
       text: [d.m, d.w].join(' ') }));
     return SINGLES;
@@ -148,6 +210,11 @@
     const traitAsV = window.BN.detect.vision(q.traits).filter((t) => !wantV.includes(t));
     const sibs = (q.siblings || []).map((x) => givenOf(x, sur)).filter(Boolean);
     const gens = single ? [] : generation(sibs);
+    // 兄姊名字的字換成同音、加上部首的字（哥哥「新獻」→ 妹妹「馨○」）
+    if (q.gender === 'F') gens.slice().forEach((g) => femVariants(g.ch).slice(0, 2).forEach((v) => gens.push({ pos: g.pos, ch: v, base: g.ch, sure: false })));
+    const link = !!q.sibLink && sibs.length > 0;
+    const C = (window.BN.kw.CH && window.BN.kw.CH.c) || {};
+    const sibTags = new Set(sibs.flatMap((s) => [...s].flatMap((c) => (C[c] && C[c].g) || [])).filter((t) => t !== '不用'));
     const kws = q.kws || [];
     const useV = wantV.length > 0, useT = wantT.length + traitAsV.length > 0, useS = !!sur, useG = gens.length > 0, useK = kws.length > 0;
     // 姓氏的字義或讀音聯想（data/chars.json 的 s：葉＝葉子、吳→無），以及和名字第一個字連成的詞（吳＋論＝無論）
@@ -157,11 +224,13 @@
     const cands = single ? singles().map((x) => ({ ...x })) : NAMES.map((x, i) => ({ n: x.n, g: x.g, why: x.why, tags: new Set([...x.tags.split(/\s+/), ...SRC[i].flatMap((s) => (s.tags || '').split(/\s+/))].filter(Boolean)),
       traits: x.tr2.split(/\s+/), srcs: SRC[i], pop: x.pop, text: [x.why, ...SRC[i].map((s) => s.m)].join(' ') }));
     const have = new Set(cands.map((c) => c.n));
-    if (!single) generate(kws, gens, wantV).forEach((x) => { if (!have.has(x.n)) cands.push({ ...x, why: x.desc.join('；') + (x.whole ? `；合起來是「${x.whole}」` : '') + '。', traits: [], text: x.desc.join(' ') }); });
+    if (!single) generate(kws, gens, wantV, q.gender).forEach((x) => { if (!have.has(x.n)) cands.push({ ...x, why: x.desc.join('；') + (x.whole ? `；合起來是「${x.whole}」` : '') + '。', traits: [], text: x.desc.join(' ') }); });
     const out = [];
     for (const x of cands) {
       if (q.gender !== 'A' && x.g !== 'U' && x.g !== q.gender) continue;
       if (sibs.includes(x.n)) continue;
+      // 女孩不用新組成、含男孩常用字的名字（劉嘉得、劉欣勝）
+      if (q.gender === 'F' && x.gen && [...x.n].some((c) => MAS.has(c))) continue;
       const reasons = [];
       let pts = POP[x.pop] + (x.srcs.some((s) => s.rv.length) ? 10 : x.srcs.length ? 6 : 0);
       // 父母話裏的關鍵詞直接用在名字裏
@@ -186,10 +255,26 @@
         pts += Math.round(15 * Math.min(1, hit / Math.min(wantT.length + traitAsV.length, 2)));
         if (got.length) reasons.push(`和寶寶的特點相合：${[...new Set(got)].join('、')}`);
       }
+      let sibHit = false;
       if (useG) {
         const g = gens.find((g) => [...x.n][g.pos] === g.ch);
-        if (g) { pts += g.sure ? 20 : 14; reasons.push(`和兄姊（${sibs.join('、')}）一樣，第${g.pos === 0 ? '一' : '二'}個字用「${g.ch}」作輩分字`); }
+        const nth = (g) => (g.pos === 0 ? '一' : '二');
+        if (g && g.base) { pts += link ? 18 : 12; sibHit = true; reasons.push(`第${nth(g)}個字「${g.ch}」和兄姊（${sibs.join('、')}）名字裏的「${g.base}」讀音${sameSound(g.ch, g.base)}，字形更像女孩的名字`); }
+        else if (g) { pts += g.sure || link ? 20 : 14; sibHit = true; reasons.push(`和兄姊（${sibs.join('、')}）一樣，第${nth(g)}個字用「${g.ch}」作輩分字`); }
       }
+      if (sibs.length && !sibHit && sibTags.size) {
+        const st = [...x.tags].filter((t) => sibTags.has(t));
+        if (st.length) { pts += link ? 8 : 4; sibHit = true; reasons.push(`意思和兄姊的名字（${sibs.join('、')}）呼應：${st.slice(0, 2).join('、')}`); }
+      }
+      // 性別：女孩優先用女孩名字常用的字；男孩避開很女性化的字
+      const fm = femOf(x.n);
+      if (q.gender === 'F') {
+        if (fm.m > 0) { pts -= 15; reasons.push(`注意：「${[...x.n].filter((c) => MAS.has(c)).join('、')}」比較常用在男孩的名字`); }
+        else if (fm.f >= 1) pts += 5;
+        else if (fm.f > 0) pts += 2;
+        else if (x.gen || single) pts -= 3;
+        if (x.via) reasons.push(`${viaText(x.via.c, x.via.via)}，更像女孩的名字`);
+      } else if (q.gender === 'M' && fm.f >= 1 && fm.m === 0) pts -= 8;
       // 諧音
       let homo = null;
       const hs = window.BN.kw.homophones(single ? sur + x.n : x.n);
@@ -223,18 +308,23 @@
       let why = x.why;
       if (homo && x.gen) why = why.replace(/。$/, '') + `；讀起來也像「${homo.w}」。`;
       const score = Math.max(1, Math.min(100, Math.round((pts / max) * 100)));
-      out.push({ x: { n: x.n, g: x.g, why }, srcs, sur, se: SE || null, h, score, reasons, raw: pts + x.pop * 0.01, gen: !!x.gen });
+      out.push({ x: { n: x.n, g: x.g, why }, srcs, sur, se: SE || null, h, score, reasons, raw: pts + x.pop * 0.01, gen: !!x.gen, sib: sibHit, sibCh: x.sibCh || '' });
     }
     out.sort((a, b) => b.raw - a.raw);
     // 前十名裏組出來的和整理好的名字都要有
     const top = [], seen = new Set();
-    const genTop = out.filter((r) => r.gen).slice(0, 5), curTop = out.filter((r) => !r.gen);
-    for (const r of out) {
+    const genCap = link ? 6 : 5;
+    const genTop = out.filter((r) => r.gen).slice(0, genCap);
+    // 父母寫了「要和哥哥姊姊的名字有關聯」：前十名至少放四個和兄姊名字有關的
+    const order = link ? [...out.filter((r) => r.sib).slice(0, 8), ...out] : out;
+    for (const r of order) {
       if (top.length >= 10) break;
       if (seen.has(r.x.n)) continue;
-      if (r.gen && top.filter((t) => t.gen).length >= 5) continue;
+      if (link && !r.sib && top.filter((t) => t.sib).length < 4 && out.some((o) => o.sib && !seen.has(o.x.n))) continue;
+      if (r.gen && top.filter((t) => t.gen).length >= genCap) continue;
+      if (r.sibCh && top.filter((t) => t.sibCh === r.sibCh).length >= 3) continue;
       if (r.gen && top.filter((t) => t.gen && [...t.x.n].some((c) => [...r.x.n].includes(c) && !CONN[c])).length >= 2) continue; // 同一個取自關鍵詞的字最多兩個
-      if (!r.gen && top.filter((t) => !t.gen).length >= 10 - Math.min(genTop.length, 4) && genTop.some((g) => !seen.has(g.x.n))) continue;
+      if (!r.gen && top.filter((t) => !t.gen).length >= 10 - Math.min(genTop.length, link ? 6 : 4) && genTop.some((g) => !seen.has(g.x.n))) continue;
       top.push(r); seen.add(r.x.n);
     }
     top.sort((a, b) => b.raw - a.raw);
