@@ -55,7 +55,7 @@
     if (!url) { BN.toast('圖片上傳失敗，請稍後再試'); return; }
     const bin = atob(data), arr = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    BN.showImage(new Blob([arr], { type: 'image/jpeg' }), '寶寶命名大師.jpg', '已登入 LINE。按「傳送到 LINE」，選朋友或群組就能送出這張圖片。');
+    await BN.showImage(new Blob([arr], { type: 'image/jpeg' }), '寶寶命名大師.jpg', '已登入 LINE。按「傳送到 LINE」，選朋友或群組就能送出這張圖片。');
     const box = document.querySelector('.modal .acts');
     box.querySelectorAll('.line,.ext,.send').forEach((x) => x.remove());
     const b = document.createElement('button');

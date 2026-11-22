@@ -130,35 +130,66 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
     let stage = document.querySelector('.shot-stage');
     if (!stage) { stage = document.createElement('div'); stage.className = 'shot-stage'; stage.setAttribute('aria-hidden', 'true'); document.body.appendChild(stage); }
     stage.innerHTML = html;
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    // 有些 App 內建瀏覽器的字型載入不會結束，最多等 2.5 秒
+    if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
     const canvas = await window.html2canvas(stage.firstElementChild, { scale: 2, backgroundColor: '#FFF7F8', useCORS: true, logging: false });
     stage.innerHTML = '';
     return await new Promise((res) => canvas.toBlob((b) => res(b), 'image/png'));
   }
-  function showImage(blob, filename, hint) {
-    const url = URL.createObjectURL(blob);
+  /* App 內建瀏覽器（FB、IG、Messenger、LINE、微信…）不能下載檔案：改成顯示圖片讓人長按儲存，並提供「用瀏覽器開啟」 */
+  const UA = navigator.userAgent || '';
+  const inLine = () => /\bLine\//i.test(UA);
+  const inFB = () => /FBAN|FBAV|FB_IAB|FB4A|FBIOS|Messenger|Instagram|Threads/i.test(UA);
+  const inApp = () => inLine() || inFB() || /MicroMessenger|KAKAOTALK|Twitter/i.test(UA);
+  const isAndroid = () => /Android/i.test(UA);
+  /** 用手機的瀏覽器重新打開這一頁（帶回剛才的結果）；iPhone 的 FB／IG 沒辦法用程式跳出去，回傳 null */
+  function externalUrl() {
+    const u = new URL((window.BN.stateUrl && window.BN.stateUrl()) || location.href);
+    if (inLine()) { u.searchParams.set('openExternalBrowser', '1'); return u.toString(); }
+    if (isAndroid()) return `intent://${u.host}${u.pathname}${u.search}${u.hash}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.toString())};end`;
+    return null;
+  }
+  function inAppHint(what) {
+    const app = inLine() ? 'LINE' : /Instagram/i.test(UA) ? 'Instagram' : /Messenger/i.test(UA) ? 'Messenger' : inFB() ? 'Facebook' : '這個 App';
+    if (inLine()) return `在 LINE 裏請長按圖片，選「儲存」。${what ? '也可以按「用瀏覽器開啟」，在 Safari／Chrome 打開這一頁（會帶回剛才的結果），再按一次' + what + '。' : ''}`;
+    if (isAndroid()) return `${app} 裏的瀏覽器不能下載檔案。請長按圖片選「下載圖片」；如果沒有出現，按「用 Chrome 開啟」（會帶回剛才的結果），再按一次${what || '存成圖片'}。`;
+    return `${app} 裏的瀏覽器不能下載檔案。請長按圖片，選「儲存到照片」；如果沒有出現，按右上角「⋯」選「在外部瀏覽器開啟」，再按一次${what || '存成圖片'}。`;
+  }
+  const toDataUrl = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(URL.createObjectURL(blob)); r.readAsDataURL(blob); });
+  async function showImage(blob, filename, hint, opt = {}) {
+    // App 內建瀏覽器長按 blob: 網址的圖片常常存不了，改用 data: 網址
+    const url = inApp() ? await toDataUrl(blob) : URL.createObjectURL(blob);
     let m = document.querySelector('.modal');
     if (!m) {
       m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-      m.innerHTML = '<div class="box"><img alt="名字圖卡"><p></p><div class="acts" style="justify-content:center"><a class="act" download>⬇️ 下載圖片</a><button type="button" class="act" data-close>關閉</button></div></div>';
+      m.innerHTML = '<div class="box"><img alt="名字圖卡"><p></p><div class="acts" style="justify-content:center"><a class="act dl" download>⬇️ 下載圖片</a><button type="button" class="act" data-close>關閉</button></div></div>';
       m.addEventListener('click', (e) => { if (e.target === m || e.target.hasAttribute('data-close')) m.classList.remove('show'); });
       document.body.appendChild(m);
     }
     m.querySelector('img').src = url;
     m.querySelector('p').textContent = hint;
     const a = m.querySelector('a[download]'); a.href = url; a.download = filename;
+    a.hidden = inApp(); // App 裏按下載沒有反應，不顯示
+    m.querySelectorAll('.acts .line,.acts .ext').forEach((x) => x.remove());
+    if (inApp() && opt.ext !== false) {
+      const href = externalUrl();
+      if (href) {
+        const b = document.createElement('a'); b.className = 'act ext'; b.href = href;
+        b.textContent = inLine() ? '🌐 用瀏覽器開啟' : '🌐 用 Chrome 開啟';
+        m.querySelector('.acts').prepend(b);
+      }
+    }
     m.classList.add('show');
     m.querySelector('[data-close]').focus();
   }
-  const inLine = () => /\bLine\//i.test(navigator.userAgent);
   async function saveImage(html, filename) {
     toast('製作圖片中…');
     try {
       const blob = await renderShot(html);
-      if (inLine()) { showImage(blob, filename, '在 LINE 裏請長按圖片，選「儲存」。'); return; }
+      if (inApp()) { await showImage(blob, filename, inAppHint('存成圖片')); return; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
       document.body.appendChild(a); a.click(); a.remove();
-      showImage(blob, filename, '圖片已下載；手機上也可以長按圖片儲存。');
+      await showImage(blob, filename, '圖片已下載；手機上也可以長按圖片儲存。');
     } catch (e) { toast('圖片製作失敗：' + e.message); }
   }
   /** 分享圖片到 LINE：
@@ -166,31 +197,25 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
      2. 手機瀏覽器 → 系統分享選單（只帶圖片，不帶文字：iPhone 的 LINE 收到文字時會把圖片丟掉）→ 選 LINE
      3. LINE 內建瀏覽器不能分享檔案 → 提供「用瀏覽器開啟」（自動帶回剛才的結果），或長按圖片儲存
      4. 電腦 → 下載圖片＋用 LINE 分享文字 */
-  const inLineApp = () => /\bLine\//i.test(navigator.userAgent);
   async function shareLine(html, filename, text) {
     toast('製作圖片中…');
     try {
       const blob = await renderShot(html);
-      if (window.BN.liffShare) {
+      // FB、IG 這類 App 的內建瀏覽器登入 LINE、打開選朋友的視窗都不可靠，直接請他長按儲存或改用瀏覽器開啟
+      if (window.BN.liffShare && !(inApp() && !inLine())) {
         const r = await window.BN.liffShare(blob, text);
         if (r !== false) return;
       }
       const file = new File([blob], filename, { type: 'image/png' });
-      if (!inLineApp() && navigator.canShare && navigator.canShare({ files: [file] })) {
+      if (!inApp() && navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file] }); return; }
         catch (e) { if (e.name === 'AbortError') return; }
       }
-      const box0 = document.querySelector('.modal .acts');
-      if (box0) box0.querySelectorAll('.line,.ext').forEach((x) => x.remove());
-      if (inLineApp()) {
-        showImage(blob, filename, 'LINE 裏的瀏覽器不能直接分享圖片。按「用瀏覽器開啟」，會在 Safari／Chrome 打開這一頁並帶回剛才的結果，再按一次「分享到 LINE」就能直接傳圖片。也可以長按圖片儲存，再到聊天室傳送。');
-        const u = new URL((window.BN.stateUrl && window.BN.stateUrl()) || location.href);
-        u.searchParams.set('openExternalBrowser', '1');
-        const b = document.createElement('a'); b.className = 'act ext'; b.href = u.toString(); b.textContent = '🌐 用瀏覽器開啟';
-        document.querySelector('.modal .acts').prepend(b);
+      if (inApp()) {
+        await showImage(blob, filename, (inLine() ? 'LINE 裏的瀏覽器不能直接分享圖片。' : '') + inAppHint('「分享到 LINE」'));
         return;
       }
-      showImage(blob, filename, '這個瀏覽器不能直接分享圖片：請先下載圖片，再到 LINE 傳送；也可以用下方按鈕把文字和網址分享到 LINE。');
+      await showImage(blob, filename, '這個瀏覽器不能直接分享圖片：請先下載圖片，再到 LINE 傳送；也可以用下方按鈕把文字和網址分享到 LINE。');
       const b = document.createElement('a'); b.className = 'act line'; b.target = '_blank'; b.rel = 'noopener'; b.textContent = '用 LINE 分享文字';
       b.href = 'https://line.me/R/share?text=' + encodeURIComponent(text + '\n' + pageUrl());
       document.querySelector('.modal .acts').prepend(b);
