@@ -92,6 +92,42 @@
     return out;
   }
 
+  /* 名字的字一起出現在同一節經文裏（葉青翠 → 耶17:8「葉子仍必青翠」；晨光 → 路1:78「清晨的日光」） */
+  const pairsOf = (cs) => { const out = []; for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) if (cs[i] !== cs[j]) out.push([cs[i], cs[j]]); return out; };
+  function synPairs(given) {
+    const g = [...given]; if (g.length !== 2) return [];
+    return [...kw().synOf(g[0]).map((s) => [s, g[1]]), ...kw().synOf(g[1]).map((s) => [g[0], s])];
+  }
+  /** 先下載用得到的資料（送出時呼叫） */
+  async function prefetch(full) {
+    const { sur, given } = givenOf(full);
+    await kw().vpLoad(pairsOf([...sur, ...given]));
+    if (!together(sur, given).hits.length) await kw().vpLoad(synPairs(given));
+  }
+  function together(sur, given) {
+    const S = [...sur], G = [...given], all = [...new Set([...S, ...G])];
+    const w = (c) => (G.includes(c) ? 1 : 0.7);
+    const lit = [], seen = new Set();
+    const add = (list, rep) => list.forEach((e, ix) => {
+      if (seen.has(e[0])) return;
+      const p = e[1], cov = all.filter((c) => p.includes(c)), syn = rep && p.includes(rep[0]) ? rep : null;
+      if (cov.length + (syn ? 1 : 0) < 2 || !cov.some((c) => G.includes(c))) return;
+      seen.add(e[0]);
+      lit.push({ ref: e[0], p, note: e[2] ? { ref: e[2], gloss: e[3] } : null, cov, syn,
+        sc: cov.reduce((a, c) => a + w(c), 0) + (syn ? 0.6 : 0) + (e[2] ? 0.3 : 0) + (p.includes(given) && G.length > 1 ? 0.5 : 0) - ix * 0.05 });
+    });
+    pairsOf(all).forEach(([a, b]) => add(kw().vp(a, b)));
+    let hits = lit.sort((a, b) => b.sc - a.sc);
+    // 名字的兩個字都出現（或連姓共三個字）才算；單名才接受姓和名字一起出現
+    hits = hits.filter((h) => h.cov.filter((c) => G.includes(c)).length >= Math.min(2, G.length) || h.cov.length >= 3);
+    if (!hits.length && G.length === 2) {
+      // 意思相近：把名字的一個字換成意思相近的字（曉→晨）
+      synPairs(given).forEach(([a, b]) => { const s = G.includes(a) ? b : a, o = G.includes(a) ? G[1] : G[0]; add(kw().vp(a, b), [s, o]); });
+      hits = lit.filter((h) => h.syn).sort((a, b) => b.sc - a.sc).slice(0, 1);
+    }
+    return { hits: hits.slice(0, 2) };
+  }
+
   function explain(full) {
     const { sur, given } = givenOf(full);
     if (!given) return null;
@@ -117,6 +153,14 @@
 
     const paras = [];
     paras.push(`「${sur}${given}」這個名字${sur ? `，連同姓「${sur}」` : ""}，照著聖經和恢復本的註解，可以這樣來看：`);
+    const tg = together(sur, given).hits;
+    if (tg.length) {
+      const h0 = tg[0];
+      const quote = tg.map((h) => `「${h.p}」（${h.ref}）`).join('；');
+      const nt = tg.find((h) => h.note);
+      if (h0.syn) paras.push(`「${given}」的意思和聖經裏的這句話相近（「${h0.syn[1]}」換成意思相近的「${h0.syn[0]}」）：${quote}。` + (nt ? `恢復本註解說：「${nt.note.gloss.replace(/。$/, '')}」（${nt.note.ref}）。` : ''));
+      else paras.push(`名字裏的${h0.cov.map((c) => `「${c}」`).join('')}一起出現在聖經裏：${quote}。` + (nt ? `恢復本註解說：「${nt.note.gloss.replace(/。$/, '')}」（${nt.note.ref}）。` : ''));
+    }
     // 姓氏雖然不能改變，也可以帶著意義：字義（葉＝葉子）或讀音聯想（朱→主），以及和名字連起來讀成的詞（朱恩慈→主恩慈）
     const se = sur ? ((kw().CH && kw().CH.s) || {})[sur] : null;
     const cut = (t) => t.replace(/^…[，。；、：]+/, '…').replace(/[，；：。、]$/, '');
@@ -225,6 +269,8 @@
     else if (!whole && !se) paras.push(`「${given}」的字義很美，但聖經裏沒有直接相關的經文和註解，讀音也找不到合適的聯想，這裏就不勉強附會。`);
     const econRefs = etags.map((t) => ({ zh: E[t][1], m: E[t][0].replace(/^.*?「([^」]+)」.*$/, '「$1」'), refs: E[t][1], k: kw().kOf(E[t][2]), rv: [], tags: [], label: '結語經文' }));
     const srcs = [];
+    tg.forEach((h) => srcs.push({ zh: h.syn ? h.p.replace(/^…|…$/g, '') : h.cov.join(''), m: h.syn ? `意思相近（${h.syn[1]}≈${h.syn[0]}）` : '名字的字一起出現的經文', vt: h.p, refs: h.ref, k: kw().refK(h.ref),
+      rv: h.note ? [{ ref: h.note.ref, gloss: h.note.gloss.replace(/。$/, ''), k: kw().refK(h.note.ref) }] : [], tags: [], chr: true, label: h.syn ? '意思相近的經文' : '一起出現的經文' }));
     if (surSrc) srcs.push(surSrc);
     if (sph && sph[1]) srcs.push({ zh: sph[0], m: '姓和名字連起來讀', vt: sph[3], refs: sph[1], k: kw().kOf(sph[2]), rv: [], tags: [], label: '連讀' });
     if (whole) srcs.push({ ...whole, label: whole.kind });
@@ -270,5 +316,5 @@ ${rv ? `<div class="rv">${rv}</div>` : ''}${ref ? `<div class="refs">${ref}</div
       if (b.dataset.meanact === 'line') shareLine(shotHTML(r), fn, `${r.full}的屬靈意義：${r.paras[1] || ''}`);
     });
   }
-  window.BN.meaning = { explain, cardHTML, bind, text };
+  window.BN.meaning = { explain, prefetch, cardHTML, bind, text };
 })();

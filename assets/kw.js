@@ -90,8 +90,30 @@
     const m = /^(\D+?)(\d+)(?::(\d+))?/.exec(ref || '');
     if (!m) return null;
     const i = ZB.indexOf(m[1]);
-    return i < 0 ? null : [OSIS[i], i + 1, +m[2], +(m[3] || 0)];
+    if (i < 0) return null;
+    if (!m[3] && [31, 57, 63, 64, 65].includes(i + 1)) return [OSIS[i], i + 1, 1, +m[2]]; // 只有一章的書：「猶3」
+    return [OSIS[i], i + 1, +m[2], +(m[3] || 0)];
   }
+
+  /* 名字的字一起出現的經文（data/vp/xx.json，依字的編碼分 256 份，只下載用得到的那幾份） */
+  const VP = {};
+  const shardOf = (c) => c.codePointAt(0) % 256;
+  async function vpLoad(pairs) {
+    const need = [...new Set(pairs.map(([a, b]) => shardOf(a < b ? a : b)))].filter((s) => !(s in VP));
+    await Promise.all(need.map((s) => fetch(`data/vp/${s.toString(16).padStart(2, '0')}.json?v=1`)
+      .then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => { VP[s] = j; })));
+  }
+  function vp(a, b) {
+    if (a === b) return [];
+    const [x, y] = a < b ? [a, b] : [b, a];
+    const m = VP[shardOf(x)];
+    return (m && m[x] && m[x][y]) || [];
+  }
+  /* 意思相近的字：名字的字在聖經裏沒有一起出現時，換成意思相近的字再找（曉光 → 晨光） */
+  const SYN = ['晨早朝曉曙旦旭', '光明亮輝耀暉照曦燦', '恩惠慈憐憫', '喜樂歡悅欣怡愉', '安平寧康靜', '信誠實忠真', '盼望冀', '生活命', '青翠綠茂蒼',
+    '美佳嘉善好麗秀', '義公正直', '聖潔純淨清', '榮耀華', '勝克凱捷', '堅固剛強毅勇', '智慧聰哲睿知', '福祉祥祺禧祿', '慕想念思渴戀', '泉源湧流溪河',
+    '星辰', '雨霖霈露', '香馨芳芬', '磐石岩', '樹林森松柏', '愛慈', '恩寵', '望盼'];
+  const synOf = (c) => [...new Set(SYN.filter((g) => g.includes(c)).join('').replace(new RegExp(c, 'g'), ''))];
   const kOf = (bcv) => (bcv ? [OSIS[bcv[0] - 1], bcv[0], bcv[1], bcv[2]] : null);
   /** 詞語 → 名字卡片用的「出處」 */
   function src(w, label) {
@@ -111,5 +133,5 @@
   const hymnHTML = (hs) => (hs && hs.length ? `<div class="hy">🎵 ${hs.map((h) => `<a href="${h.url}" target="_blank" rel="noopener">${h.book} ${h.n}</a><small>${h.cat.replace(/</g, '')}</small>`).join('')}</div>` : '');
   const okChar = (c) => /[一-鿿]/.test(c) && !BAD.includes(c);
 
-  window.BN.kw = { load, keywords, nameChars, tagsOf, charTerms, homophones, okChar, refK, kOf, src, hymns, hymnText, hymnHTML, get T() { return T; }, get CH() { return CH; } };
+  window.BN.kw = { load, vpLoad, vp, synOf, keywords, nameChars, tagsOf, charTerms, homophones, okChar, refK, kOf, src, hymns, hymnText, hymnHTML, get T() { return T; }, get CH() { return CH; } };
 })();
