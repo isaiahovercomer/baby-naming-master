@@ -1,0 +1,30 @@
+/* 寶寶命名大師的離線小程式：讓網站可以安裝到主畫面，沒有網路時也能打開看過的頁面
+   - 網頁本身：先抓網路上最新的，抓不到才用存下來的
+   - 程式、資料、圖片、字型：先用存下來的，同時在背景更新
+   - 搜尋紀錄、熱門排行、LINE 登入：不經過這裏 */
+const CACHE = 'bn-v1';
+const CORE = ['./', 'index.html', 'names.html', 'assets/style.css', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const u = new URL(req.url);
+  const same = u.origin === location.origin;
+  const font = /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname) || /cdn\.jsdelivr\.net$/.test(u.hostname);
+  if (!same && !font) return; // 搜尋紀錄、LINE 登入等，不經過這裏
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put(req, c)); return r; })
+      .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('./'))));
+    return;
+  }
+  e.respondWith(caches.open(CACHE).then((c) => c.match(req).then((hit) => {
+    const net = fetch(req).then((r) => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => hit);
+    return hit || net;
+  })));
+});

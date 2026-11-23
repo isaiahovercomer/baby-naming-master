@@ -331,3 +331,16 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
 .hy small{margin-left:4px;color:var(--plum-2)}
 .nlen-lbl{margin-top:12px}
 #nlen{margin-bottom:2px}
+/* 安裝到主畫面 */
+.install-pill{margin:14px auto 0;display:inline-flex;align-items:center;gap:8px;padding:7px 16px 7px 8px;border-radius:999px;border:1.5px solid var(--line);
+  background:#fff;color:var(--plum);font:15px/1.4 var(--zh);cursor:pointer}
+.install-pill img{border-radius:6px}
+.install-pill:hover{border-color:var(--plum-2)}
+.install-pill:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.modal .inst{text-align:left;max-width:380px}
+.modal .inst img{display:block;margin:4px auto 6px;width:72px;height:72px;border-radius:16px;border:0;max-height:none}
+.modal .inst h3{text-align:center;margin:4px 0 10px;font-size:20px}
+.modal .inst ol{margin:0 0 8px;padding-left:1.4em;font-size:16px;line-height:1.9}
+.modal .inst p{font-size:15px;margin:6px 0}
+.modal .inst .note{color:var(--plum-2);font-size:14px}
+.modal .inst .ico{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:7px;background:var(--sky);font-weight:700;margin:0 2px}
