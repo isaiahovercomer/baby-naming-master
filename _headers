@@ -1,0 +1,3 @@
+# Cloudflare Pages：讓其他網站（例如 hymn-translation 的「名字作詩歌」）可以跨網域讀資料，比照 GitHub Pages
+/*
+  Access-Control-Allow-Origin: *

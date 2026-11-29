@@ -5,7 +5,7 @@
   const CATS = { op: '舊約人名', np: '新約人名', ol: '舊約地名', nl: '新約地名', g: '神的名與稱謂', w: '原文字詞' };
   const GEN = { M: '男', F: '女', U: '男女皆可' };
   const SITE = '主恢復寶寶命名大師';
-  const IB = 'https://isaiahovercomer.github.io/interlinear-bible/';
+  const IB = 'https://interlinear-bible-bcq.pages.dev/';
   const RVURL = (order, ch) => `https://www.recoveryversion.com.tw/verse/${order}/${ch}`;
 
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
