@@ -65,7 +65,8 @@ function runIndexScript({ search = '', hash = '', sessionInit = {}, fetchImpl = 
     'hotList', 'replay', 'f'].forEach((id) => makeEl(id));
   elements.get('nlen').value = '2';
   elements.get('order').value = '1';
-  elements.get('shareOk').disabled = true;
+  elements.get('shareOk').checked = true;
+  elements.get('shareOk').disabled = false;
 
   const sibBox = makeEl('sib-wrap');
   const radios = {
@@ -164,12 +165,118 @@ function runIndexScript({ search = '', hash = '', sessionInit = {}, fetchImpl = 
   return { context, elements, radios, getSibInputs: () => sibInputs, location, replacedUrls, sessionStorage, toasts, timeouts };
 }
 
-test('item 1: anonymous search and event writes are disabled', () => {
-  const context = { ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ setMimeType: () => JSON.parse(s) }) } };
+function loadGasContext() {
+  const appended = [];
+  const hotWritten = [];
+  const cacheMap = new Map();
+  const sheet = {
+    appendRow: (row) => appended.push(row),
+    getLastRow: () => 1 + hotWritten.length,
+    getRange: (_r, _c, _nr, _nc) => ({
+      setValues: (rows) => hotWritten.push(...rows),
+      setFontWeight: () => {},
+      getValues: () => [],
+    }),
+    setFrozenRows: () => {},
+    getName: () => '搜尋紀錄',
+  };
+  const ss = {
+    getSheetByName: () => sheet,
+    insertSheet: () => sheet,
+    getSheets: () => [sheet],
+    getId: () => 'sheet-1',
+    getUrl: () => 'https://example.invalid/sheet',
+  };
+  const context = {
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ setMimeType: () => JSON.parse(s) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'sheet-1', setProperty: () => {} }) },
+    SpreadsheetApp: { openById: () => ss, create: () => ss },
+    LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
+    CacheService: {
+      getScriptCache: () => ({
+        get: (k) => (cacheMap.has(k) ? cacheMap.get(k) : null),
+        put: (k, v) => cacheMap.set(k, String(v)),
+      }),
+    },
+    Date,
+  };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync('gas/Code.gs', 'utf8'), context);
-  assert.deepEqual(context.doGet({ parameter: { a: 'add', n: '林○', top: 'David:1' } }), { ok: false, error: 'disabled' });
-  assert.deepEqual(context.doGet({ parameter: { a: 'ev', ev: 'open', ids: 'David' } }), { ok: false, error: 'disabled' });
+  return { context, appended, hotWritten };
+}
+
+test('item 1: anonymous search and event writes are restored with validation and formula injection protection', () => {
+  const { context, appended, hotWritten } = loadGasContext();
+
+  // Valid a=add masks raw name, validates top list, writes row
+  assert.deepEqual(
+    context.doGet({ parameter: { a: 'add', n: '林恩慈', g: 'F', top: 'Hannah:95,David:88' } }),
+    { ok: true },
+  );
+  assert.equal(appended.length, 1);
+  assert.equal(appended[0][1], '林○慈');
+  assert.equal(appended[0][2], 'F');
+  assert.equal(appended[0][3], 'Hannah:95,David:88');
+
+  // Unknown gender defaults to A; formula injection & bad scores are rejected
+  assert.deepEqual(
+    context.doGet({ parameter: { a: 'add', n: '林○慈', g: '=1+1', top: '=SUM(A1),-10,Bad:999' } }),
+    { ok: false },
+  );
+  assert.deepEqual(
+    context.doGet({ parameter: { a: 'add', n: '=cmd|calc', g: 'M', top: 'David:90' } }),
+    { ok: false },
+  );
+  assert.equal(appended.length, 1);
+
+  // safeCell_ neutralizes leading formula prefixes and strips control characters
+  assert.equal(context.safeCell_('=SUM(1,2)'), "'=SUM(1,2)");
+  assert.equal(context.safeCell_('+1+1'), "'+1+1");
+  assert.equal(context.safeCell_('-A1'), "'-A1");
+  assert.equal(context.safeCell_('@SUM(1)'), "'@SUM(1)");
+  assert.equal(context.safeCell_('  =HYPERLINK("x")'), "'  =HYPERLINK(\"x\")");
+  assert.equal(context.safeCell_('\t=1+1\r\n'), "'=1+1");
+
+  // Valid a=ev writes heat rows
+  assert.deepEqual(
+    context.doGet({ parameter: { a: 'ev', ev: 'rec', ids: 'David:1,Ruth:2,Hannah:5' } }),
+    { ok: true },
+  );
+  assert.deepEqual(
+    context.doGet({ parameter: { a: 'ev', ev: 'open', ids: 'David' } }),
+    { ok: true },
+  );
+  assert.equal(hotWritten.length, 4);
+  assert.deepEqual([...hotWritten[0].slice(1)], ['David', 'rec', 3]);
+  assert.deepEqual([...hotWritten[3].slice(1)], ['David', 'open', 3]);
+
+  // Invalid a=ev payloads are rejected
+  assert.deepEqual(context.doGet({ parameter: { a: 'ev', ev: '=cmd', ids: 'David' } }), { ok: false });
+  assert.deepEqual(context.doGet({ parameter: { a: 'ev', ev: 'open', ids: '=HYPERLINK("x"),-David' } }), { ok: false });
+  assert.equal(hotWritten.length, 4);
+});
+
+test('item 1: frontend track sends a=ev with CORS fetch and deduplicates per day', () => {
+  const calls = [];
+  const localStorage = makeMockStorage();
+  const context = {
+    window: { NAMES: [], BN_API: 'https://example.invalid/exec' },
+    document: { querySelector: () => null },
+    navigator: { userAgent: 'Mozilla/5.0' },
+    location: { origin: 'https://baby-naming-master.pages.dev', pathname: '/', href: 'https://baby-naming-master.pages.dev/' },
+    localStorage,
+    URL,
+    Date,
+    fetch: (url, opts) => { calls.push({ url: String(url), opts }); return Promise.resolve({ ok: true }); },
+  };
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync('assets/common.js', 'utf8'), context);
+
+  context.window.BN.track('open', ['David']);
+  context.window.BN.track('open', ['David']); // deduplicated same day
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].url, /a=ev&ev=open&ids=David/);
+  assert.equal(calls[0].opts, undefined, 'must not use opaque no-cors mode');
 });
 
 test('item 2: stateUrl keeps form PII out of URL and uses sessionStorage only when saving for login', async () => {
@@ -286,23 +393,44 @@ test('item 3: failed data requests can be retried', async () => {
   await context.window.BN.kw.vpLoad([['恩', '慈']]);
 });
 
-test('item 4: disabled search record sharing never optimistically renders unconfirmed record or uses no-cors', async () => {
+test('item 4: search record only appears in pastList after a=add succeeds (no optimistic write or no-cors)', async () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.match(html, /<input type="checkbox" id="shareOk" disabled>/);
+  assert.match(html, /<input type="checkbox" id="shareOk" checked>/);
   assert.ok(!html.includes("mode: 'no-cors'"), 'must not send unreadable no-cors write requests');
 
-  const fetchUrls = [];
-  const env = runIndexScript({
-    fetchImpl: async (u) => { fetchUrls.push(String(u)); return { ok: true, json: async () => ({ items: [] }) }; },
+  // Case A: backend returns { ok: false } -> record must NOT be rendered in pastList
+  const failUrls = [];
+  const envFail = runIndexScript({
+    fetchImpl: async (u) => {
+      const s = String(u);
+      failUrls.push(s);
+      if (s.includes('a=add')) return { ok: true, json: async () => ({ ok: false }) };
+      return { ok: true, json: async () => ({ items: [] }) };
+    },
   });
-  // Even if shareOk were forced checked in DOM, sharePast must not add to pastList or send a=add
-  env.elements.get('shareOk').checked = true;
-  env.elements.get('name').value = '林恩慈';
-  await env.elements.get('f')._listeners.submit[0]({ preventDefault() {} });
+  envFail.elements.get('name').value = '林恩慈';
+  await envFail.elements.get('f')._listeners.submit[0]({ preventDefault() {} });
+  await new Promise((r) => setImmediate(r));
+  assert.ok(failUrls.some((u) => u.includes('a=add')));
+  assert.equal(envFail.elements.get('pastList').innerHTML, '');
+  assert.ok(envFail.toasts.some((t) => t.includes('送出失敗')));
 
-  assert.equal(env.elements.get('pastList').innerHTML, '');
-  assert.ok(!fetchUrls.some((u) => u.includes('a=add')));
-  assert.ok(env.toasts.some((t) => t.includes('暫停新增首頁搜尋紀錄')));
+  // Case B: backend resolves { ok: true } -> record is NOT rendered before response, IS rendered after
+  let resolveAdd;
+  const envOk = runIndexScript({
+    fetchImpl: (u) => {
+      const s = String(u);
+      if (s.includes('a=add')) return new Promise((res) => { resolveAdd = () => res({ ok: true, json: async () => ({ ok: true }) }); });
+      return Promise.resolve({ ok: true, json: async () => ({ items: [] }) });
+    },
+  });
+  envOk.elements.get('name').value = '林恩慈';
+  await envOk.elements.get('f')._listeners.submit[0]({ preventDefault() {} });
+  assert.equal(envOk.elements.get('pastList').innerHTML, '', 'must not render before backend confirms');
+  resolveAdd();
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  assert.match(envOk.elements.get('pastList').innerHTML, /林○慈/);
 });
 
 test('item 5: LINE image upload failure returns false so caller can fall back to alternative sharing', async () => {

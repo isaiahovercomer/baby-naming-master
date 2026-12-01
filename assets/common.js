@@ -225,7 +225,18 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
   /** 綁定卡片上的按鈕；getOpt(id) 回傳推薦分與理由 */
   /** 記錄名字的熱度（後端 gas/Code.gs 的 ?a=ev）：同一個名字、同一種動作，一天只記一次 */
   function track(ev, ids) {
-    // 匿名熱度寫入已暫停。
+    if (!window.BN_API || !Array.isArray(ids) || !ids.length) return;
+    if (ev === 'open' && window.BN.touring) return; // 使用教學自動展開的不算
+    const day = new Date().toISOString().slice(0, 10);
+    let seen = {};
+    try { seen = JSON.parse(localStorage.getItem('bn.ev') || '{}'); } catch (e) { seen = {}; }
+    if (!seen || seen.d !== day || typeof seen.k !== 'object' || !seen.k) seen = { d: day, k: {} };
+    const fresh = ids.filter((x) => { const k = ev + ':' + String(x).split(':')[0]; if (seen.k[k]) return false; seen.k[k] = 1; return true; });
+    if (!fresh.length) return;
+    try { localStorage.setItem('bn.ev', JSON.stringify(seen)); } catch (e) { /* 無痕模式 */ }
+    const u = new URL(window.BN_API);
+    u.searchParams.set('a', 'ev'); u.searchParams.set('ev', ev); u.searchParams.set('ids', fresh.join(','));
+    fetch(u.toString()).catch(() => {});
   }
   function bindCards(root, getOpt = () => ({})) {
     // 點開名字卡片看詳細
