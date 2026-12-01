@@ -113,7 +113,7 @@
           <button type="button" class="chip">愛笑</button><button type="button" class="chip">安靜</button><button type="button" class="chip">活潑</button><button type="button" class="chip">溫柔</button><button type="button" class="chip">大眼睛</button><button type="button" class="chip">頭好壯壯</button><button type="button" class="chip">嬌小</button><button type="button" class="chip">雙胞胎</button><button type="button" class="chip">老大</button><button type="button" class="chip">老么</button><button type="button" class="chip">禱告來的</button>
         </div>
       </div>
-      <label class="share-ok" id="shareBox"><input type="checkbox" id="shareOk" checked> 把寶寶的名字列在首頁給其他父母參考（中間的字以○代替，例如「林○慈」；不列期望和特點）</label>
+      <label class="share-ok" id="shareBox"><input type="checkbox" id="shareOk" disabled> 暫停新增首頁搜尋紀錄</label>
       <button class="go" type="submit" id="goBtn">推薦英文名字</button>
       <p class="err" id="err" role="alert"></p>
     </form>
@@ -246,15 +246,17 @@
   // 從 LINE 內建瀏覽器改用 Safari／Chrome 開啟時，網址帶著剛才的問題（?run=1），自動再算一次結果
   let lastQ = null;
   window.BN.stateUrl = () => {
-    if (!lastQ) return location.href;
-    const u = new URL(window.BN.pageUrl());
-    Object.entries({ ...lastQ, run: 1 }).forEach(([k, v]) => v !== '' && v != null && u.searchParams.set(k, v));
-    return u.toString();
+    if (lastQ) { try { sessionStorage.setItem('bn.form', JSON.stringify({ data: lastQ, time: Date.now() })); } catch (e) {} }
+    return window.BN.pageUrl();
   };
   (function restore() {
     const P = new URLSearchParams(location.search);
-    // 主畫面圖示長按的捷徑（?mode=cn）：只切換到那個功能
-    if (P.get('run') !== '1') { if (['en', 'cn', 'mean'].includes(P.get('mode'))) setMode(P.get('mode')); return; }
+    let saved = null;
+    if (P.has('code') || P.has('liff.state')) {
+      try { const entry = JSON.parse(sessionStorage.getItem('bn.form') || 'null'); sessionStorage.removeItem('bn.form'); if (entry && Date.now() - entry.time < 30 * 60e3) saved = entry.data; } catch (e) {}
+    }
+    if (!saved) { if (P.get('run') === '1') { history.replaceState(null, '', location.pathname); } else if (['en', 'cn', 'mean'].includes(P.get('mode'))) setMode(P.get('mode')); return; }
+    Object.entries(saved).forEach(([k, v]) => P.set(k, v));
     const m = P.get('mode') || 'en';
     setMode(m);
     const set = (id, k) => { const el = document.getElementById(id); if (el && P.has(k)) el.value = P.get(k); };
@@ -269,7 +271,7 @@
     setTimeout(() => document.getElementById('f').requestSubmit(), 400);
   })();
   // 頁面載入後先把恢復本關鍵詞索引抓下來
-  setTimeout(() => window.BN.kw.load(), 1200);
+  setTimeout(() => window.BN.kw.load().catch(() => {}), 1200);
 
   // 推薦
   const top = document.getElementById('top');
@@ -334,11 +336,11 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
       v: document.getElementById('vision').value.trim(), t: document.getElementById('traits').value.trim(), full: document.getElementById('fullname').value.trim(),
       sib: [...document.querySelectorAll('.sib-in')].map((i) => i.value.trim()).filter(Boolean).join(','), len: document.getElementById('nlen').value };
     go.disabled = true; const label = go.textContent; go.textContent = '從恢復本查詢中…';
-    await window.BN.kw.load();
+    try { await window.BN.kw.load(); } catch (e) { go.disabled = false; go.textContent = label; err.textContent = '資料下載失敗，請檢查網路後再按一次查詢。'; return; }
     go.disabled = false; go.textContent = label;
     if (mode === 'mean') {
       const full = document.getElementById('fullname').value.trim();
-      if (full) { go.disabled = true; await window.BN.meaning.prefetch(full).catch(() => {}); go.disabled = false; }
+      if (full) { go.disabled = true; try { await window.BN.meaning.prefetch(full); } catch (e) { go.disabled = false; err.textContent = '經文資料下載失敗，請檢查網路後再按一次查詢。'; return; } go.disabled = false; }
       const r = full && window.BN.meaning.explain(full);
       if (!r) { err.textContent = '請輸入寶寶的名字（例如：林其憫）。'; return; }
       err.textContent = ''; meanR = r; cnList = []; current = [];
@@ -403,13 +405,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
   function sharePast(q, r) {
     const n = mask(q.name);
     if (!n || !r.top.length) return;
-    const it = { n, top: r.top.map((x) => primaryEn(x.n) + ':' + x.score).join(',') };
-    pastItems = [it].concat(pastItems.filter((x) => x.n !== it.n));
-    renderPast();
-    if (!API) return;
-    const u = new URL(API);
-    Object.entries({ a: 'add', n: it.n, g: q.gender, top: it.top }).forEach(([k, v]) => u.searchParams.set(k, v));
-    fetch(u, { method: 'GET', mode: 'no-cors' }).catch(() => {});
+    window.BN.toast('目前暫停新增首頁搜尋紀錄。');
   }
   // 熱門的聖經英文名字
   let hotItems = [], hotG = '';
@@ -461,7 +457,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     { el: '.top-head .acts', title: '整份 TOP 10', text: '複製全部名字、存成一張圖片，或直接把圖片分享到 LINE。' },
     KW_STEP,
     { el: '#top .nc > summary', title: '點名字展開', text: '收合時只有英文名、中文名、性別和字義；右邊是推薦分。點一下就展開詳細資料。' },
-    { el: '#top .nc .reasons', before: () => { const c = document.querySelector('#top .nc'); if (c) c.open = true; }, title: '推薦理由', text: '說明這個名字為什麼適合：和聖經名字相近、發音、期望和特點各對上了什麼。' },
+    { el: '#top .nc .reasons', before: () => { const c = document.querySelector('#top .nc'); if (c) c.open = true; }, title: '推薦理由', text: '說明這個名字為甚麼適合：和聖經名字相近、發音、期望和特點各對上了甚麼。' },
     { el: '#top .nc .orig', title: '原文與讀音', text: '希伯來文或希臘文原文；點 🔊 聽原文讀音，點「🔊 英文」聽英文名字怎麼唸。' },
     { el: '#top .nc .rv', title: '恢復本註解', text: '有恢復本註解解明這個名字的，列在這裏；點出處開啟網上聖經恢復本。' },
     { el: '#top .nc .refs', title: '經文出處', text: '點經節會開啟原文聖經，直接跳到那一節。' },
@@ -477,7 +473,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     { el: '.top-head .acts', title: '整份 TOP 10', text: '複製全部名字、存成一張圖片，或直接把圖片分享到 LINE。' },
     KW_STEP,
     { el: '#top .cn > summary', title: '推薦的中文名字', text: '姓加上名字，下面是拼音和聲調；右邊是推薦分。點一下展開。' },
-    { el: '#top .cn .reasons', before: () => { const c = document.querySelector('#top .cn'); if (c) c.open = true; }, title: '推薦理由', text: '對上了哪些期望和特點、有沒有用到哥哥姊姊的輩分字、諧音有什麼意思、和姓唸起來順不順。' },
+    { el: '#top .cn .reasons', before: () => { const c = document.querySelector('#top .cn'); if (c) c.open = true; }, title: '推薦理由', text: '對上了哪些期望和特點、有沒有用到哥哥姊姊的輩分字、諧音有甚麼意思、和姓唸起來順不順。' },
     { el: '#top .cn .src', title: '名字的出處', text: '每個字取自聖經的哪個人名或詞語：原文（點 🔊 聽讀音）、意義、恢復本註解和經節；標「諧音」的是讀起來像的那個詞。' },
     { el: '#top .cn .acts', title: '複製、存圖、分享', text: '每個名字都能複製、存成名字卡圖片，或分享到 LINE。' },
   ];

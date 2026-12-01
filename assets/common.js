@@ -151,8 +151,8 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
   }
   function inAppHint(what) {
     const app = inLine() ? 'LINE' : /Instagram/i.test(UA) ? 'Instagram' : /Messenger/i.test(UA) ? 'Messenger' : inFB() ? 'Facebook' : '這個 App';
-    if (inLine()) return `在 LINE 裏請長按圖片，選「儲存」。${what ? '也可以按「用瀏覽器開啟」，在 Safari／Chrome 打開這一頁（會帶回剛才的結果），再按一次' + what + '。' : ''}`;
-    if (isAndroid()) return `${app} 裏的瀏覽器不能下載檔案。請長按圖片選「下載圖片」；如果沒有出現，按「用 Chrome 開啟」（會帶回剛才的結果），再按一次${what || '存成圖片'}。`;
+    if (inLine()) return `在 LINE 裏請長按圖片，選「儲存」。${what ? '也可以按「用瀏覽器開啟」，在 Safari／Chrome 打開這一頁（請重新輸入資料），再按一次' + what + '。' : ''}`;
+    if (isAndroid()) return `${app} 裏的瀏覽器不能下載檔案。請長按圖片選「下載圖片」；如果沒有出現，按「用 Chrome 開啟」（請重新輸入資料），再按一次${what || '存成圖片'}。`;
     return `${app} 裏的瀏覽器不能下載檔案。請長按圖片，選「儲存到照片」；如果沒有出現，按右上角「⋯」選「在外部瀏覽器開啟」，再按一次${what || '存成圖片'}。`;
   }
   const toDataUrl = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(URL.createObjectURL(blob)); r.readAsDataURL(blob); });
@@ -195,7 +195,7 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
   /** 分享圖片到 LINE：
      1. 在 LINE 裏以 LIFF 開啟（liff.line.me）→ 直接選朋友或群組送出圖片（window.BN.liffShare，需 LIFF 與圖片上傳）
      2. 手機瀏覽器 → 系統分享選單（只帶圖片，不帶文字：iPhone 的 LINE 收到文字時會把圖片丟掉）→ 選 LINE
-     3. LINE 內建瀏覽器不能分享檔案 → 提供「用瀏覽器開啟」（自動帶回剛才的結果），或長按圖片儲存
+     3. LINE 內建瀏覽器不能分享檔案 → 提供「用瀏覽器開啟」（請重新輸入資料），或長按圖片儲存
      4. 電腦 → 下載圖片＋用 LINE 分享文字 */
   async function shareLine(html, filename, text) {
     toast('製作圖片中…');
@@ -225,18 +225,7 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
   /** 綁定卡片上的按鈕；getOpt(id) 回傳推薦分與理由 */
   /** 記錄名字的熱度（後端 gas/Code.gs 的 ?a=ev）：同一個名字、同一種動作，一天只記一次 */
   function track(ev, ids) {
-    if (!window.BN_API || !ids.length) return;
-    if (ev === 'open' && window.BN.touring) return; // 使用教學自動展開的不算
-    const day = new Date().toISOString().slice(0, 10);
-    let seen = {};
-    try { seen = JSON.parse(localStorage.getItem('bn.ev') || '{}'); } catch (e) { seen = {}; }
-    if (seen.d !== day) seen = { d: day, k: {} };
-    const fresh = ids.filter((x) => { const k = ev + ':' + String(x).split(':')[0]; if (seen.k[k]) return false; seen.k[k] = 1; return true; });
-    if (!fresh.length) return;
-    try { localStorage.setItem('bn.ev', JSON.stringify(seen)); } catch (e) { /* 無痕模式 */ }
-    const u = new URL(window.BN_API);
-    u.searchParams.set('a', 'ev'); u.searchParams.set('ev', ev); u.searchParams.set('ids', fresh.join(','));
-    fetch(u, { mode: 'no-cors' }).catch(() => {});
+    // 匿名熱度寫入已暫停。
   }
   function bindCards(root, getOpt = () => ({})) {
     // 點開名字卡片看詳細

@@ -54,16 +54,8 @@ const top_ = (s) => String(s || '').replace(/[^A-Za-z\- :,0-9]/g, '').slice(0, 3
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.a === 'add') {
-    const n = mask_(p.n), top = top_(p.top);
-    const g = ['M', 'F', 'A'].indexOf(p.g) >= 0 ? p.g : 'A';
-    if (!n || !top) return out_({ ok: false });
-    const lock = LockService.getScriptLock();
-    lock.waitLock(5000);
-    try { sheet_().appendRow([new Date(), n, g, top, '']); } finally { lock.releaseLock(); }
-    return out_({ ok: true });
-  }
-  if (p.a === 'ev') return out_(event_(p));
+  // 匿名請求無法可靠驗證來源，停用公開寫入。
+  if (p.a === 'add' || p.a === 'ev') return out_({ ok: false, error: 'disabled' });
   if (p.a === 'hot') return out_(hot_());
   const s = sheet_(), last = s.getLastRow();
   if (last < 2) return out_({ items: [] });

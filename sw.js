@@ -2,7 +2,7 @@
    - 網頁本身：先抓網路上最新的，抓不到才用存下來的
    - 程式、資料、圖片、字型：先用存下來的，同時在背景更新
    - 搜尋紀錄、熱門排行、LINE 登入：不經過這裏 */
-const CACHE = 'bn-v1';
+const CACHE = 'bn-v2';
 const CORE = ['./', 'index.html', 'names.html', 'assets/style.css', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', (e) => {
   const font = /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname) || /cdn\.jsdelivr\.net$/.test(u.hostname);
   if (!same && !font) return; // 搜尋紀錄、LINE 登入等，不經過這裏
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put(req, c)); return r; })
+    e.respondWith(fetch(req).then((r) => { if (!u.search && r.ok) { const c = r.clone(); caches.open(CACHE).then((x) => x.put(req, c)); } return r; })
       .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('./'))));
     return;
   }
