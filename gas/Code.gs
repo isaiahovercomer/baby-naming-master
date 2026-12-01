@@ -43,24 +43,42 @@ function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** 只收「中文字＋○」，而且中間一定是○：林恩慈 → 林○慈（就算前端沒遮也在這裏遮） */
+/** 防止試算表公式注入：移除控制字元，若開頭為 = + - @ 加上前導單引號 */
+function safeCell_(s) {
+  const v = String(s == null ? '' : s).replace(/[\x00-\x1f\x7f]/g, '');
+  return /^\s*[=+\-@]/.test(v) ? "'" + v : v;
+}
+
+/** 只收「中文字＋○」（最多 5 字），而且中間一定是○：林恩慈 → 林○慈（就算前端沒遮也在這裏遮） */
 function mask_(s) {
-  const c = String(s || '').replace(/[^一-鿿○]/g, '').split('').slice(0, 5);
+  if (typeof s !== 'string') return '';
+  const c = s.slice(0, 50).replace(/[^一-鿿○]/g, '').split('').slice(0, 5);
   if (c.length >= 3) return c[0] + new Array(c.length - 1).join('○') + c[c.length - 1];
   if (c.length === 2) return c[0] + '○';
   return c.join('');
 }
-const top_ = (s) => String(s || '').replace(/[^A-Za-z\- :,0-9]/g, '').slice(0, 300);
+
+/** 只收「英文名:分數」清單（最多 10 筆、總長 300 字以內），防止雜訊與公式注入 */
+function top_(s) {
+  if (typeof s !== 'string') return '';
+  return s.slice(0, 400).split(',').slice(0, 10).map(function (x) {
+    const m = x.trim().match(/^([A-Za-z][A-Za-z\- ]{0,29}):(\d{1,3})$/);
+    if (!m) return null;
+    const sc = Number(m[2]);
+    if (!(sc >= 0 && sc <= 100)) return null;
+    return m[1].trim() + ':' + sc;
+  }).filter(Boolean).join(',').slice(0, 300);
+}
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.a === 'add') {
     const n = mask_(p.n), top = top_(p.top);
-    const g = ['M', 'F', 'A'].indexOf(p.g) >= 0 ? p.g : 'A';
+    const g = ['M', 'F', 'A'].indexOf(String(p.g || '')) >= 0 ? String(p.g) : 'A';
     if (!n || !top) return out_({ ok: false });
     const lock = LockService.getScriptLock();
     lock.waitLock(5000);
-    try { sheet_().appendRow([new Date(), n, g, top, '']); } finally { lock.releaseLock(); }
+    try { sheet_().appendRow([new Date(), safeCell_(n), safeCell_(g), safeCell_(top), '']); } finally { lock.releaseLock(); }
     return out_({ ok: true });
   }
   if (p.a === 'ev') return out_(event_(p));
@@ -137,13 +155,14 @@ function hotSheet_() {
   return s;
 }
 function event_(p) {
-  const ev = String(p.ev || '');
+  const ev = typeof p.ev === 'string' ? p.ev : '';
   if (ev !== 'rec' && !EV_W[ev]) return { ok: false };
-  const ids = String(p.ids || '').split(',').slice(0, 10).map(function (x) {
-    const m = x.match(/^([A-Za-z][A-Za-z\- ]{0,29})(?::(\d{1,2}))?$/);
+  const raw = typeof p.ids === 'string' ? p.ids.slice(0, 500) : '';
+  const ids = raw.split(',').slice(0, 10).map(function (x) {
+    const m = x.trim().match(/^([A-Za-z][A-Za-z\- ]{0,29})(?::(\d{1,2}))?$/);
     if (!m) return null;
     const rank = Number(m[2] || 0);
-    return [m[1], ev === 'rec' ? (rank === 1 ? 3 : rank <= 3 ? 2 : 1) : EV_W[ev]];
+    return [safeCell_(m[1].trim()), ev === 'rec' ? (rank === 1 ? 3 : rank <= 3 ? 2 : 1) : EV_W[ev]];
   }).filter(Boolean);
   if (!ids.length) return { ok: false };
   const cache = CacheService.getScriptCache(), key = 'ev' + Math.floor(Date.now() / 60000);
@@ -152,7 +171,7 @@ function event_(p) {
   cache.put(key, String(n + 1), 120);
   const now = new Date();
   const lock = LockService.getScriptLock(); lock.waitLock(5000);
-  try { const s = hotSheet_(); s.getRange(s.getLastRow() + 1, 1, ids.length, 4).setValues(ids.map(function (x) { return [now, x[0], ev, x[1]]; })); }
+  try { const s = hotSheet_(); s.getRange(s.getLastRow() + 1, 1, ids.length, 4).setValues(ids.map(function (x) { return [now, x[0], safeCell_(ev), x[1]]; })); }
   finally { lock.releaseLock(); }
   return { ok: true };
 }

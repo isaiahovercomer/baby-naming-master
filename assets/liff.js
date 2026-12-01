@@ -36,8 +36,7 @@
     }
     if (!L.isApiAvailable('shareTargetPicker')) return false;
     if (L.isInClient()) return send(await upload(data), text); // LINE 裏：直接選朋友
-    await offer(data, text); // 瀏覽器：先上傳好，再由使用者按「傳送到 LINE」打開選朋友的視窗
-    return true;
+    return await offer(data, text); // 上傳失敗時交給呼叫端提供替代方式
   };
 
   function afterLogin(L) {
@@ -45,14 +44,14 @@
     if (!p || !L.isLoggedIn()) return;
     sessionStorage.removeItem(KEY);
     if (Date.now() - p.t > 30 * 60e3) return;
-    setTimeout(() => offer(p.data, p.text), 1200); // 等剛才的結果重新算好
+    setTimeout(async () => { if (!await offer(p.data, p.text)) { const bin = atob(p.data), arr = Uint8Array.from(bin, c => c.charCodeAt(0)); await BN.showImage(new Blob([arr], { type: 'image/jpeg' }), '寶寶命名大師.jpg', '上傳失敗，請下載或長按圖片儲存後分享。'); } }, 1200); // 等剛才的結果重新算好
   }
 
   /** 顯示圖片和「傳送到 LINE」按鈕（按鈕按下時直接打開選朋友的視窗，不會被瀏覽器擋下） */
   async function offer(data, text) {
     BN.toast('上傳圖片中…');
     const url = await upload(data);
-    if (!url) { BN.toast('圖片上傳失敗，請稍後再試'); return; }
+    if (!url) { BN.toast('圖片上傳失敗，請使用其他分享方式'); return false; }
     const bin = atob(data), arr = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
     await BN.showImage(new Blob([arr], { type: 'image/jpeg' }), '寶寶命名大師.jpg', '已登入 LINE。按「傳送到 LINE」，選朋友或群組就能送出這張圖片。');
@@ -63,6 +62,7 @@
     b.onclick = async () => { const ok = await send(url, text); if (ok) document.querySelector('.modal').classList.remove('show'); };
     box.prepend(b);
     b.focus();
+    return true;
   }
 
   async function send(url, text) {

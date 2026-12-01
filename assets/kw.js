@@ -9,11 +9,11 @@
   const BAD = '神耶穌基督聖罪死惡魔鬼污淫偶殺敗毒病苦刑咒詛害災禍敵亡痲瘋盜姦謊詐怒恨墮邪暗獸屍墳糞醉牢囚哀哭喪痛傷損滅毀蛇蠍狼豬狗蟲蛆膿骸棺葬亂罰懲咎惱愁憂悲淚困窮賤奴婢娼妓瞎瘸啞聾癱貪妒驕狂傲蠢愚笨懶的了是在和與就也而並要有為把被這那我你他們之於向從對將所不都又或及但即乃凡每此該已嗎呢吧啊';
   const load = () => {
     if (T) return Promise.resolve(T);
+    const json = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error('資料下載失敗'); return r.json(); });
     if (!loading) loading = Promise.all([
-      fetch('data/terms.json?v=28').then((r) => r.json()).then((d) => (T = d)).catch(() => (T = {})),
-      fetch('data/chars.json?v=32').then((r) => r.json()).then((d) => (CH = d)).catch(() => (CH = { c: {}, e: {} })),
-      fetch('data/hymns.json?v=29').then((r) => r.json()).then((d) => (HY = d)).catch(() => (HY = null)),
-    ]).then(() => T);
+      json('data/terms.json?v=28'), json('data/chars.json?v=32'), json('data/hymns.json?v=29'),
+    ]).then(([terms, chars, hymns]) => { T = terms; CH = chars; HY = hymns; return T; })
+      .catch((e) => { loading = null; throw e; });
     return loading;
   };
 
@@ -101,7 +101,7 @@
   async function vpLoad(pairs) {
     const need = [...new Set(pairs.map(([a, b]) => shardOf(a < b ? a : b)))].filter((s) => !(s in VP));
     await Promise.all(need.map((s) => fetch(`data/vp/${s.toString(16).padStart(2, '0')}.json?v=1`)
-      .then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => { VP[s] = j; })));
+      .then((r) => { if (!r.ok) throw new Error('經文資料下載失敗'); return r.json(); }).then((j) => { VP[s] = j; })));
   }
   function vp(a, b) {
     if (a === b) return [];
