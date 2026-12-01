@@ -142,9 +142,9 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
   const inFB = () => /FBAN|FBAV|FB_IAB|FB4A|FBIOS|Messenger|Instagram|Threads/i.test(UA);
   const inApp = () => inLine() || inFB() || /MicroMessenger|KAKAOTALK|Twitter/i.test(UA);
   const isAndroid = () => /Android/i.test(UA);
-  /** 用手機的瀏覽器重新打開這一頁（帶回剛才的結果）；iPhone 的 FB／IG 沒辦法用程式跳出去，回傳 null */
+  /** 用手機的瀏覽器重新打開這一頁（不帶表單個資）；iPhone 的 FB／IG 沒辦法用程式跳出去，回傳 null */
   function externalUrl() {
-    const u = new URL((window.BN.stateUrl && window.BN.stateUrl()) || location.href);
+    const u = new URL((window.BN.stateUrl && window.BN.stateUrl(false)) || location.href);
     if (inLine()) { u.searchParams.set('openExternalBrowser', '1'); return u.toString(); }
     if (isAndroid()) return `intent://${u.host}${u.pathname}${u.search}${u.hash}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.toString())};end`;
     return null;

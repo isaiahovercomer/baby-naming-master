@@ -243,31 +243,45 @@
   document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode, b.classList.contains('cta'))));
   const toAsk = () => document.getElementById('ask').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   if (location.hash === '#cn' || location.hash === '#mean') { setMode(location.hash.slice(1)); if (location.hash === '#mean') setTimeout(toAsk, 300); }
-  // 從 LINE 內建瀏覽器改用 Safari／Chrome 開啟時，網址帶著剛才的問題（?run=1），自動再算一次結果
+  // LINE 登入轉址前把表單暫存在同分頁 sessionStorage（30 分鐘失效），網址不帶表單個資
   let lastQ = null;
-  window.BN.stateUrl = () => {
-    if (lastQ) { try { sessionStorage.setItem('bn.form', JSON.stringify({ data: lastQ, time: Date.now() })); } catch (e) {} }
+  window.BN.stateUrl = (save = true) => {
+    if (save && lastQ) { try { sessionStorage.setItem('bn.form', JSON.stringify({ data: lastQ, time: Date.now() })); } catch (e) {} }
     return window.BN.pageUrl();
   };
   (function restore() {
     const P = new URLSearchParams(location.search);
+    const STRIP = ['run', 'mode', 'name', 'sur', 'g', 'v', 't', 'full', 'sib', 'len', 'openExternalBrowser'];
+    const cleanUrl = (targetMode) => {
+      const keep = new URLSearchParams(location.search);
+      let changed = false;
+      STRIP.forEach((k) => { if (keep.has(k)) { keep.delete(k); changed = true; } });
+      if (!changed) return;
+      const hash = targetMode ? (targetMode === 'en' ? '' : '#' + targetMode) : location.hash;
+      history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep : '') + hash);
+    };
     let saved = null;
     if (P.has('code') || P.has('liff.state')) {
-      try { const entry = JSON.parse(sessionStorage.getItem('bn.form') || 'null'); sessionStorage.removeItem('bn.form'); if (entry && Date.now() - entry.time < 30 * 60e3) saved = entry.data; } catch (e) {}
+      try { const entry = JSON.parse(sessionStorage.getItem('bn.form') || 'null'); sessionStorage.removeItem('bn.form'); if (entry && entry.data && Date.now() - entry.time < 30 * 60e3) saved = entry.data; } catch (e) {}
+    } else {
+      try { const entry = JSON.parse(sessionStorage.getItem('bn.form') || 'null'); if (entry && !(Date.now() - entry.time < 30 * 60e3)) sessionStorage.removeItem('bn.form'); } catch (e) {}
     }
-    if (!saved) { if (P.get('run') === '1') { history.replaceState(null, '', location.pathname); } else if (['en', 'cn', 'mean'].includes(P.get('mode'))) setMode(P.get('mode')); return; }
-    Object.entries(saved).forEach(([k, v]) => P.set(k, v));
-    const m = P.get('mode') || 'en';
+    if (!saved) {
+      const pm = P.get('mode');
+      if (['en', 'cn', 'mean'].includes(pm)) { setMode(pm); cleanUrl(pm); }
+      else cleanUrl();
+      return;
+    }
+    const m = ['en', 'cn', 'mean'].includes(saved.mode) ? saved.mode : 'en';
     setMode(m);
-    const set = (id, k) => { const el = document.getElementById(id); if (el && P.has(k)) el.value = P.get(k); };
+    const set = (id, k) => { const el = document.getElementById(id); if (el && saved[k] != null) el.value = String(saved[k]); };
     set('name', 'name'); set('surname', 'sur'); set('nlen', 'len'); document.querySelector('.sib').hidden = document.getElementById('nlen').value === '1'; set('vision', 'v'); set('traits', 't'); set('fullname', 'full');
-    const g = document.querySelector(`input[name=gender][value="${P.get('g') || 'A'}"]`); if (g) g.checked = true;
-    const sibs = (P.get('sib') || '').split(',').filter(Boolean);
+    const gVal = ['M', 'F', 'A'].includes(saved.g) ? saved.g : 'A';
+    const g = document.querySelector(`input[name=gender][value="${gVal}"]`); if (g) g.checked = true;
+    const sibs = String(saved.sib || '').split(',').filter(Boolean);
     if (sibs.length) { order.value = String(Math.min(5, sibs.length + 1)); order.dispatchEvent(new Event('change')); document.querySelectorAll('.sib-in').forEach((el, i) => (el.value = sibs[i] || '')); }
     const so = document.getElementById('shareOk'); if (so) so.checked = false; // 重新開啟時不重複列到首頁
-    const keep = new URLSearchParams(location.search);
-    ['run', 'mode', 'name', 'sur', 'g', 'v', 't', 'full', 'sib', 'len', 'openExternalBrowser'].forEach((k) => keep.delete(k)); // 網址不留下剛才填的內容（LINE 登入帶回的參數留給 LINE SDK）
-    history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep : '') + (m === 'en' ? '' : '#' + m));
+    cleanUrl(m); // 網址不留下剛才填的內容（LINE 登入帶回的參數留給 LINE SDK）
     setTimeout(() => document.getElementById('f').requestSubmit(), 400);
   })();
   // 頁面載入後先把恢復本關鍵詞索引抓下來
@@ -443,7 +457,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     { el: '.seg', before: M('en'), title: '寶寶的性別', text: '性別用來篩選名字，不計分；還不知道就選「還不知道」，男女名字都會列出。英文名字和中文名字都要回答。' },
     { el: '#vision', before: M('en'), title: '異象與期望', text: '寫下你們對孩子的盼望。系統會先從這句話找出聖經的關鍵詞，再從恢復本經文和註解找出它的意義來比對名字。例如「想讓孩子成為初熟的果子」，會找到得勝、純潔、忠信。點下面的詞可以直接加進去，再點一次就拿掉。' },
     { el: '#traits', before: M('en'), title: '個性、外貌的特點', text: '例如愛笑、大眼睛、頭好壯壯、禱告來的孩子，會找故事或意義相合的名字。' },
-    { el: '#shareBox', before: M('en'), title: '列在首頁', text: '勾選時，寶寶的名字（中間的字以○代替）和推薦結果會列在首頁最下面給其他父母參考；不想列出就取消勾選。' },
+    { el: '#shareBox', before: M('en'), title: '列在首頁', text: '目前暫停新增首頁搜尋紀錄；原有的紀錄仍保留在首頁最下面給其他父母參考。' },
     { el: '#qSur', before: M('cn'), title: '取中文名字：要給寶寶的姓', text: '寫下父親或母親要給孩子的姓。系統從聖經的人名、詞語和恢復本註解取名，也會把兩個字組起來，並留意諧音。例如「其憫」是「祂（神）的憐憫」，讀起來又像「器皿」。' },
     { el: '#nlen', before: M('cn'), title: '單名或兩個字', text: '選「一個字（單名）」，會從有聖經經文和恢復本註解的常用字裏推薦單名，也會看姓和名連起來讀的聲調和意思；選「兩個字」就推薦一般的名字。' },
     { el: '.sib', before: M('cn'), title: '這是第幾胎？', text: '選第二胎以上，會出現哥哥、姊姊名字的空格（只要名字，不用姓）。如果他們的名字有相同的字（輩分字），寶寶的名字也會在同樣的位置用這個字，只取另一個字。' },
