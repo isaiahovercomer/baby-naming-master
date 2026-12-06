@@ -160,6 +160,8 @@
   <button type="button" class="replay" id="replay">重新觀看使用教學</button>
 </footer>
 
+<script src="assets/language.js?v=43"></script>
+<script src="assets/i18n.js?v=43"></script>
 <script src="data/names.js?v=42"></script>
 <script src="vendor/pinyin-pro.js"></script>
 <script src="vendor/html2canvas.min.js" defer></script>
@@ -207,7 +209,7 @@
     const ta = document.getElementById(box.dataset.for);
     box.addEventListener('click', (e) => {
       const c = e.target.closest('.chip'); if (!c) return;
-      const w = c.textContent;
+      const w = c.dataset.word || c.textContent;
       if (ta.value.includes(w)) { ta.value = ta.value.replace(new RegExp('[、，]?' + w), '').replace(/^[、，]/, ''); c.classList.remove('on'); }
       else { ta.value = ta.value ? ta.value.replace(/[、，\s]*$/, '') + '、' + w : w; c.classList.add('on'); }
     });
