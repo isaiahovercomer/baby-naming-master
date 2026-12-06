@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const en = {
-    '主恢復寶寶命名大師':'Baby Naming Master', '寶寶命名大師':'Baby Naming Master', '其他頁面':'Other pages', '名字':'Names', '資料庫':'Database', '原文聖經':'Interlinear Bible',
+    '這個瀏覽器不支援朗讀':'This browser does not support speech.', '名字補充':'Additional name', '恢復本註解補入':'Added from Recovery Version footnotes', '找不到符合的名字。試試英文、原文或字義，例如「light」或「光」。':'No matching names found. Try an English name, original language or meaning, such as light.', '主恢復寶寶命名大師':'Baby Naming Master', '寶寶命名大師':'Baby Naming Master', '其他頁面':'Other pages', '名字':'Names', '資料庫':'Database', '原文聖經':'Interlinear Bible',
     '從聖經和恢復本註解，為寶寶取一個帶著神心意的英文名字或中文名字。':'Choose an English or Chinese name for your baby from the Bible and the Recovery Version footnotes.',
     '取英文名字':'Choose an English name', '取中文名字':'Choose a Chinese name', '名字的屬靈意義':'Spiritual meaning of a name', '從中文名找聖經英文名':'Find a biblical English name from a Chinese name', '從聖經和註解取中文名':'Find a Chinese name from the Bible and footnotes', '已取好的名字說文解字':'Explore the meaning of an existing name',
     '安裝到手機主畫面':'Add to home screen', '📲 安裝到手機主畫面':'📲 Add to home screen', '名字在聖經裏的意義':'The meaning of names in the Bible', '聖經裏的名字常常就是一個人的故事。聖經恢復本的註解這樣說到取名和改名：':'Names in the Bible often tell a person’s story. The Recovery Version footnotes say this about naming and renaming:', '看更多註解':'More footnotes', '收起':'Show less',
@@ -26,7 +26,8 @@
     if (lang !== 'en') return;
     if (node.nodeType === 3) {
       const parent = node.parentElement;
-      if (!parent || parent.closest('script,style,textarea,[contenteditable],.quotes')) return;
+      if (!parent || parent.closest('script,style,textarea,[contenteditable],.quotes,.past-item,#blocksCap')) return;
+      if (parent.closest('.nc,.cn,.mean-card') && !parent.closest('h4,button,.tag,.gd,.score small')) return;
       const raw = node.nodeValue, key = raw.trim();
       if (parent.matches('.chips .chip') && !parent.dataset.word) parent.dataset.word = key;
       if (en[key]) { originals.set(node, raw); node.nodeValue = raw.replace(key, en[key]); }

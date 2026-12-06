@@ -286,8 +286,7 @@
     cleanUrl(m); // 網址不留下剛才填的內容（LINE 登入帶回的參數留給 LINE SDK）
     setTimeout(() => document.getElementById('f').requestSubmit(), 400);
   })();
-  // 頁面載入後先把恢復本關鍵詞索引抓下來
-  setTimeout(() => window.BN.kw.load().catch(() => {}), 1200);
+  // 關鍵詞資料在送出表單時載入，避免佔用首屏網路。
 
   // 推薦
   const top = document.getElementById('top');

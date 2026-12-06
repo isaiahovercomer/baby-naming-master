@@ -393,3 +393,5 @@ button:not(:disabled):active{transform:translateY(1px)}
 
 .lang-switch { min-width: 56px; min-height: 44px; padding: 0 8px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .lang-switch:focus-visible { outline: 3px solid #78507d; outline-offset: 2px; }
+
+@media (max-width: 600px) { .topnav { flex-wrap: wrap; } .topnav nav { flex-wrap: wrap; max-width: 100%; } }
