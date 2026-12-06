@@ -42,6 +42,16 @@
     document.querySelector('.topnav nav').append(button);
     translate(document.documentElement);
     if (lang === 'en') {
+      const footer = document.querySelector('footer');
+      const ft = [...footer.childNodes].filter(n => n.nodeType === 3 && n.nodeValue.trim());
+      if (location.pathname.endsWith('names.html')) {
+        if (ft[0]) ft[0].nodeValue = 'Meanings reference the Recovery Version footnotes and Dictionary of Bible Names. Footnote quotations are copyright Taiwan Gospel Book Room.';
+      } else {
+        if (ft[0]) ft[0].nodeValue = 'Meanings reference the Recovery Version footnotes and the ';
+        if (ft[1]) ft[1].nodeValue = '. ';
+        if (ft[2]) ft[2].nodeValue = 'Recovery Version footnote quotations are copyright Taiwan Gospel Book Room. Read the full text at the ';
+        if (ft[3]) ft[3].nodeValue = '.';
+      }
       const note = document.querySelector('.note-box');
       if (note && location.pathname.endsWith('names.html')) {
         const texts = [...note.childNodes].filter(n => n.nodeType === 3 && n.nodeValue.trim());
