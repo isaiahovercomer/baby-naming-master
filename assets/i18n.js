@@ -19,6 +19,55 @@
     '例如：林':'For example: 林 (enter Chinese)', '例如：林其憫':'For example: 林其憫 (enter Chinese)', '例如：林恩慈':'For example: 林恩慈 (enter Chinese)', '例如：願他一生蒙神恩典，有平安喜樂，成為建造召會的人':'Please enter your hopes in Chinese', '例如：很愛笑，眼睛大大的，是我們禱告很久才得著的孩子':'Please enter traits in Chinese', '搜尋：以撒、Hannah、恩典、創17、אברהם':'Search: Isaac, Hannah, grace, Gen 17, אברהם',
     '資料下載失敗，請檢查網路後再按一次查詢。':'Could not download data. Check your connection and try again.', '經文資料下載失敗，請檢查網路後再按一次查詢。':'Could not download Bible data. Check your connection and try again.', '請輸入寶寶的名字（例如：林其憫）。':'Please enter the baby’s Chinese name (for example, 林其憫).', '請至少填寫姓、期望或特點其中一項，推薦才會貼近寶寶。':'Enter a Chinese surname, hopes or traits to receive relevant recommendations.', '請至少填寫姓名、期望或特點其中一項，推薦才會貼近寶寶。':'Enter a Chinese name, hopes or traits to receive relevant recommendations.', '從恢復本查詢中…':'Searching the Recovery Version…'
   };
+  Object.assign(en, {
+    '名字資料庫・主恢復寶寶命名大師':'Name Database · Baby Naming Master',
+    '填哥哥、姊姊的名字（只要名字，不用姓）。如果他們的名字有相同的字（輩分字），就照同樣的位置用在寶寶的名字裏，只取另一個字；只有一位哥哥姊姊時，會找同一個字、同音的字（新→馨）或意思呼應的字。在第 4 題寫「要跟哥哥的名字有關聯」，會多推薦這類名字。':'Enter older siblings’ given names in Chinese. Shared characters, similar sounds and related meanings can be used to suggest names. To prioritize these, mention the connection in question 4.',
+    '不限性別':'Any sex', '這個分類還沒有足夠的資料。':'There is not enough data in this category yet.',
+    '首頁搜尋紀錄送出失敗，未列於首頁。':'Could not submit the search record; it was not listed on the home page.',
+    '名字的意義':'Meaning of the name', '名字的出處（原文、意義、恢復本註解）':'Sources (original language, meaning and Recovery Version footnotes)', '出處（原文、意義、恢復本註解、經節）':'Sources (original language, meaning, Recovery Version footnotes and references)',
+    '點名字可以展開原文、恢復本註解、背景故事和推薦理由。先依性別篩選，再計分：聖經名字相近 30（中文名去掉姓氏後，和聖經人名、地名的字或讀音相近）＋發音 15（和英文名開頭、結尾的音相近）＋異象與期望 30＋個性外貌 15＋好唸常用 10＝100 分；沒填的項目不計分，再換算成 100 分。':'Select a name for its original language, Recovery Version footnotes, background and reasons. After filtering by sex, the score combines similarity to biblical names (30), pronunciation (15), hopes (30), traits (15), and familiarity (10). Unfilled categories are excluded and the score is scaled to 100.',
+    '複製 4 分、存成圖片 5 分、分享到 LINE 6 分':'Copy: 4 points; save image: 5; share to LINE: 6.',
+    '點開名字卡看詳細（首頁或名字資料庫）：3 分；使用教學自動展開的不算':'Opening a name card: 3 points; tutorial views do not count.',
+    '越近的越重要：30 天前的一次只算一半，90 天以前的不算':'Recent actions count more: an action 30 days ago counts half; actions over 90 days old do not count.',
+    '同一個人、同一個名字、同一種動作，一天只算一次':'Each person’s action for the same name counts once per day.',
+    '出現在別人的推薦 TOP 10：第 1 名 1 分、第 2–3 名 0.5 分、其他 0.25 分（這只反映推薦的計分規則，不是大家的選擇，所以算得輕）':'Appearing in recommendations: 1 point for first place, 0.5 for second or third, and 0.25 for others. Recommendations carry less weight because they reflect scoring rules, not choices.',
+    '已經安裝到主畫面了':'Added to the home screen.', '名字圖卡':'Name card', '⬇️ 下載圖片':'⬇️ Download image', '🌐 用瀏覽器開啟':'🌐 Open in browser', '🌐 用 Chrome 開啟':'🌐 Open in Chrome', '用 LINE 分享文字':'Share text on LINE', '傳送到 LINE':'Send to LINE',
+    '圖片已下載；手機上也可以長按圖片儲存。':'Image downloaded. On a phone, you can also touch and hold the image to save it.', '上傳圖片中…':'Uploading image…', '圖片上傳失敗，請使用其他分享方式':'Image upload failed. Please use another sharing method.', '圖片上傳失敗，請稍後再試':'Image upload failed. Please try again later.', '已傳送到 LINE':'Sent to LINE.', '請先登入 LINE，登入後就能選朋友或群組傳送圖片':'Please sign in to LINE to send the image to a friend or group.', '上傳失敗，請下載或長按圖片儲存後分享。':'Upload failed. Download or touch and hold the image to save and share it.', '已登入 LINE。按「傳送到 LINE」，選朋友或群組就能送出這張圖片。':'Signed in to LINE. Select Send to LINE, then choose a friend or group.',
+    '這個瀏覽器不能直接分享圖片：請先下載圖片，再到 LINE 傳送；也可以用下方按鈕把文字和網址分享到 LINE。':'This browser cannot share images directly. Download the image and send it in LINE, or use the button below to share text and a link.'
+  });
+  function dynamic(s) {
+    let m;
+    if ((m = s.match(/^第(\d+)胎的名字$/))) return `Child ${m[1]}’s given name`;
+    if ((m = s.match(/^第(\d+)胎的名字（只要名字，例如：恩慈）$/))) return `Child ${m[1]}’s given name (enter Chinese)`;
+    if ((m = s.match(/^為「(.+)」推薦的英文名字$/))) return `English names recommended for ${m[1] === '寶寶' ? 'your baby' : m[1]}`;
+    if ((m = s.match(/^圖片製作失敗：(.+)$/))) return `Could not create image: ${m[1]}`;
+    if ((m = s.match(/^分享失敗：(.+)$/))) return `Could not share: ${m[1]}`;
+    if ((m = s.match(/^LINE 分享失敗：(.+)$/))) return `LINE sharing failed: ${m[1]}`;
+    if (s === '男孩女孩都適用的名字') return 'Suitable for boys and girls';
+    if (s === '英語國家常見、好唸好記') return 'Common in English-speaking countries and easy to say and remember';
+    if (s === '較少人用，很有獨特性') return 'An uncommon, distinctive name';
+    const patterns = [
+      [/^中文名「(.+)」就是聖經名字「(.+)」$/, 'The Chinese given name “$1” is the biblical name “$2”'],
+      [/^中文名「(.+)」就在聖經名字「(.+)」裏$/, 'The Chinese given name “$1” appears in the biblical name “$2”'],
+      [/^中文名「(.+)」和聖經名字「(.+)」有相同的字$/, '“$1” shares characters with the biblical name “$2”'],
+      [/^中文名「(.+)」和聖經名字「(.+)」讀音相近$/, '“$1” sounds similar to the biblical name “$2”'],
+      [/^第一個音相近：「(.+)」（(.+)）≈ (.+) 的開頭$/, 'Similar first sound: “$1” ($2) and the beginning of $3'],
+      [/^「(.+)」（(.+)）和 (.+) 的開頭押韻$/, '“$1” ($2) rhymes with the beginning of $3'],
+      [/^最後一個音相近：「(.+)」（(.+)）≈ (.+) 的結尾$/, 'Similar final sound: “$1” ($2) and the end of $3'],
+      [/^發音有相似處：「(.+)」（(.+)）$/, 'Similar pronunciation: “$1” ($2)'],
+      [/^名字意義「(.+)」呼應你們的期望：(.+)$/, 'The meaning “$1” reflects your hopes: $2'],
+      [/^和寶寶的特點相合：(.+)$/, 'Matches the baby’s traits: $1'],
+      [/^恢復本註解解明了這個名字（(.+)）$/, 'Explained in a Recovery Version footnote ($1)'],
+      [/^呼應你們的期望：(.+)$/, 'Reflects your hopes: $1'],
+      [/^取自你們寫的「(.+)」$/, 'Based on your words: “$1”'],
+      [/^出自聖經的「(.+)」，有恢復本註解解明$/, 'From the Bible: “$1”; explained in Recovery Version footnotes'],
+      [/^出自聖經的「(.+)」$/, 'From the Bible: “$1”'],
+      [/^讀起來像「(.+)」(.*)$/, 'Sounds like “$1” $2'],
+      [/^注意：讀音和「(.+)」相同$/, 'Note: pronounced like “$1”'],
+    ];
+    for (const [pattern, replacement] of patterns) if (pattern.test(s)) return s.replace(pattern, replacement);
+    return s;
+  }
   let lang; try { lang = BNLanguage.resolveLanguage(localStorage.getItem('lang'), navigator.languages, navigator.language); } catch (_) { lang = BNLanguage.detectLanguage(navigator.languages, navigator.language); }
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
   const originals = new WeakMap();
@@ -27,12 +76,12 @@
     if (node.nodeType === 3) {
       const parent = node.parentElement;
       if (!parent || parent.closest('script,style,textarea,[contenteditable],.quotes,.past-item,#blocksCap')) return;
-      if (parent.closest('.nc,.cn,.mean-card') && !parent.closest('h4,button,.tag,.gd,.score small')) return;
+      if (parent.closest('.nc,.cn,.mean-card') && !parent.closest('h4,button,.tag,.gd,.score small,.reasons')) return;
       const raw = node.nodeValue, key = raw.trim();
       if (parent.matches('.chips .chip') && !parent.dataset.word) parent.dataset.word = key;
-      if (en[key]) { originals.set(node, raw); node.nodeValue = raw.replace(key, en[key]); }
+      const translated = en[key] || dynamic(key); if (translated !== key) { originals.set(node, raw); node.nodeValue = raw.replace(key, translated); }
     } else if (node.nodeType === 1) {
-      ['placeholder','aria-label','title','alt'].forEach(attr => { const val = node.getAttribute(attr); if (en[val]) node.setAttribute(attr, en[val]); });
+      ['placeholder','aria-label','title','alt'].forEach(attr => { const val = node.getAttribute(attr); if (val) node.setAttribute(attr, en[val] || dynamic(val)); });
       node.childNodes.forEach(translate);
     }
   }
@@ -66,6 +115,6 @@
     }
     new MutationObserver(records => records.forEach(r => { if (r.type === 'characterData') translate(r.target); else r.addedNodes.forEach(translate); })).observe(document.body, {childList:true, characterData:true, subtree:true});
   }
-  window.BNI18n = { t: s => lang === 'en' ? (en[s] || s) : s, lang };
+  window.BNI18n = { t: s => lang === 'en' ? (en[s] || dynamic(s)) : s, lang };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

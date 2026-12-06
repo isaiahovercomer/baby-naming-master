@@ -176,6 +176,7 @@
 <script src="assets/liff.js?v=42"></script>
 <script>
 (function () {
+  const i18n = window.BNI18n || { lang: 'zh', t: s => s };
   const { N, esc, cardHTML, bindCards, blocksHTML, primaryEn, copyText, saveImage, shareLine, shotTop } = window.BN;
 
   // 積木：點一下換一個名字
@@ -297,10 +298,10 @@
   function showTop(list, title, basis) {
     current = list; who = title; cnList = [];
     top.hidden = false;
-    top.innerHTML = `<div class="top-head"><h2>${esc(who)}　TOP 10</h2><p>${esc(basis)}</p>
+    top.innerHTML = `<div class="top-head"><h2>${esc(i18n.t(who))}　TOP 10</h2><p>${esc(basis)}</p>
 <div class="acts"><button type="button" class="act" data-top="copy">📋 複製全部</button><button type="button" class="act" data-top="shot">📷 存成圖片</button><button type="button" class="act line" data-top="line">分享到 LINE</button></div></div>
 <div class="top-body">${kwHTML}${current.map((x, i) => cardHTML(x.n, { rank: i + 1, score: x.score, reasons: x.reasons })).join('')}
-<p class="top-foot">${FOOT}</p></div>`;
+<p class="top-foot">${i18n.t(FOOT)}</p></div>`;
     top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     // 第一次看到推薦結果：介紹結果卡片
     if (!window.BNTour.seen('top')) setTimeout(() => window.BNTour.start('top', TOP_STEPS), 600);
@@ -316,7 +317,7 @@
 ${sn ? `<div class="kw-sn">「${esc(sn[1])}」 <a href="${nk ? RVURL(nk[1], nk[2]) : '#'}" target="_blank" rel="noopener">${esc(sn[0])}</a></div>` : ''}
 ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}" target="_blank" rel="noopener">📖 ${esc(v[0])}</a></div>` : ''}${window.BN.kw.hymnHTML(window.BN.kw.hymns('w', k.w, 2))}</li>`;
     }).join('');
-    return `<details class="kwbox" open><summary>從恢復本找到的關鍵詞${tags.length ? `：歸納為「${esc(tags.slice(0, 5).join('、'))}」` : ''}</summary><ul>${items}</ul></details>`;
+    return `<details class="kwbox" open><summary>${i18n.lang === 'en' ? 'Keywords found in the Recovery Version' : '從恢復本找到的關鍵詞'}${tags.length ? (i18n.lang === 'en' ? `: ${esc(tags.slice(0, 5).map(i18n.t).join(', ') )}` : `：歸納為「${esc(tags.slice(0, 5).join('、'))}」`) : ''}</summary><ul>${items}</ul></details>`;
   }
   let kwHTML = '';
   let cnList = [], cnWho = '';
@@ -324,9 +325,9 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
   function showCN(q) {
     const r = window.BN.cn.recommend(q);
     cnList = r.top; current = []; cnWho = `${r.sur ? '為姓「' + r.sur + '」的寶寶' : '為寶寶'}推薦的中文${q.len === 1 ? '單名' : '名字'}`;
-    const basis = [q.gender === 'M' ? '男孩' : q.gender === 'F' ? '女孩' : '不限性別'];
-    if (r.wantV.length) basis.push('期望：' + r.wantV.join('、'));
-    if (r.wantT.length) basis.push('特點：' + r.wantT.join('、'));
+    const basis = [i18n.t(q.gender === 'M' ? '男孩' : q.gender === 'F' ? '女孩' : '不限性別')];
+    if (r.wantV.length) basis.push((i18n.lang === 'en' ? 'Hopes: ' : '期望：') + r.wantV.map(i18n.t).join('、'));
+    if (r.wantT.length) basis.push((i18n.lang === 'en' ? 'Traits: ' : '特點：') + r.wantT.map(i18n.t).join('、'));
     const se0 = r.top[0] && r.top[0].se;
     if (se0) basis.push(se0.h ? `姓「${r.sur}」讀音同「${se0.h}」（${se0.hm}）` : `姓「${r.sur}」：${se0.m}`);
     if (r.gens && r.gens.length) {
@@ -389,10 +390,10 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     err.textContent = '';
     const r = window.BN.recommend(q);
     if (document.getElementById('shareOk').checked) sharePast(q, r);
-    const basis = [q.gender === 'M' ? '男孩' : q.gender === 'F' ? '女孩' : '不限性別'];
-    if (r.nm.py.length) basis.push(`比對名字「${r.nm.given}」（${r.nm.py.join(' ')}）`);
-    if (r.wantV.length) basis.push('期望：' + r.wantV.join('、'));
-    if (r.wantT.length) basis.push('特點：' + r.wantT.join('、'));
+    const basis = [i18n.t(q.gender === 'M' ? '男孩' : q.gender === 'F' ? '女孩' : '不限性別')];
+    if (r.nm.py.length) basis.push(i18n.lang === 'en' ? `Name compared: ${r.nm.given} (${r.nm.py.join(' ')})` : `比對名字「${r.nm.given}」（${r.nm.py.join(' ')}）`);
+    if (r.wantV.length) basis.push((i18n.lang === 'en' ? 'Hopes: ' : '期望：') + r.wantV.map(i18n.t).join('、'));
+    if (r.wantT.length) basis.push((i18n.lang === 'en' ? 'Traits: ' : '特點：') + r.wantT.map(i18n.t).join('、'));
     showTop(r.top, `為「${q.name || '寶寶'}」推薦的英文名字`, basis.join('；'));
     window.BN.track('rec', r.top.map((x, i) => primaryEn(x.n) + ':' + (i + 1)));
   });
