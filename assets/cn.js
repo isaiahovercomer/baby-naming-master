@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   const { N, esc, origHTML, RVURL, ibLink, copyText, saveImage, shareLine, speak, SITE, pageUrl } = window.BN;
+  const tr = s => window.BNI18n ? window.BNI18n.t(s) : s;
   const WORDS = window.CN_WORDS || {}, NAMES = window.CN_NAMES || [];
   const GEN = { M: '男', F: '女', U: '男女皆可' };
   const POP = [0, 4, 7, 10];
@@ -371,12 +372,12 @@ ${rv ? `<div class="rv">${rv}</div>` : ''}
 </div></div></details>`;
   }
   function text(r) {
-    const lines = [`${r.sur}${r.x.n}（${r.h ? r.h.marks : py(r.x.n).join(' ')}）｜推薦分 ${r.score}`, `意義：${r.x.why}`];
+    const lines = [`${r.sur}${r.x.n}（${r.h ? r.h.marks : py(r.x.n).join(' ')}）｜${tr('推薦分')} ${r.score}`, `${tr('字義')}：${r.x.why}`];
     r.srcs.forEach((s) => {
-      lines.push(`出處：${s.zh}　${s.o}（${s.t}，${s.en}）— ${s.m}　${s.refs}`);
-      s.rv.forEach((v) => lines.push(`　恢復本註解：「${v.gloss}」（${v.ref}）`));
+      lines.push(`${tr('出處')}：${s.zh}　${s.o}（${s.t}，${s.en}）— ${s.m}　${s.refs}`);
+      s.rv.forEach((v) => lines.push(`　${tr('恢復本註解')}：「${v.gloss}」（${v.ref}）`));
     });
-    lines.push('推薦理由：' + r.reasons.join('；'));
+    lines.push(tr('推薦理由') + '：' + r.reasons.map(tr).join('；'));
     return lines.join('\n');
   }
   const isHe = (s) => /[֐-׿]/.test(s);
@@ -384,20 +385,20 @@ ${rv ? `<div class="rv">${rv}</div>` : ''}
     const full = r.sur + r.x.n;
     return `<div class="shot">
 <div class="s-cn">${[...full].map((c) => `<span class="blk cnb">${esc(c)}</span>`).join('')}</div>
-<div class="s-zh" style="font-family:var(--en);font-weight:500;color:var(--plum-2)">${esc(r.h ? r.h.marks : py(r.x.n).join(' '))}　<b style="color:var(--berry-d);font-family:var(--zh)">推薦分 ${r.score}</b></div>
+<div class="s-zh" style="font-family:var(--en);font-weight:500;color:var(--plum-2)">${esc(r.h ? r.h.marks : py(r.x.n).join(' '))}　<b style="color:var(--berry-d);font-family:var(--zh)">${tr('推薦分')} ${r.score}</b></div>
 <div class="s-card">
-<div class="s-row"><b>意義</b>　${esc(r.x.why)}</div>
-${r.srcs.map((s) => `<div class="s-row"><b>${esc(s.zh)}</b>　<span style="font-family:${isHe(s.o) ? 'var(--he)' : 'var(--gr)'};font-size:26px">${esc(s.o.split(' / ')[0])}</span>　${esc(s.m)}${s.rv[0] ? `<br><span style="font-size:19px;color:var(--plum-2)">恢復本註解：「${esc(s.rv[0].gloss)}」${esc(s.rv[0].ref)}</span>` : ''}</div>`).join('')}
-<div class="s-row" style="font-size:19px;color:var(--plum-2)">${esc(r.reasons.slice(0, 3).join('；'))}</div>
+<div class="s-row"><b>${tr('字義')}</b>　${esc(r.x.why)}</div>
+${r.srcs.map((s) => `<div class="s-row"><b>${esc(s.zh)}</b>　<span style="font-family:${isHe(s.o) ? 'var(--he)' : 'var(--gr)'};font-size:26px">${esc(s.o.split(' / ')[0])}</span>　${esc(s.m)}${s.rv[0] ? `<br><span style="font-size:19px;color:var(--plum-2)">${tr('恢復本註解')}：「${esc(s.rv[0].gloss)}」${esc(s.rv[0].ref)}</span>` : ''}</div>`).join('')}
+<div class="s-row" style="font-size:19px;color:var(--plum-2)">${esc(r.reasons.slice(0, 3).map(tr).join('；'))}</div>
 </div>
-<div class="s-foot"><span>👶 ${SITE}</span><span>${esc(pageUrl().replace(/^https?:\/\//, ''))}</span></div></div>`;
+<div class="s-foot"><span>👶 ${tr(SITE)}</span><span>${esc(pageUrl().replace(/^https?:\/\//, ''))}</span></div></div>`;
   }
   function shotTop(list, who) {
     return `<div class="shot"><p class="s-title">${esc(who)}</p>
-<div style="font-size:19px;color:var(--plum-2);margin-bottom:10px">依異象與期望、個性特點、與姓氏的搭配推薦的 TOP 10</div>
+<div style="font-size:19px;color:var(--plum-2);margin-bottom:10px">${tr('依異象與期望、個性特點、與姓氏的搭配推薦的 TOP 10')}</div>
 <div class="s-card">${list.map((r, i) => `<div class="s-li"><span class="rank" style="background:${['var(--butter)', 'var(--sky)', 'var(--mint)', 'var(--blush)', 'var(--lilac)'][i % 5]}">${i + 1}</span>
 <div><div class="en" style="font-family:var(--zh);font-weight:700">${esc(r.sur + r.x.n)}</div><div class="zh">${esc(r.srcs.map((s) => s.zh).join('、'))}｜${esc(r.x.why.slice(0, 26))}${r.x.why.length > 26 ? '…' : ''}</div></div><span class="sc">${r.score}</span></div>`).join('')}</div>
-<div class="s-foot"><span>👶 ${SITE}</span><span>${esc(pageUrl().replace(/^https?:\/\//, ''))}</span></div></div>`;
+<div class="s-foot"><span>👶 ${tr(SITE)}</span><span>${esc(pageUrl().replace(/^https?:\/\//, ''))}</span></div></div>`;
   }
   function bind(root, getList) {
     root.addEventListener('click', (e) => {
@@ -406,7 +407,7 @@ ${r.srcs.map((s) => `<div class="s-row"><b>${esc(s.zh)}</b>　<span style="font-
       const b = e.target.closest('[data-cnact]'); if (!b) return;
       const r = getList()[+b.closest('.cn').dataset.cn]; if (!r) return;
       const fn = `${r.sur}${r.x.n}.png`;
-      if (b.dataset.cnact === 'copy') copyText(text(r) + '\n— ' + SITE + ' ' + pageUrl());
+      if (b.dataset.cnact === 'copy') copyText(text(r) + '\n— ' + tr(SITE) + ' ' + pageUrl());
       if (b.dataset.cnact === 'shot') saveImage(shotOne(r), fn);
       if (b.dataset.cnact === 'line') shareLine(shotOne(r), fn, `${r.sur}${r.x.n}：${r.x.why}`);
     });

@@ -160,20 +160,23 @@
   <button type="button" class="replay" id="replay">重新觀看使用教學</button>
 </footer>
 
+<script src="assets/language.js?v=43"></script>
+<script src="assets/i18n.js?v=44"></script>
 <script src="data/names.js?v=42"></script>
 <script src="vendor/pinyin-pro.js"></script>
 <script src="vendor/html2canvas.min.js" defer></script>
-<script src="assets/common.js?v=42"></script>
+<script src="assets/common.js?v=44"></script>
 <script src="data/cnames.js?v=42"></script>
 <script src="assets/recommend.js?v=42"></script>
-<script src="assets/cn.js?v=42"></script>
+<script src="assets/cn.js?v=44"></script>
 <script src="assets/kw.js?v=42"></script>
-<script src="assets/meaning.js?v=42"></script>
+<script src="assets/meaning.js?v=44"></script>
 <script src="assets/tour.js?v=42"></script>
 <script src="assets/config.js?v=42"></script>
 <script src="assets/liff.js?v=42"></script>
 <script>
 (function () {
+  const i18n = window.BNI18n || { lang: 'zh', t: s => s };
   const { N, esc, cardHTML, bindCards, blocksHTML, primaryEn, copyText, saveImage, shareLine, shotTop } = window.BN;
 
   // 積木：點一下換一個名字
@@ -207,7 +210,7 @@
     const ta = document.getElementById(box.dataset.for);
     box.addEventListener('click', (e) => {
       const c = e.target.closest('.chip'); if (!c) return;
-      const w = c.textContent;
+      const w = c.dataset.word || c.textContent;
       if (ta.value.includes(w)) { ta.value = ta.value.replace(new RegExp('[、，]?' + w), '').replace(/^[、，]/, ''); c.classList.remove('on'); }
       else { ta.value = ta.value ? ta.value.replace(/[、，\s]*$/, '') + '、' + w : w; c.classList.add('on'); }
     });
@@ -284,8 +287,7 @@
     cleanUrl(m); // 網址不留下剛才填的內容（LINE 登入帶回的參數留給 LINE SDK）
     setTimeout(() => document.getElementById('f').requestSubmit(), 400);
   })();
-  // 頁面載入後先把恢復本關鍵詞索引抓下來
-  setTimeout(() => window.BN.kw.load().catch(() => {}), 1200);
+  // 關鍵詞資料在送出表單時載入，避免佔用首屏網路。
 
   // 推薦
   const top = document.getElementById('top');
@@ -296,10 +298,10 @@
   function showTop(list, title, basis) {
     current = list; who = title; cnList = [];
     top.hidden = false;
-    top.innerHTML = `<div class="top-head"><h2>${esc(who)}　TOP 10</h2><p>${esc(basis)}</p>
+    top.innerHTML = `<div class="top-head"><h2>${esc(i18n.t(who))}　TOP 10</h2><p>${esc(basis)}</p>
 <div class="acts"><button type="button" class="act" data-top="copy">📋 複製全部</button><button type="button" class="act" data-top="shot">📷 存成圖片</button><button type="button" class="act line" data-top="line">分享到 LINE</button></div></div>
 <div class="top-body">${kwHTML}${current.map((x, i) => cardHTML(x.n, { rank: i + 1, score: x.score, reasons: x.reasons })).join('')}
-<p class="top-foot">${FOOT}</p></div>`;
+<p class="top-foot">${i18n.t(FOOT)}</p></div>`;
     top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     // 第一次看到推薦結果：介紹結果卡片
     if (!window.BNTour.seen('top')) setTimeout(() => window.BNTour.start('top', TOP_STEPS), 600);
@@ -315,19 +317,19 @@
 ${sn ? `<div class="kw-sn">「${esc(sn[1])}」 <a href="${nk ? RVURL(nk[1], nk[2]) : '#'}" target="_blank" rel="noopener">${esc(sn[0])}</a></div>` : ''}
 ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}" target="_blank" rel="noopener">📖 ${esc(v[0])}</a></div>` : ''}${window.BN.kw.hymnHTML(window.BN.kw.hymns('w', k.w, 2))}</li>`;
     }).join('');
-    return `<details class="kwbox" open><summary>從恢復本找到的關鍵詞${tags.length ? `：歸納為「${esc(tags.slice(0, 5).join('、'))}」` : ''}</summary><ul>${items}</ul></details>`;
+    return `<details class="kwbox" open><summary>${i18n.lang === 'en' ? 'Keywords found in the Recovery Version' : '從恢復本找到的關鍵詞'}${tags.length ? (i18n.lang === 'en' ? `: ${esc(tags.slice(0, 5).map(i18n.t).join(', ') )}` : `：歸納為「${esc(tags.slice(0, 5).join('、'))}」`) : ''}</summary><ul>${items}</ul></details>`;
   }
   let kwHTML = '';
   let cnList = [], cnWho = '';
   window.BN.cn.bind(top, () => cnList);
   function showCN(q) {
     const r = window.BN.cn.recommend(q);
-    cnList = r.top; current = []; cnWho = `${r.sur ? '為姓「' + r.sur + '」的寶寶' : '為寶寶'}推薦的中文${q.len === 1 ? '單名' : '名字'}`;
-    const basis = [q.gender === 'M' ? '男孩' : q.gender === 'F' ? '女孩' : '不限性別'];
-    if (r.wantV.length) basis.push('期望：' + r.wantV.join('、'));
-    if (r.wantT.length) basis.push('特點：' + r.wantT.join('、'));
+    cnList = r.top; current = []; cnWho = i18n.lang === 'en' ? `Chinese ${q.len === 1 ? 'single-character ' : ''}names recommended ${r.sur ? 'for the surname ' + r.sur : 'for your baby'}` : `${r.sur ? '為姓「' + r.sur + '」的寶寶' : '為寶寶'}推薦的中文${q.len === 1 ? '單名' : '名字'}`;
+    const basis = [i18n.t(q.gender === 'M' ? '男孩' : q.gender === 'F' ? '女孩' : '不限性別')];
+    if (r.wantV.length) basis.push((i18n.lang === 'en' ? 'Hopes: ' : '期望：') + r.wantV.map(i18n.t).join('、'));
+    if (r.wantT.length) basis.push((i18n.lang === 'en' ? 'Traits: ' : '特點：') + r.wantT.map(i18n.t).join('、'));
     const se0 = r.top[0] && r.top[0].se;
-    if (se0) basis.push(se0.h ? `姓「${r.sur}」讀音同「${se0.h}」（${se0.hm}）` : `姓「${r.sur}」：${se0.m}`);
+    if (se0) basis.push(i18n.t(se0.h ? `姓「${r.sur}」讀音同「${se0.h}」（${se0.hm}）` : `姓「${r.sur}」：${se0.m}`));
     if (r.gens && r.gens.length) {
       basis.push('輩分字：' + [...new Set(r.gens.filter((g) => !g.base).map((g) => g.ch))].join('、'));
       const vs = r.gens.filter((g) => g.base);
@@ -337,7 +339,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     top.innerHTML = `<div class="top-head"><h2>${esc(cnWho)}　TOP 10</h2><p>${esc(basis.join('；'))}</p>
 <div class="acts"><button type="button" class="act" data-top="copy">📋 複製全部</button><button type="button" class="act" data-top="shot">📷 存成圖片</button><button type="button" class="act line" data-top="line">分享到 LINE</button></div></div>
 <div class="top-body">${kwHTML}${cnList.map((x, i) => window.BN.cn.cardHTML(x, i + 1)).join('')}
-<p class="top-foot">${q.len === 1 ? '單名取自名字常用字裏有聖經經文和恢復本註解的字。' : ''}點名字可以展開名字的出處：原文、意義、恢復本註解和經節。先依性別篩選，再計分：異象與期望 40＋個性外貌 15＋與姓氏唸起來的搭配 25（聲調起伏、避免同音同韻）＋召會中常見 10＋有聖經或恢復本註解出處 10＝100 分；沒填的項目不計分，再換算成 100 分。女孩會優先用女孩名字常用的字（參考全國姓名統計和召會年輕一代的名字用字，多是草字頭、玉字旁、女字旁、雨字頭的字，例如心、芯、悅、琳、妤、依），也會把同音的字換成這類的字（新→馨、主→珠、月→玥）；填了兄姊的名字，會找同一個字、同音的字或意思呼應的字。名字來自召會中常見、取自聖經詞語和人名的中文名字。</p></div>`;
+<p class="top-foot">${i18n.lang === 'en' ? 'Select a name to see its original language, meaning, Recovery Version footnotes and references. Scores combine hopes (40), traits (15), how well the name sounds with the surname (25), familiarity in church life (10), and biblical or footnote sources (10). Unfilled categories are excluded and scores are scaled to 100. Names can also reflect siblings’ names and pronunciation.' : `${q.len === 1 ? '單名取自名字常用字裏有聖經經文和恢復本註解的字。' : ''}點名字可以展開名字的出處：原文、意義、恢復本註解和經節。先依性別篩選，再計分：異象與期望 40＋個性外貌 15＋與姓氏唸起來的搭配 25（聲調起伏、避免同音同韻）＋召會中常見 10＋有聖經或恢復本註解出處 10＝100 分；沒填的項目不計分，再換算成 100 分。女孩會優先用女孩名字常用的字（參考全國姓名統計和召會年輕一代的名字用字，多是草字頭、玉字旁、女字旁、雨字頭的字，例如心、芯、悅、琳、妤、依），也會把同音的字換成這類的字（新→馨、主→珠、月→玥）；填了兄姊的名字，會找同一個字、同音的字或意思呼應的字。名字來自召會中常見、取自聖經詞語和人名的中文名字。`}</p></div>`;
     top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     if (!window.BNTour.seen('topcn')) setTimeout(() => window.BNTour.start('topcn', CN_STEPS), 600);
   }
@@ -359,7 +361,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
       if (!r) { err.textContent = '請輸入寶寶的名字（例如：林其憫）。'; return; }
       err.textContent = ''; meanR = r; cnList = []; current = [];
       top.hidden = false;
-      top.innerHTML = `<div class="top-head"><h2>「${esc(r.full)}」的屬靈意義</h2><p>照著聖經和恢復本註解說文解字；${r.sur ? `姓「${esc(r.sur)}」和名字「${esc(r.given)}」的每一個字都解釋，也看姓和名字連起來讀的意思。` : `解釋名字「${esc(r.given)}」的每一個字。`}</p></div><div class="top-body">${window.BN.meaning.cardHTML(r)}</div>`;
+      top.innerHTML = `<div class="top-head"><h2>${i18n.lang === 'en' ? `The spiritual meaning of “${esc(r.full)}”` : `「${esc(r.full)}」的屬靈意義`}</h2><p>${i18n.lang === 'en' ? 'Explore each character and the name as a whole using the Bible and Recovery Version footnotes.' : `照著聖經和恢復本註解說文解字；${r.sur ? `姓「${esc(r.sur)}」和名字「${esc(r.given)}」的每一個字都解釋，也看姓和名字連起來讀的意思。` : `解釋名字「${esc(r.given)}」的每一個字。`}`}</p></div><div class="top-body">${window.BN.meaning.cardHTML(r)}</div>`;
       top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       if (!window.BNTour.seen('mean')) setTimeout(() => window.BNTour.start('mean', MEAN_STEPS), 600);
       return;
@@ -388,10 +390,10 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     err.textContent = '';
     const r = window.BN.recommend(q);
     if (document.getElementById('shareOk').checked) sharePast(q, r);
-    const basis = [q.gender === 'M' ? '男孩' : q.gender === 'F' ? '女孩' : '不限性別'];
-    if (r.nm.py.length) basis.push(`比對名字「${r.nm.given}」（${r.nm.py.join(' ')}）`);
-    if (r.wantV.length) basis.push('期望：' + r.wantV.join('、'));
-    if (r.wantT.length) basis.push('特點：' + r.wantT.join('、'));
+    const basis = [i18n.t(q.gender === 'M' ? '男孩' : q.gender === 'F' ? '女孩' : '不限性別')];
+    if (r.nm.py.length) basis.push(i18n.lang === 'en' ? `Name compared: ${r.nm.given} (${r.nm.py.join(' ')})` : `比對名字「${r.nm.given}」（${r.nm.py.join(' ')}）`);
+    if (r.wantV.length) basis.push((i18n.lang === 'en' ? 'Hopes: ' : '期望：') + r.wantV.map(i18n.t).join('、'));
+    if (r.wantT.length) basis.push((i18n.lang === 'en' ? 'Traits: ' : '特點：') + r.wantT.map(i18n.t).join('、'));
     showTop(r.top, `為「${q.name || '寶寶'}」推薦的英文名字`, basis.join('；'));
     window.BN.track('rec', r.top.map((x, i) => primaryEn(x.n) + ':' + (i + 1)));
   });
@@ -512,18 +514,18 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     const b = e.target.closest('[data-top]'); if (!b) return;
     if (cnList.length) {
       const fn = '寶寶中文名字TOP10.png', C = window.BN.cn;
-      if (b.dataset.top === 'copy') copyText(cnWho + ' TOP 10\n\n' + cnList.map((r, i) => `${i + 1}. ${r.sur}${r.x.n}｜推薦分 ${r.score}\n   ${r.x.why}\n   ${r.reasons.join('；')}`).join('\n') + '\n\n— 主恢復寶寶命名大師 ' + window.BN.pageUrl());
+      if (b.dataset.top === 'copy') copyText(cnWho + ' TOP 10\n\n' + cnList.map((r, i) => `${i + 1}. ${r.sur}${r.x.n}｜${i18n.t('推薦分')} ${r.score}\n   ${r.x.why}\n   ${r.reasons.map(i18n.t).join('；')}`).join('\n') + '\n\n— ' + i18n.t('主恢復寶寶命名大師') + ' ' + window.BN.pageUrl());
       if (b.dataset.top === 'shot') saveImage(C.shotTop(cnList, cnWho), fn);
       if (b.dataset.top === 'line') shareLine(C.shotTop(cnList, cnWho), fn, cnWho + '：' + cnList.slice(0, 3).map((r) => r.sur + r.x.n).join('、') + '…');
       return;
     }
     const fn = '寶寶英文名字TOP10.png';
-    if (b.dataset.top === 'copy') copyText(who + ' TOP 10\n\n' + current.map((x, i) => `${i + 1}. ${primaryEn(x.n)}｜${x.n.zh}｜${window.BN.shortM(x.n.m)}｜推薦分 ${x.score}\n   ${x.reasons.join('；')}`).join('\n') + '\n\n— 主恢復寶寶命名大師 ' + window.BN.pageUrl());
-    if (b.dataset.top === 'shot') saveImage(shotTop(current, who), fn);
-    if (b.dataset.top === 'line') shareLine(shotTop(current, who), fn, who + '：' + current.slice(0, 3).map((x) => primaryEn(x.n)).join('、') + '…');
+    if (b.dataset.top === 'copy') copyText(i18n.t(who) + ' TOP 10\n\n' + current.map((x, i) => `${i + 1}. ${primaryEn(x.n)}｜${x.n.zh}｜${window.BN.shortM(x.n.m)}｜${i18n.t('推薦分')} ${x.score}\n   ${x.reasons.map(i18n.t).join('；')}`).join('\n') + '\n\n— ' + i18n.t('主恢復寶寶命名大師') + ' ' + window.BN.pageUrl());
+    if (b.dataset.top === 'shot') saveImage(shotTop(current, i18n.t(who)), fn);
+    if (b.dataset.top === 'line') shareLine(shotTop(current, i18n.t(who)), fn, i18n.t(who) + '：' + current.slice(0, 3).map((x) => primaryEn(x.n)).join('、') + '…');
   });
 })();
 </script>
-<script src="assets/install.js?v=42"></script>
+<script src="assets/install.js?v=44"></script>
 </body>
 </html>

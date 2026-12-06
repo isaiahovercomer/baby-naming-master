@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   const { N, esc, origHTML, RVURL, ibLink, copyText, saveImage, shareLine, speak, SITE, pageUrl } = window.BN;
+  const tr = s => window.BNI18n ? window.BNI18n.t(s) : s;
   const WORDS = window.CN_WORDS || {};
   const kw = () => window.BN.kw;
 
@@ -297,12 +298,12 @@ ${rv ? `<div class="rv">${rv}</div>` : ''}${ref ? `<div class="refs">${ref}</div
 <div class="acts"><button type="button" class="act" data-meanact="copy">📋 複製</button><button type="button" class="act" data-meanact="shot">📷 存成圖片</button><button type="button" class="act line" data-meanact="line">分享到 LINE</button></div>
 </div>`;
   }
-  const text = (r) => `${r.full}（${r.marks}）的屬靈意義\n\n` + r.paras.join('\n') + '\n\n出處：' + [...new Set(r.srcs.flatMap((s) => [s.refs, s.rv && s.rv[0] && s.rv[0].ref]).filter(Boolean))].join('、');
+  const text = (r) => `${tr(`「${r.full}」的屬靈意義`)}（${r.marks}）\n\n` + r.paras.join('\n') + '\n\n' + tr('出處') + '：' + [...new Set(r.srcs.flatMap((s) => [s.refs, s.rv && s.rv[0] && s.rv[0].ref]).filter(Boolean))].join('、');
   function shotHTML(r) {
     return `<div class="shot"><div class="s-cn" style="justify-content:center">${[...r.full].map((c) => `<span class="blk cnb">${esc(c)}</span>`).join('')}</div>
 <div class="s-zh" style="text-align:center;font-family:var(--en);font-weight:400;color:var(--plum-2);font-size:22px">${esc(r.marks)}</div>
 <div class="s-card">${r.paras.map((p) => `<div class="s-row" style="font-size:21px">${esc(p)}</div>`).join('')}</div>
-<div class="s-foot"><span>👶 ${SITE}・名字的屬靈意義</span><span>${esc(pageUrl().replace(/^https?:\/\//, ''))}</span></div></div>`;
+<div class="s-foot"><span>👶 ${tr(SITE)}・${tr('名字的屬靈意義')}</span><span>${esc(pageUrl().replace(/^https?:\/\//, ''))}</span></div></div>`;
   }
   function bind(root, get) {
     root.addEventListener('click', (e) => {
@@ -311,9 +312,9 @@ ${rv ? `<div class="rv">${rv}</div>` : ''}${ref ? `<div class="refs">${ref}</div
       const b = e.target.closest('[data-meanact]'); if (!b) return;
       const r = get(); if (!r) return;
       const fn = `${r.full}的屬靈意義.png`;
-      if (b.dataset.meanact === 'copy') copyText(text(r) + '\n— ' + SITE + ' ' + pageUrl());
+      if (b.dataset.meanact === 'copy') copyText(text(r) + '\n— ' + tr(SITE) + ' ' + pageUrl());
       if (b.dataset.meanact === 'shot') saveImage(shotHTML(r), fn);
-      if (b.dataset.meanact === 'line') shareLine(shotHTML(r), fn, `${r.full}的屬靈意義：${r.paras[1] || ''}`);
+      if (b.dataset.meanact === 'line') shareLine(shotHTML(r), fn, `${tr(`「${r.full}」的屬靈意義`)}：${r.paras[1] || ''}`);
     });
   }
   window.BN.meaning = { explain, prefetch, cardHTML, bind, text };

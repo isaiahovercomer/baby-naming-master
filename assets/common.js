@@ -5,6 +5,7 @@
   const CATS = { op: '舊約人名', np: '新約人名', ol: '舊約地名', nl: '新約地名', g: '神的名與稱謂', w: '原文字詞' };
   const GEN = { M: '男', F: '女', U: '男女皆可' };
   const SITE = '主恢復寶寶命名大師';
+  const tr = s => window.BNI18n ? window.BNI18n.t(s) : s;
   const IB = 'https://interlinear-bible-bcq.pages.dev/';
   const RVURL = (order, ch) => `https://www.recoveryversion.com.tw/verse/${order}/${ch}`;
 
@@ -37,7 +38,7 @@
     if (opt.showCat) tags.push(`<span class="tag">${CATS[n.c]}</span>`);
     if (n.src === 'rv') tags.push('<span class="tag add">恢復本註解補入</span>');
     if (n.src === 'plus') tags.push('<span class="tag add">名字補充</span>');
-    const gd = n.g ? `<span class="gd ${n.g}">${GEN[n.g]}</span>` : '';
+    const gd = n.g ? `<span class="gd ${n.g}">${tr(GEN[n.g])}</span>` : '';
     const rvzh = n.rvzh ? `（恢復本譯作「${esc(n.rvzh)}」）` : '';
     const rv = (n.rv || []).map((r) => `<div>「${esc(r.gloss)}」 <a href="${r.k ? RVURL(r.k[1], r.k[2]) : '#'}" target="_blank" rel="noopener">${esc(r.ref)}</a></div>`).join('');
     const refs = (n.R || []).map((r) => `<a href="${ibLink(r)}" target="_blank" rel="noopener">📖 ${esc(r[0])}</a>`).join('');
@@ -63,12 +64,12 @@ ${n.note && n.note !== n.story ? `<div class="row"><h4>附註</h4>${esc(n.note)}
 
   function nameText(n, opt = {}) {
     const lines = [`${primaryEn(n)}${altEn(n).length ? '（' + altEn(n).join(' / ') + '）' : ''}｜${n.zh}`];
-    if (opt.score != null) lines.push(`推薦分：${opt.score}`);
-    lines.push(`原文：${n.o}（${n.t}）`, `字義：${n.m}`);
-    (n.rv || []).forEach((r) => lines.push(`恢復本註解：「${r.gloss}」（${r.ref}）`));
-    if (n.story) lines.push(`背景故事：${n.story}`);
-    if (opt.reasons && opt.reasons.length) lines.push('推薦理由：' + opt.reasons.join('；'));
-    lines.push(`經文：${n.refs}`);
+    if (opt.score != null) lines.push(`${tr('推薦分')}：${opt.score}`);
+    lines.push(`${tr('原文')}：${n.o}（${n.t}）`, `${tr('字義')}：${n.m}`);
+    (n.rv || []).forEach((r) => lines.push(`${tr('恢復本註解')}：「${r.gloss}」（${r.ref}）`));
+    if (n.story) lines.push(`${tr('背景故事')}：${n.story}`);
+    if (opt.reasons && opt.reasons.length) lines.push(tr('推薦理由') + '：' + opt.reasons.map(tr).join('；'));
+    lines.push(`${tr('經文')}：${n.refs}`);
     return lines.join('\n');
   }
 
@@ -104,25 +105,25 @@ ${n.note && n.note !== n.story ? `<div class="row"><h4>附註</h4>${esc(n.note)}
     return `<div class="shot">
 <div class="s-blocks">${blocksHTML(en)}</div>
 <div class="s-zh">${esc(en)}${altEn(n).length ? `<span style="font-size:20px;color:var(--plum-2)">　${esc(altEn(n).join(' / '))}</span>` : ''}</div>
-<div class="s-zh" style="font-size:26px;font-weight:400">${esc(n.zh)}${n.g ? `　<span class="gd ${n.g}" style="font-size:18px">${GEN[n.g]}</span>` : ''}${opt.score != null ? `　<b style="color:var(--berry-d)">推薦分 ${opt.score}</b>` : ''}</div>
+<div class="s-zh" style="font-size:26px;font-weight:400">${esc(n.zh)}${n.g ? `　<span class="gd ${n.g}" style="font-size:18px">${tr(GEN[n.g])}</span>` : ''}${opt.score != null ? `　<b style="color:var(--berry-d)">${tr('推薦分')} ${opt.score}</b>` : ''}</div>
 <div class="s-orig">${n.o.split(' / ').map((p) => `<span class="${isHe(p) ? 'he' : 'gr'}" style="font-family:${isHe(p) ? 'var(--he)' : 'var(--gr)'}">${esc(p)}</span>`).join('　')} <span style="font-size:22px;color:var(--plum-2);font-family:Georgia,serif">${esc(n.t)}</span></div>
 <div class="s-card">
-<div class="s-row"><b>字義</b>　${esc(n.m)}</div>
-${(n.rv || []).slice(0, 2).map((r) => `<div class="s-row"><b>恢復本註解</b>　「${esc(r.gloss)}」${esc(r.ref)}</div>`).join('')}
-${n.story ? `<div class="s-row"><b>背景故事</b>　${esc(n.story)}</div>` : ''}
-${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　${esc(opt.reasons.join('；'))}</div>` : ''}
+<div class="s-row"><b>${tr('字義')}</b>　${esc(n.m)}</div>
+${(n.rv || []).slice(0, 2).map((r) => `<div class="s-row"><b>${tr('恢復本註解')}</b>　「${esc(r.gloss)}」${esc(r.ref)}</div>`).join('')}
+${n.story ? `<div class="s-row"><b>${tr('背景故事')}</b>　${esc(n.story)}</div>` : ''}
+${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>${tr('推薦理由')}</b>　${esc(opt.reasons.map(tr).join('；'))}</div>` : ''}
 <div class="s-row" style="font-size:19px;color:var(--plum-2)">📖 ${esc(n.refs)}</div>
 </div>
-<div class="s-foot"><span>👶 ${SITE}</span><span>${esc(pageUrl().replace(/^https?:\/\//, ''))}</span></div>
+<div class="s-foot"><span>👶 ${tr(SITE)}</span><span>${esc(pageUrl().replace(/^https?:\/\//, ''))}</span></div>
 </div>`;
   }
   function shotTop(list, who) {
     return `<div class="shot">
 <p class="s-title">${esc(who)}</p>
-<div style="font-size:19px;color:var(--plum-2);margin-bottom:10px">依性別、發音、異象與期望、個性特點推薦的 TOP 10</div>
+<div style="font-size:19px;color:var(--plum-2);margin-bottom:10px">${tr('依性別、發音、異象與期望、個性特點推薦的 TOP 10')}</div>
 <div class="s-card">${list.map((x, i) => `<div class="s-li"><span class="rank" style="background:${['var(--butter)', 'var(--sky)', 'var(--mint)', 'var(--blush)', 'var(--lilac)'][i % 5]}">${i + 1}</span>
 <div><div class="en">${esc(primaryEn(x.n))}</div><div class="zh">${esc(x.n.zh)}｜${esc(shortM(x.n.m))}</div></div><span class="sc">${x.score}</span></div>`).join('')}</div>
-<div class="s-foot"><span>👶 ${SITE}</span><span>${esc(pageUrl().replace(/^https?:\/\//, ''))}</span></div>
+<div class="s-foot"><span>👶 ${tr(SITE)}</span><span>${esc(pageUrl().replace(/^https?:\/\//, ''))}</span></div>
 </div>`;
   }
   async function renderShot(html) {
@@ -150,6 +151,7 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
     return null;
   }
   function inAppHint(what) {
+    if (window.BNI18n && window.BNI18n.lang === 'en') return 'Touch and hold the image to save it. If needed, open this page in your browser and enter the details again.';
     const app = inLine() ? 'LINE' : /Instagram/i.test(UA) ? 'Instagram' : /Messenger/i.test(UA) ? 'Messenger' : inFB() ? 'Facebook' : '這個 App';
     if (inLine()) return `在 LINE 裏請長按圖片，選「儲存」。${what ? '也可以按「用瀏覽器開啟」，在 Safari／Chrome 打開這一頁（請重新輸入資料），再按一次' + what + '。' : ''}`;
     if (isAndroid()) return `${app} 裏的瀏覽器不能下載檔案。請長按圖片選「下載圖片」；如果沒有出現，按「用 Chrome 開啟」（請重新輸入資料），再按一次${what || '存成圖片'}。`;
@@ -212,7 +214,7 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
         catch (e) { if (e.name === 'AbortError') return; }
       }
       if (inApp()) {
-        await showImage(blob, filename, (inLine() ? 'LINE 裏的瀏覽器不能直接分享圖片。' : '') + inAppHint('「分享到 LINE」'));
+        await showImage(blob, filename, (inLine() ? (window.BNI18n && window.BNI18n.lang === 'en' ? 'The LINE browser cannot share images directly. ' : 'LINE 裏的瀏覽器不能直接分享圖片。') : '') + inAppHint('「分享到 LINE」'));
         return;
       }
       await showImage(blob, filename, '這個瀏覽器不能直接分享圖片：請先下載圖片，再到 LINE 傳送；也可以用下方按鈕把文字和網址分享到 LINE。');

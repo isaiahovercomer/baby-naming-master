@@ -68,9 +68,11 @@
   <button type="button" class="replay" id="replay">重新觀看使用教學</button>
 </footer>
 
+<script src="assets/language.js?v=43"></script>
+<script src="assets/i18n.js?v=44"></script>
 <script src="data/names.js?v=42"></script>
 <script src="vendor/html2canvas.min.js" defer></script>
-<script src="assets/common.js?v=42"></script>
+<script src="assets/common.js?v=44"></script>
 <script src="assets/tour.js?v=42"></script>
 <script src="assets/config.js?v=42"></script>
 <script src="assets/liff.js?v=42"></script>
@@ -84,7 +86,7 @@
   const cats = document.getElementById('cats'), list = document.getElementById('list'), cnt = document.getElementById('count'), q = document.getElementById('q'), lm = document.getElementById('loadmore');
   function renderCats() {
     cats.innerHTML = [['all', '全部', N.length]].concat(ORDER.map((c) => [c, CATS[c], N.filter((n) => n.c === c).length]))
-      .map(([c, t, k]) => `<button type="button" class="chip${c === cat ? ' on' : ''}" data-c="${c}" aria-pressed="${c === cat}">${t} ${k}</button>`).join('');
+      .map(([c, t, k]) => `<button type="button" class="chip${c === cat ? ' on' : ''}" data-c="${c}" aria-pressed="${c === cat}">${window.BNI18n.t(t)} ${k}</button>`).join('');
   }
   function results() {
     const keys = strip(q.value.trim()).split(/\s+/).filter(Boolean);
@@ -102,7 +104,7 @@
   }
   function render() {
     const r = results();
-    cnt.textContent = `共 ${r.length} 筆` + (q.value.trim() ? `（搜尋「${q.value.trim()}」）` : '');
+    cnt.textContent = window.BNI18n.lang === 'en' ? `${r.length} results` : `共 ${r.length} 筆` + (q.value.trim() ? `（搜尋「${q.value.trim()}」）` : '');
     list.innerHTML = r.length ? r.slice(0, shown).map((n) => cardHTML(n, { showCat: true })).join('') : '<div class="empty">找不到符合的名字。試試英文、原文或字義，例如「light」或「光」。</div>';
     lm.hidden = r.length <= shown;
   }
@@ -135,6 +137,6 @@
   document.getElementById('replay').addEventListener('click', () => window.BNTour.start('names', STEPS, { force: true }));
 })();
 </script>
-<script src="assets/install.js?v=42"></script>
+<script src="assets/install.js?v=44"></script>
 </body>
 </html>
