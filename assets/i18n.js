@@ -24,6 +24,8 @@
     '填哥哥、姊姊的名字（只要名字，不用姓）。如果他們的名字有相同的字（輩分字），就照同樣的位置用在寶寶的名字裏，只取另一個字；只有一位哥哥姊姊時，會找同一個字、同音的字（新→馨）或意思呼應的字。在第 4 題寫「要跟哥哥的名字有關聯」，會多推薦這類名字。':'Enter older siblings’ given names in Chinese. Shared characters, similar sounds and related meanings can be used to suggest names. To prioritize these, mention the connection in question 4.',
     '不限性別':'Any sex', '這個分類還沒有足夠的資料。':'There is not enough data in this category yet.',
     '首頁搜尋紀錄送出失敗，未列於首頁。':'Could not submit the search record; it was not listed on the home page.',
+    '結語經文':'Conclusion references', '意思相近的經文':'Related references', '一起出現的經文':'References with these characters together', '連讀':'Read together', '諧音':'Similar pronunciation',
+    '出處':'Sources', '經文':'References', '依性別、發音、異象與期望、個性特點推薦的 TOP 10':'Top 10 names based on sex, pronunciation, hopes and traits', '依異象與期望、個性特點、與姓氏的搭配推薦的 TOP 10':'Top 10 names based on hopes, traits and the surname',
     '名字的意義':'Meaning of the name', '名字的出處（原文、意義、恢復本註解）':'Sources (original language, meaning and Recovery Version footnotes)', '出處（原文、意義、恢復本註解、經節）':'Sources (original language, meaning, Recovery Version footnotes and references)',
     '點名字可以展開原文、恢復本註解、背景故事和推薦理由。先依性別篩選，再計分：聖經名字相近 30（中文名去掉姓氏後，和聖經人名、地名的字或讀音相近）＋發音 15（和英文名開頭、結尾的音相近）＋異象與期望 30＋個性外貌 15＋好唸常用 10＝100 分；沒填的項目不計分，再換算成 100 分。':'Select a name for its original language, Recovery Version footnotes, background and reasons. After filtering by sex, the score combines similarity to biblical names (30), pronunciation (15), hopes (30), traits (15), and familiarity (10). Unfilled categories are excluded and the score is scaled to 100.',
     '複製 4 分、存成圖片 5 分、分享到 LINE 6 分':'Copy: 4 points; save image: 5; share to LINE: 6.',
@@ -49,6 +51,16 @@
     if (s === '照你們的話新組成的名字') return 'A new name formed from your words';
     if (s === '較少人用，很有獨特性') return 'An uncommon, distinctive name';
     const patterns = [
+      [/^(.+)，更像女孩的名字$/, '$1; a form more often used in girls’ names'],
+      [/^「(.+)」是「(.+)」加上(.+)，讀音(.+)，意思是(.+)$/, '“$1” adds $3 to “$2”; their pronunciation is $4, and it means $5'],
+      [/^「(.+)」和「(.+)」讀音(.+)，意思是(.+)$/, '“$1” and “$2” have $3 pronunciation; it means $4'],
+      [/^接續姓「(.+)」（讀音同「(.+)」）的意義：(.+)$/, 'Continues the meaning of surname “$1” (sounds like “$2”): $3'],
+      [/^第([一二])個字「(.+)」和兄姊（(.+)）名字裏的「(.+)」讀音(.+)，字形更像女孩的名字$/, 'Character $1 “$2” sounds $5 to “$4” in the sibling’s name ($3) and has a form more often used for girls'],
+      [/^和兄姊（(.+)）一樣，第([一二])個字用「(.+)」作輩分字$/, 'Like the sibling’s name ($1), character $2 uses the shared generational character “$3”'],
+      [/^意思和兄姊的名字（(.+)）呼應：(.+)$/, 'Meaning echoes the sibling’s name ($1): $2'],
+      [/^注意：「(.+)」比較常用在男孩的名字$/, 'Note: “$1” is more often used in boys’ names'],
+      [/^注意：姓「(.+)」讀音同「無」，連起來讀像「(.+)」$/, 'Note: the surname “$1” sounds like 無; together the name sounds like “$2”'],
+      [/^「(.+)」（(.+)）：(.+)$/, '“$1” ($2): $3'],
       [/^「(.+)」是召會年輕一代(姊妹|弟兄)?名字裏常用的字$/, '“$1” includes characters commonly used by the younger generation in church life'],
       [/^「(.+)」（(.+)）：聲調高低起伏，唸起來好聽$/, '“$1” ($2) has a pleasing variation in tones'],
       [/^接續姓「(.+)」的意義：(.+)$/, 'Continues the meaning of the surname “$1”: $2'],

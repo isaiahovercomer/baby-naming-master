@@ -168,9 +168,9 @@
 <script src="assets/common.js?v=44"></script>
 <script src="data/cnames.js?v=42"></script>
 <script src="assets/recommend.js?v=42"></script>
-<script src="assets/cn.js?v=42"></script>
+<script src="assets/cn.js?v=44"></script>
 <script src="assets/kw.js?v=42"></script>
-<script src="assets/meaning.js?v=42"></script>
+<script src="assets/meaning.js?v=44"></script>
 <script src="assets/tour.js?v=42"></script>
 <script src="assets/config.js?v=42"></script>
 <script src="assets/liff.js?v=42"></script>
@@ -514,15 +514,15 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     const b = e.target.closest('[data-top]'); if (!b) return;
     if (cnList.length) {
       const fn = '寶寶中文名字TOP10.png', C = window.BN.cn;
-      if (b.dataset.top === 'copy') copyText(cnWho + ' TOP 10\n\n' + cnList.map((r, i) => `${i + 1}. ${r.sur}${r.x.n}｜推薦分 ${r.score}\n   ${r.x.why}\n   ${r.reasons.join('；')}`).join('\n') + '\n\n— 主恢復寶寶命名大師 ' + window.BN.pageUrl());
+      if (b.dataset.top === 'copy') copyText(cnWho + ' TOP 10\n\n' + cnList.map((r, i) => `${i + 1}. ${r.sur}${r.x.n}｜${i18n.t('推薦分')} ${r.score}\n   ${r.x.why}\n   ${r.reasons.map(i18n.t).join('；')}`).join('\n') + '\n\n— ' + i18n.t('主恢復寶寶命名大師') + ' ' + window.BN.pageUrl());
       if (b.dataset.top === 'shot') saveImage(C.shotTop(cnList, cnWho), fn);
       if (b.dataset.top === 'line') shareLine(C.shotTop(cnList, cnWho), fn, cnWho + '：' + cnList.slice(0, 3).map((r) => r.sur + r.x.n).join('、') + '…');
       return;
     }
     const fn = '寶寶英文名字TOP10.png';
-    if (b.dataset.top === 'copy') copyText(who + ' TOP 10\n\n' + current.map((x, i) => `${i + 1}. ${primaryEn(x.n)}｜${x.n.zh}｜${window.BN.shortM(x.n.m)}｜推薦分 ${x.score}\n   ${x.reasons.join('；')}`).join('\n') + '\n\n— 主恢復寶寶命名大師 ' + window.BN.pageUrl());
-    if (b.dataset.top === 'shot') saveImage(shotTop(current, who), fn);
-    if (b.dataset.top === 'line') shareLine(shotTop(current, who), fn, who + '：' + current.slice(0, 3).map((x) => primaryEn(x.n)).join('、') + '…');
+    if (b.dataset.top === 'copy') copyText(i18n.t(who) + ' TOP 10\n\n' + current.map((x, i) => `${i + 1}. ${primaryEn(x.n)}｜${x.n.zh}｜${window.BN.shortM(x.n.m)}｜${i18n.t('推薦分')} ${x.score}\n   ${x.reasons.map(i18n.t).join('；')}`).join('\n') + '\n\n— ' + i18n.t('主恢復寶寶命名大師') + ' ' + window.BN.pageUrl());
+    if (b.dataset.top === 'shot') saveImage(shotTop(current, i18n.t(who)), fn);
+    if (b.dataset.top === 'line') shareLine(shotTop(current, i18n.t(who)), fn, i18n.t(who) + '：' + current.slice(0, 3).map((x) => primaryEn(x.n)).join('、') + '…');
   });
 })();
 </script>
