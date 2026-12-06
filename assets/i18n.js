@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const en = {
-    '這個瀏覽器不支援朗讀':'This browser does not support speech.', '名字補充':'Additional name', '恢復本註解補入':'Added from Recovery Version footnotes', '找不到符合的名字。試試英文、原文或字義，例如「light」或「光」。':'No matching names found. Try an English name, original language or meaning, such as light.', '主恢復寶寶命名大師':'Baby Naming Master', '寶寶命名大師':'Baby Naming Master', '其他頁面':'Other pages', '名字':'Names', '資料庫':'Database', '原文聖經':'Interlinear Bible',
+    '原文對照聖經':'Interlinear Bible', '聖經名字字義辭典':'Dictionary of Bible Names', '網上聖經恢復本':'Online Recovery Version', '這個瀏覽器不支援朗讀':'This browser does not support speech.', '名字補充':'Additional name', '恢復本註解補入':'Added from Recovery Version footnotes', '找不到符合的名字。試試英文、原文或字義，例如「light」或「光」。':'No matching names found. Try an English name, original language or meaning, such as light.', '主恢復寶寶命名大師':'Baby Naming Master', '寶寶命名大師':'Baby Naming Master', '其他頁面':'Other pages', '名字':'Names', '資料庫':'Database', '原文聖經':'Interlinear Bible',
     '從聖經和恢復本註解，為寶寶取一個帶著神心意的英文名字或中文名字。':'Choose an English or Chinese name for your baby from the Bible and the Recovery Version footnotes.',
     '取英文名字':'Choose an English name', '取中文名字':'Choose a Chinese name', '名字的屬靈意義':'Spiritual meaning of a name', '從中文名找聖經英文名':'Find a biblical English name from a Chinese name', '從聖經和註解取中文名':'Find a Chinese name from the Bible and footnotes', '已取好的名字說文解字':'Explore the meaning of an existing name',
     '安裝到手機主畫面':'Add to home screen', '📲 安裝到手機主畫面':'📲 Add to home screen', '名字在聖經裏的意義':'The meaning of names in the Bible', '聖經裏的名字常常就是一個人的故事。聖經恢復本的註解這樣說到取名和改名：':'Names in the Bible often tell a person’s story. The Recovery Version footnotes say this about naming and renaming:', '看更多註解':'More footnotes', '收起':'Show less',
@@ -41,6 +41,19 @@
     button.onclick = () => { try { localStorage.setItem('lang', lang === 'en' ? 'zh' : 'en'); } catch (_) {} location.reload(); };
     document.querySelector('.topnav nav').append(button);
     translate(document.documentElement);
+    if (lang === 'en') {
+      const note = document.querySelector('.note-box');
+      if (note && location.pathname.endsWith('names.html')) {
+        const texts = [...note.childNodes].filter(n => n.nodeType === 3 && n.nodeValue.trim());
+        if (texts[0]) texts[0].nodeValue = 'Based on 564 entries in the ';
+        if (texts[1]) texts[1].nodeValue = '. Each entry was compared with Recovery Version footnotes. Names explained in the footnotes but absent from the dictionary are marked as additions; other biblical names were added for naming babies. Differences in the Recovery Version translation are noted. References open the Interlinear Bible, and footnote links open the online Recovery Version.';
+      } else if (note) {
+        const texts = [...note.childNodes].filter(n => n.nodeType === 3 && n.nodeValue.trim());
+        if (texts[0]) texts[0].nodeValue = 'Browse the ';
+        if (texts[1]) texts[1].nodeValue = ' to search 643 biblical names and terms by Chinese, English, original language or meaning. Each links to the ';
+        if (texts[2]) texts[2].nodeValue = '.';
+      }
+    }
     new MutationObserver(records => records.forEach(r => { if (r.type === 'characterData') translate(r.target); else r.addedNodes.forEach(translate); })).observe(document.body, {childList:true, characterData:true, subtree:true});
   }
   window.BNI18n = { t: s => lang === 'en' ? (en[s] || s) : s, lang };
