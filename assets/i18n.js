@@ -45,8 +45,19 @@
     if ((m = s.match(/^LINE 分享失敗：(.+)$/))) return `LINE sharing failed: ${m[1]}`;
     if (s === '男孩女孩都適用的名字') return 'Suitable for boys and girls';
     if (s === '英語國家常見、好唸好記') return 'Common in English-speaking countries and easy to say and remember';
+    if (s === '召會中常見、親切的名字') return 'A familiar name in church life';
+    if (s === '照你們的話新組成的名字') return 'A new name formed from your words';
     if (s === '較少人用，很有獨特性') return 'An uncommon, distinctive name';
     const patterns = [
+      [/^「(.+)」是召會年輕一代(姊妹|弟兄)?名字裏常用的字$/, '“$1” includes characters commonly used by the younger generation in church life'],
+      [/^「(.+)」（(.+)）：聲調高低起伏，唸起來好聽$/, '“$1” ($2) has a pleasing variation in tones'],
+      [/^接續姓「(.+)」的意義：(.+)$/, 'Continues the meaning of the surname “$1”: $2'],
+      [/^姓「(.+)」：(.+)$/, 'Surname “$1”: $2'],
+      [/^姓「(.+)」讀音同「(.+)」（(.+)）$/, 'Surname “$1” sounds like “$2” ($3)'],
+      [/^和姓連起來讀是「(.+)」（(.+)）$/, 'Together with the surname, it sounds like “$1” ($2)'],
+      [/^「(.+)」（(.+)）：唸起來順口$/, '“$1” ($2) sounds smooth'],
+      [/^為「(.+)」推薦的英文名字$/, 'English names recommended for $1'],
+      [/^「(.+)」的屬靈意義$/, 'The spiritual meaning of “$1”'],
       [/^中文名「(.+)」就是聖經名字「(.+)」$/, 'The Chinese given name “$1” is the biblical name “$2”'],
       [/^中文名「(.+)」就在聖經名字「(.+)」裏$/, 'The Chinese given name “$1” appears in the biblical name “$2”'],
       [/^中文名「(.+)」和聖經名字「(.+)」有相同的字$/, '“$1” shares characters with the biblical name “$2”'],

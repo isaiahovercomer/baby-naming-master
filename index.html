@@ -161,11 +161,11 @@
 </footer>
 
 <script src="assets/language.js?v=43"></script>
-<script src="assets/i18n.js?v=43"></script>
+<script src="assets/i18n.js?v=44"></script>
 <script src="data/names.js?v=42"></script>
 <script src="vendor/pinyin-pro.js"></script>
 <script src="vendor/html2canvas.min.js" defer></script>
-<script src="assets/common.js?v=42"></script>
+<script src="assets/common.js?v=44"></script>
 <script src="data/cnames.js?v=42"></script>
 <script src="assets/recommend.js?v=42"></script>
 <script src="assets/cn.js?v=42"></script>
@@ -324,12 +324,12 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
   window.BN.cn.bind(top, () => cnList);
   function showCN(q) {
     const r = window.BN.cn.recommend(q);
-    cnList = r.top; current = []; cnWho = `${r.sur ? '為姓「' + r.sur + '」的寶寶' : '為寶寶'}推薦的中文${q.len === 1 ? '單名' : '名字'}`;
+    cnList = r.top; current = []; cnWho = i18n.lang === 'en' ? `Chinese ${q.len === 1 ? 'single-character ' : ''}names recommended ${r.sur ? 'for the surname ' + r.sur : 'for your baby'}` : `${r.sur ? '為姓「' + r.sur + '」的寶寶' : '為寶寶'}推薦的中文${q.len === 1 ? '單名' : '名字'}`;
     const basis = [i18n.t(q.gender === 'M' ? '男孩' : q.gender === 'F' ? '女孩' : '不限性別')];
     if (r.wantV.length) basis.push((i18n.lang === 'en' ? 'Hopes: ' : '期望：') + r.wantV.map(i18n.t).join('、'));
     if (r.wantT.length) basis.push((i18n.lang === 'en' ? 'Traits: ' : '特點：') + r.wantT.map(i18n.t).join('、'));
     const se0 = r.top[0] && r.top[0].se;
-    if (se0) basis.push(se0.h ? `姓「${r.sur}」讀音同「${se0.h}」（${se0.hm}）` : `姓「${r.sur}」：${se0.m}`);
+    if (se0) basis.push(i18n.t(se0.h ? `姓「${r.sur}」讀音同「${se0.h}」（${se0.hm}）` : `姓「${r.sur}」：${se0.m}`));
     if (r.gens && r.gens.length) {
       basis.push('輩分字：' + [...new Set(r.gens.filter((g) => !g.base).map((g) => g.ch))].join('、'));
       const vs = r.gens.filter((g) => g.base);
@@ -339,7 +339,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     top.innerHTML = `<div class="top-head"><h2>${esc(cnWho)}　TOP 10</h2><p>${esc(basis.join('；'))}</p>
 <div class="acts"><button type="button" class="act" data-top="copy">📋 複製全部</button><button type="button" class="act" data-top="shot">📷 存成圖片</button><button type="button" class="act line" data-top="line">分享到 LINE</button></div></div>
 <div class="top-body">${kwHTML}${cnList.map((x, i) => window.BN.cn.cardHTML(x, i + 1)).join('')}
-<p class="top-foot">${q.len === 1 ? '單名取自名字常用字裏有聖經經文和恢復本註解的字。' : ''}點名字可以展開名字的出處：原文、意義、恢復本註解和經節。先依性別篩選，再計分：異象與期望 40＋個性外貌 15＋與姓氏唸起來的搭配 25（聲調起伏、避免同音同韻）＋召會中常見 10＋有聖經或恢復本註解出處 10＝100 分；沒填的項目不計分，再換算成 100 分。女孩會優先用女孩名字常用的字（參考全國姓名統計和召會年輕一代的名字用字，多是草字頭、玉字旁、女字旁、雨字頭的字，例如心、芯、悅、琳、妤、依），也會把同音的字換成這類的字（新→馨、主→珠、月→玥）；填了兄姊的名字，會找同一個字、同音的字或意思呼應的字。名字來自召會中常見、取自聖經詞語和人名的中文名字。</p></div>`;
+<p class="top-foot">${i18n.lang === 'en' ? 'Select a name to see its original language, meaning, Recovery Version footnotes and references. Scores combine hopes (40), traits (15), how well the name sounds with the surname (25), familiarity in church life (10), and biblical or footnote sources (10). Unfilled categories are excluded and scores are scaled to 100. Names can also reflect siblings’ names and pronunciation.' : `${q.len === 1 ? '單名取自名字常用字裏有聖經經文和恢復本註解的字。' : ''}點名字可以展開名字的出處：原文、意義、恢復本註解和經節。先依性別篩選，再計分：異象與期望 40＋個性外貌 15＋與姓氏唸起來的搭配 25（聲調起伏、避免同音同韻）＋召會中常見 10＋有聖經或恢復本註解出處 10＝100 分；沒填的項目不計分，再換算成 100 分。女孩會優先用女孩名字常用的字（參考全國姓名統計和召會年輕一代的名字用字，多是草字頭、玉字旁、女字旁、雨字頭的字，例如心、芯、悅、琳、妤、依），也會把同音的字換成這類的字（新→馨、主→珠、月→玥）；填了兄姊的名字，會找同一個字、同音的字或意思呼應的字。名字來自召會中常見、取自聖經詞語和人名的中文名字。`}</p></div>`;
     top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     if (!window.BNTour.seen('topcn')) setTimeout(() => window.BNTour.start('topcn', CN_STEPS), 600);
   }
@@ -361,7 +361,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
       if (!r) { err.textContent = '請輸入寶寶的名字（例如：林其憫）。'; return; }
       err.textContent = ''; meanR = r; cnList = []; current = [];
       top.hidden = false;
-      top.innerHTML = `<div class="top-head"><h2>「${esc(r.full)}」的屬靈意義</h2><p>照著聖經和恢復本註解說文解字；${r.sur ? `姓「${esc(r.sur)}」和名字「${esc(r.given)}」的每一個字都解釋，也看姓和名字連起來讀的意思。` : `解釋名字「${esc(r.given)}」的每一個字。`}</p></div><div class="top-body">${window.BN.meaning.cardHTML(r)}</div>`;
+      top.innerHTML = `<div class="top-head"><h2>${i18n.lang === 'en' ? `The spiritual meaning of “${esc(r.full)}”` : `「${esc(r.full)}」的屬靈意義`}</h2><p>${i18n.lang === 'en' ? 'Explore each character and the name as a whole using the Bible and Recovery Version footnotes.' : `照著聖經和恢復本註解說文解字；${r.sur ? `姓「${esc(r.sur)}」和名字「${esc(r.given)}」的每一個字都解釋，也看姓和名字連起來讀的意思。` : `解釋名字「${esc(r.given)}」的每一個字。`}`}</p></div><div class="top-body">${window.BN.meaning.cardHTML(r)}</div>`;
       top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       if (!window.BNTour.seen('mean')) setTimeout(() => window.BNTour.start('mean', MEAN_STEPS), 600);
       return;
@@ -526,6 +526,6 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
   });
 })();
 </script>
-<script src="assets/install.js?v=42"></script>
+<script src="assets/install.js?v=44"></script>
 </body>
 </html>

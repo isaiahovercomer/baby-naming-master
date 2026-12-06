@@ -46,6 +46,22 @@
       if (r && r.outcome === 'accepted') hideAll();
       return;
     }
+    if (window.BNI18n && window.BNI18n.lang === 'en') {
+      if (inApp) {
+        const href = openOutside(); let link = null;
+        if (href) { link = document.createElement('a'); link.className = 'act ext'; link.href = href; link.textContent = inLine || iOS ? '🌐 Open in browser' : '🌐 Open in Chrome'; }
+        sheet('Open in a browser to install', iOS
+          ? '<p>This app’s browser cannot install to the home screen. Open this page in Safari using the button below or the app menu, then select Add to home screen again.</p>'
+          : '<p>This app’s browser cannot install to the home screen. Open this page in Chrome using the button below, then select Add to home screen again.</p>', link);
+      } else if (iOS) {
+        sheet('Add to iPhone home screen', '<ol><li>Tap the Share button in Safari <span class="ico">⬆︎</span></li><li>Choose Add to Home Screen</li><li>Tap Add</li></ol><p class="note">If using Chrome, open this page in Safari first.</p>');
+      } else if (android) {
+        sheet('Add to home screen', '<ol><li>Open the browser menu <span class="ico">⋮</span></li><li>Choose Install app or Add to home screen</li><li>Tap Install</li></ol>');
+      } else {
+        sheet('Install on your computer', '<ol><li>Select the install icon in the address bar <span class="ico">⊕</span> or use the browser menu</li><li>Select Install</li></ol><p class="note">In Safari, choose File → Add to Dock.</p>');
+      }
+      return;
+    }
     if (inApp) {
       const href = openOutside();
       let b = null;

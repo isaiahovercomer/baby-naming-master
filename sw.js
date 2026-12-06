@@ -2,7 +2,7 @@
    - 網頁本身：先抓網路上最新的，抓不到才用存下來的
    - 程式、資料、圖片、字型：先用存下來的，同時在背景更新
    - 搜尋紀錄、熱門排行、LINE 登入：不經過這裏 */
-const CACHE = 'bn-v5';
+const CACHE = 'bn-v6';
 const CORE = ['./', 'index.html', 'names.html', 'assets/style.css', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png'];
 
 self.addEventListener('install', (e) => {

@@ -150,6 +150,7 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
     return null;
   }
   function inAppHint(what) {
+    if (window.BNI18n && window.BNI18n.lang === 'en') return 'Touch and hold the image to save it. If needed, open this page in your browser and enter the details again.';
     const app = inLine() ? 'LINE' : /Instagram/i.test(UA) ? 'Instagram' : /Messenger/i.test(UA) ? 'Messenger' : inFB() ? 'Facebook' : '這個 App';
     if (inLine()) return `在 LINE 裏請長按圖片，選「儲存」。${what ? '也可以按「用瀏覽器開啟」，在 Safari／Chrome 打開這一頁（請重新輸入資料），再按一次' + what + '。' : ''}`;
     if (isAndroid()) return `${app} 裏的瀏覽器不能下載檔案。請長按圖片選「下載圖片」；如果沒有出現，按「用 Chrome 開啟」（請重新輸入資料），再按一次${what || '存成圖片'}。`;
@@ -212,7 +213,7 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>推薦理由</b>　
         catch (e) { if (e.name === 'AbortError') return; }
       }
       if (inApp()) {
-        await showImage(blob, filename, (inLine() ? 'LINE 裏的瀏覽器不能直接分享圖片。' : '') + inAppHint('「分享到 LINE」'));
+        await showImage(blob, filename, (inLine() ? (window.BNI18n && window.BNI18n.lang === 'en' ? 'The LINE browser cannot share images directly. ' : 'LINE 裏的瀏覽器不能直接分享圖片。') : '') + inAppHint('「分享到 LINE」'));
         return;
       }
       await showImage(blob, filename, '這個瀏覽器不能直接分享圖片：請先下載圖片，再到 LINE 傳送；也可以用下方按鈕把文字和網址分享到 LINE。');
