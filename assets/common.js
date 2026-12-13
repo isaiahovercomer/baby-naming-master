@@ -126,7 +126,21 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>${tr('推薦理由'
 <div class="s-foot"><span>👶 ${tr(SITE)}</span><span>${esc(pageUrl().replace(/^https?:\/\//, ''))}</span></div>
 </div>`;
   }
+  // 截圖元件只在要截圖時才載入，打開網頁時少下載 45KB
+  let shotLib = null;
+  function loadShotLib() {
+    if (window.html2canvas) return Promise.resolve();
+    if (!shotLib) shotLib = new Promise((ok, fail) => {
+      const s = document.createElement('script');
+      s.src = 'vendor/html2canvas.min.js';
+      s.onload = ok;
+      s.onerror = () => { shotLib = null; fail(new Error('截圖元件沒有載入')); };
+      document.head.appendChild(s);
+    });
+    return shotLib;
+  }
   async function renderShot(html) {
+    await loadShotLib();
     if (!window.html2canvas) throw new Error('截圖元件沒有載入');
     let stage = document.querySelector('.shot-stage');
     if (!stage) { stage = document.createElement('div'); stage.className = 'shot-stage'; stage.setAttribute('aria-hidden', 'true'); document.body.appendChild(stage); }
