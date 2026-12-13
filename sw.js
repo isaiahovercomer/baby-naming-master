@@ -2,8 +2,8 @@
    - 網頁本身：先抓網路上最新的，抓不到才用存下來的
    - 程式、資料、圖片、字型：先用存下來的，同時在背景更新
    - 搜尋紀錄、熱門排行、LINE 登入：不經過這裏 */
-const CACHE = 'bn-v8';
-const CORE = ['./', 'index.html', 'names.html', 'assets/style.css', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png'];
+const CACHE = 'bn-v9';
+const CORE = ['./', 'index.html', 'names.html', 'assets/style.css?v=44', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

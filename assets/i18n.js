@@ -109,7 +109,7 @@
     }
   }
   function init() {
-    const button = document.createElement('button'); button.type = 'button'; button.className = 'lang-switch'; button.textContent = '中／EN'; button.setAttribute('aria-label', lang === 'en' ? 'Switch language' : '切換語言');
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'lang-switch'; button.textContent = '中 / EN'; button.setAttribute('aria-label', lang === 'en' ? 'Switch language' : '切換語言');
     button.onclick = () => { try { localStorage.setItem('lang', lang === 'en' ? 'zh' : 'en'); } catch (_) {} location.reload(); };
     document.querySelector('.topnav nav').append(button);
     translate(document.documentElement);

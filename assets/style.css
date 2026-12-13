@@ -314,7 +314,7 @@ footer{text-align:center;color:var(--plum-2);font-size:14px;padding:26px 18px 40
 @media (max-width:420px){
   .modes{gap:6px}
   .mode{font-size:14px;padding:10px 4px 8px}
-  .mode small{font-size:11px}
+  .mode small{font-size:12px}
   .mean-name .cnb{width:52px;height:56px;font-size:30px}
 }
 .src .vt{color:var(--plum-2);font-size:15px;line-height:1.7}
