@@ -113,7 +113,7 @@
           <button type="button" class="chip">愛笑</button><button type="button" class="chip">安靜</button><button type="button" class="chip">活潑</button><button type="button" class="chip">溫柔</button><button type="button" class="chip">大眼睛</button><button type="button" class="chip">頭好壯壯</button><button type="button" class="chip">嬌小</button><button type="button" class="chip">雙胞胎</button><button type="button" class="chip">老大</button><button type="button" class="chip">老么</button><button type="button" class="chip">禱告來的</button>
         </div>
       </div>
-      <label class="share-ok" id="shareBox"><input type="checkbox" id="shareOk" checked> 把寶寶的名字列在首頁給其他父母參考（中間的字以○代替，例如「林○慈」；不列期望和特點）</label>
+      <label class="share-ok" id="shareBox"><input type="checkbox" id="shareOk"> 把寶寶的名字列在首頁給其他父母參考（中間的字以○代替，例如「林○慈」；不列期望和特點）</label>
       <button class="go" type="submit" id="goBtn">推薦英文名字</button>
       <p class="err" id="err" role="alert"></p>
     </form>
@@ -158,7 +158,7 @@
   恢復本註解引文版權屬臺灣福音書房，全文請見<a href="https://www.recoveryversion.com.tw/" target="_blank" rel="noopener">網上聖經恢復本</a>。<br>
   <button type="button" class="replay" data-install hidden>📲 安裝到手機主畫面</button><br>
   <button type="button" class="replay" id="replay">重新觀看使用教學</button><br>
-  <small class="site-version">主恢復寶寶命名大師 v1.1.1（2026/12/13） · <a href="https://isaiah-hub.pages.dev/" style="color:inherit;text-decoration:underline">網頁總覽</a></small>
+  <small class="site-version">主恢復寶寶命名大師 v1.1.2（2026/12/13） · <a href="https://isaiah-hub.pages.dev/" style="color:inherit;text-decoration:underline">網頁總覽</a></small>
 </footer>
 
 <script src="assets/language.js?v=43"></script>
@@ -471,7 +471,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     { el: '.seg', before: M('en'), title: '寶寶的性別', text: '性別用來篩選名字，不計分；還不知道就選「還不知道」，男女名字都會列出。英文名字和中文名字都要回答。' },
     { el: '#vision', before: M('en'), title: '異象與期望', text: '寫下你們對孩子的盼望。系統會先從這句話找出聖經的關鍵詞，再從恢復本經文和註解找出它的意義來比對名字。例如「想讓孩子成為初熟的果子」，會找到得勝、純潔、忠信。點下面的詞可以直接加進去，再點一次就拿掉。' },
     { el: '#traits', before: M('en'), title: '個性、外貌的特點', text: '例如愛笑、大眼睛、頭好壯壯、禱告來的孩子，會找故事或意義相合的名字。' },
-    { el: '#shareBox', before: M('en'), title: '列在首頁', text: '勾選時，寶寶的名字（中間的字以○代替）和推薦結果會列在首頁最下面給其他父母參考；不想列出就取消勾選。' },
+    { el: '#shareBox', before: M('en'), title: '列在首頁', text: '預設不列出。想給其他父母參考時再勾選，寶寶的名字（中間的字以○代替）和推薦結果就會列在首頁最下面。' },
     { el: '#qSur', before: M('cn'), title: '取中文名字：要給寶寶的姓', text: '寫下父親或母親要給孩子的姓。系統從聖經的人名、詞語和恢復本註解取名，也會把兩個字組起來，並留意諧音。例如「其憫」是「祂（神）的憐憫」，讀起來又像「器皿」。' },
     { el: '#nlen', before: M('cn'), title: '單名或兩個字', text: '選「一個字（單名）」，會從有聖經經文和恢復本註解的常用字裏推薦單名，也會看姓和名連起來讀的聲調和意思；選「兩個字」就推薦一般的名字。' },
     { el: '.sib', before: M('cn'), title: '這是第幾胎？', text: '選第二胎以上，會出現哥哥、姊姊名字的空格（只要名字，不用姓）。如果他們的名字有相同的字（輩分字），寶寶的名字也會在同樣的位置用這個字，只取另一個字。' },

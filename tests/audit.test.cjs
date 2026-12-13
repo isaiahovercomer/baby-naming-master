@@ -395,7 +395,7 @@ test('item 3: failed data requests can be retried', async () => {
 
 test('item 4: search record only appears in pastList after a=add succeeds (no optimistic write or no-cors)', async () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.match(html, /<input type="checkbox" id="shareOk" checked>/);
+  assert.match(html, /<input type="checkbox" id="shareOk">/);
   assert.ok(!html.includes("mode: 'no-cors'"), 'must not send unreadable no-cors write requests');
 
   // Case A: backend returns { ok: false } -> record must NOT be rendered in pastList
