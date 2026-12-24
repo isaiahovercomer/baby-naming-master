@@ -274,5 +274,58 @@ ${opt.reasons && opt.reasons.length ? `<div class="s-row"><b>${tr('推薦理由'
     });
   }
 
-  window.BN = { N, CATS, GEN, esc, track, cardHTML, nameText, bindCards, copyText, saveImage, shareLine, shotTop, shotOne, primaryEn, blocksHTML, speak, toast, pageUrl, shortM, SITE, origHTML, renderShot, showImage, RVURL, ibLink };
+  /** 拼音程式（vendor/pinyin-pro.js 318 KB）不在開頁時載入，使用者開始填問題或按查詢時才載入；載入失敗可以再試 */
+  let pyP = null, pyCustom = null;
+  /** 自訂讀音：不論拼音程式是怎麼、何時載入的，回傳前一定先設定好（同一份程式只設定一次） */
+  function pyReady() {
+    const P = window.pinyinPro;
+    if (P && pyCustom !== P) {
+      if (P.customPinyin) P.customPinyin({ 郇: 'xún' }); // 錫安的古譯，召會中讀 xún
+      pyCustom = P;
+    }
+    return P;
+  }
+  function loadPinyin() {
+    if (window.pinyinPro) return Promise.resolve(pyReady());
+    if (pyP) return pyP;
+    pyP = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'vendor/pinyin-pro.js';
+      s.onload = () => {
+        if (!window.pinyinPro) { rej(new Error('拼音程式載入失敗')); return; }
+        res(pyReady());
+      };
+      s.onerror = () => rej(new Error('拼音程式下載失敗'));
+      document.head.appendChild(s);
+    }).catch((e) => { pyP = null; throw e; });
+    return pyP;
+  }
+  /** 閒置時做的事；不支援 requestIdleCallback 的瀏覽器（Safari）改用 setTimeout */
+  const idle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1500));
+  /** 先在背景下載其他頁面，換頁時幾乎秒開：滑鼠移上去或手指按下時，以及開頁完成後閒置時（只有幾 KB 的網頁） */
+  const prefetched = new Set();
+  function prefetch(href) {
+    if (!href || prefetched.has(href)) return;
+    prefetched.add(href);
+    const l = document.createElement('link');
+    l.rel = 'prefetch'; l.href = href;
+    document.head.appendChild(l);
+  }
+  function prefetchPages(urls) {
+    if (typeof document.addEventListener !== 'function') return;
+    const conn = navigator.connection;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return; // 省流量模式不預先下載
+    const warm = (e) => {
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target === '_blank') return;
+      const u = new URL(a.href, location.href);
+      if (u.origin === location.origin && u.pathname !== location.pathname) prefetch(u.pathname.replace(/^\//, '') || './');
+    };
+    document.addEventListener('mouseover', warm, { passive: true });
+    document.addEventListener('touchstart', warm, { passive: true });
+    const go = () => idle(() => urls.forEach(prefetch));
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+  }
+
+  window.BN = { N, CATS, GEN, esc, track, cardHTML, nameText, bindCards, copyText, saveImage, shareLine, shotTop, shotOne, primaryEn, blocksHTML, speak, toast, pageUrl, shortM, SITE, origHTML, renderShot, showImage, RVURL, ibLink, loadPinyin, idle, prefetchPages };
 })();

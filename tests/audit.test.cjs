@@ -20,7 +20,7 @@ function makeMockStorage() {
   };
 }
 
-function runIndexScript({ search = '', hash = '', sessionInit = {}, fetchImpl = async () => ({ ok: true, json: async () => ({ items: [] }) }) } = {}) {
+function runIndexScript({ search = '', hash = '', sessionInit = {}, fetchImpl = async () => ({ ok: true, json: async () => ({ items: [] }) }), windowExtra = {}, bnExtra = {} } = {}) {
   const sessionStorage = makeMockStorage();
   for (const [k, v] of Object.entries(sessionInit)) sessionStorage.setItem(k, v);
 
@@ -121,6 +121,7 @@ function runIndexScript({ search = '', hash = '', sessionInit = {}, fetchImpl = 
     kw: { load: async () => ({}), keywords: () => [], tagsOf: () => [] },
     cn: { bind: () => {}, recommend: () => ({ top: [], wantV: [], wantT: [] }), cardHTML: () => '', shotTop: () => '' },
     meaning: { bind: () => {}, prefetch: async () => {}, explain: () => null, cardHTML: () => '' },
+    ...bnExtra,
   };
 
   const document = {
@@ -144,7 +145,7 @@ function runIndexScript({ search = '', hash = '', sessionInit = {}, fetchImpl = 
   });
 
   const context = {
-    window: { BN, BN_API: 'https://example.invalid/exec', BNTour: { seen: () => true, start: () => {} } },
+    window: Object.defineProperties({ BN, BN_API: 'https://example.invalid/exec', BNTour: { seen: () => true, start: () => {} } }, Object.getOwnPropertyDescriptors(windowExtra)),
     document,
     location,
     history,
@@ -482,4 +483,79 @@ test('item 6: UI pages follow required traditional wording', () => {
     const text = fs.readFileSync(file, 'utf8');
     assert.doesNotMatch(text, /什麼|借著|借着|藉着/, `${file} should follow required wording`);
   }
+});
+
+const flush = () => new Promise((r) => setImmediate(r));
+
+test('perf: pinyin is not loaded at page open, only on interaction, and queries wait for it', async () => {
+  let loads = 0, release;
+  const gate = new Promise((r) => { release = r; });
+  const order = [];
+  const env = runIndexScript({ bnExtra: {
+    loadPinyin: () => { loads++; return gate; },
+    recommend: () => { order.push('recommend'); return { top: [], nm: { py: [], given: '' }, wantV: [], wantT: [] }; },
+  } });
+  await flush();
+  assert.equal(loads, 0, 'must not download pinyin while the page is idle');
+  env.elements.get('f')._listeners.focusin[0]();
+  assert.equal(loads, 1, 'starting to fill the form preloads pinyin');
+  env.elements.get('name').value = '林恩慈';
+  const p = env.elements.get('f')._listeners.submit[0]({ preventDefault() {} });
+  await flush();
+  assert.deepEqual(order, [], 'must not compute before pinyin is ready');
+  order.push('pinyin ready'); release({});
+  await p;
+  assert.deepEqual(order, ['pinyin ready', 'recommend']);
+});
+
+test('perf: switching to Chinese or meaning mode preloads pinyin', () => {
+  let loads = 0;
+  runIndexScript({ hash: '#cn', bnExtra: { loadPinyin: () => { loads++; return Promise.resolve({}); } } });
+  assert.equal(loads, 1);
+});
+
+test('perf: hot/list cache is versioned, validated, and safe without localStorage', async () => {
+  const calls = [];
+  const fetchImpl = async (u) => { calls.push(String(u)); return { ok: true, json: async () => ({ items: [{ id: 'Hannah', s: 5 }] }) }; };
+  // 沒有 localStorage、讀取就丟錯、資料格式錯誤、版本不符：都不能出錯，且照常向後端抓
+  const throwing = {}; Object.defineProperty(throwing, 'localStorage', { get() { throw new Error('SecurityError'); }, enumerable: true });
+  for (const windowExtra of [{}, throwing]) {
+    calls.length = 0;
+    assert.doesNotThrow(() => runIndexScript({ fetchImpl, windowExtra }));
+    await flush();
+    assert.equal(calls.length, 2);
+  }
+  for (const bad of ['{bad', JSON.stringify({ v: 0, t: Date.now(), d: { items: [] } }), JSON.stringify({ v: 1, t: Date.now(), d: { items: [null] } }), JSON.stringify({ v: 1, t: 'x', d: { items: [] } })]) {
+    const ls = makeMockStorage(); ls.setItem('bn.gas.hot', bad);
+    calls.length = 0;
+    runIndexScript({ fetchImpl, windowExtra: { localStorage: ls } });
+    await flush(); await flush();
+    assert.ok(calls.some((u) => u.includes('a=hot')), 'invalid cache must be ignored');
+    const saved = JSON.parse(ls.getItem('bn.gas.hot'));
+    assert.equal(saved.v, 1); assert.equal(typeof saved.t, 'number');
+  }
+  // 版本相符又是兩分鐘內的快取：先顯示，不再抓
+  const ls = makeMockStorage();
+  ls.setItem('bn.gas.hot', JSON.stringify({ v: 1, t: Date.now(), d: { items: [{ id: 'Hannah', s: 7 }] } }));
+  calls.length = 0;
+  const env = runIndexScript({ fetchImpl, windowExtra: { localStorage: ls } });
+  assert.equal(env.elements.get('hot').hidden, false, 'cached hot list is shown immediately');
+  await flush();
+  assert.ok(!calls.some((u) => u.includes('a=hot')));
+});
+
+test('perf: a successful share is written back to the list cache with version and timestamp', async () => {
+  const ls = makeMockStorage();
+  const old = { v: 1, t: 123, d: { items: [{ n: '王○明', g: 'M', top: 'David:90' }] } };
+  ls.setItem('bn.gas.list', JSON.stringify(old));
+  const fetchImpl = async (u) => ({ ok: true, json: async () => (String(u).includes('a=add') ? { ok: true } : old.d) });
+  const env = runIndexScript({ fetchImpl, windowExtra: { localStorage: ls }, bnExtra: { kw: { load: async () => ({}), keywords: () => [], tagsOf: () => [] } } });
+  env.elements.get('name').value = '林恩慈';
+  env.elements.get('shareOk').checked = true;
+  await env.elements.get('f')._listeners.submit[0]({ preventDefault() {} });
+  await flush(); await flush();
+  const saved = JSON.parse(ls.getItem('bn.gas.list'));
+  assert.equal(saved.v, 1);
+  assert.equal(typeof saved.t, 'number');
+  assert.deepEqual(saved.d.items.map((x) => x.n), ['林○慈', '王○明']);
 });

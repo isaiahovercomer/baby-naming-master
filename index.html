@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=LXGW+WenKai+TC:wght@400&family=Noto+Serif+Hebrew:wght@400&family=Noto+Serif:wght@400&display=swap" rel="stylesheet"></noscript>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&text=%E7%82%BA%E8%AA%AA&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&text=%E7%82%BA%E8%AA%AA&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="assets/style.css?v=44">
 </head>
@@ -164,11 +164,10 @@
 <script src="assets/language.js?v=43"></script>
 <script src="assets/i18n.js?v=45"></script>
 <script src="data/names.js?v=42"></script>
-<script src="vendor/pinyin-pro.js"></script>
-<script src="assets/common.js?v=45"></script>
+<script src="assets/common.js?v=46"></script>
 <script src="data/cnames.js?v=42"></script>
 <script src="assets/recommend.js?v=42"></script>
-<script src="assets/cn.js?v=44"></script>
+<script src="assets/cn.js?v=45"></script>
 <script src="assets/kw.js?v=42"></script>
 <script src="assets/meaning.js?v=44"></script>
 <script src="assets/tour.js?v=42"></script>
@@ -218,6 +217,8 @@
 
   // ---------- 英文／中文兩種功能 ----------
   let mode = 'en';
+  // 拼音程式（318 KB）：開頁時不下載，使用者開始操作（點、填問題、切到中文名字或屬靈意義）才下載，按查詢時通常已經好了
+  const warmPy = () => { if (window.BN.loadPinyin) window.BN.loadPinyin().catch(() => {}); };
   const SUB = { en: '回答四個問題，推薦最合適的 TOP 10 英文名字', cn: '回答四個問題，推薦最合適的 TOP 10 中文名字', mean: '輸入已經取好的名字，照著聖經說文解字' };
   const GO = { en: '推薦英文名字', cn: '推薦中文名字', mean: '看名字的屬靈意義' };
   function setMode(m, focus) {
@@ -231,6 +232,7 @@
     document.getElementById('askSub').textContent = SUB[m];
     document.getElementById('goBtn').textContent = GO[m];
     document.getElementById('err').textContent = '';
+    if (m !== 'en') warmPy();
     history.replaceState(null, '', m === 'en' ? location.pathname + location.search : '#' + m);
     if (focus) document.getElementById(m === 'cn' ? 'surname' : m === 'mean' ? 'fullname' : 'name').focus({ preventScroll: true });
   }
@@ -244,6 +246,7 @@
     document.getElementById('sibHint').hidden = n === 0;
   });
   document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode, b.classList.contains('cta'))));
+  ['focusin', 'pointerdown'].forEach((ev) => document.getElementById('f').addEventListener(ev, warmPy, { once: true, passive: true }));
   const toAsk = () => document.getElementById('ask').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   if (location.hash === '#cn' || location.hash === '#mean') { setMode(location.hash.slice(1)); if (location.hash === '#mean') setTimeout(toAsk, 300); }
   // LINE 登入轉址前把表單暫存在同分頁 sessionStorage（30 分鐘失效），網址不帶表單個資
@@ -352,7 +355,8 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
       v: document.getElementById('vision').value.trim(), t: document.getElementById('traits').value.trim(), full: document.getElementById('fullname').value.trim(),
       sib: [...document.querySelectorAll('.sib-in')].map((i) => i.value.trim()).filter(Boolean).join(','), len: document.getElementById('nlen').value };
     go.disabled = true; const label = go.textContent; go.textContent = '從恢復本查詢中…';
-    try { await window.BN.kw.load(); } catch (e) { go.disabled = false; go.textContent = label; err.textContent = '資料下載失敗，請檢查網路後再按一次查詢。'; return; }
+    // 拼音程式還沒下載好就一起等（網址或 LINE 登入帶回表單自動查詢時也走這裏），算拼音前一定已設定好自訂讀音
+    try { await Promise.all([window.BN.kw.load(), window.BN.loadPinyin && window.BN.loadPinyin()]); } catch (e) { go.disabled = false; go.textContent = label; err.textContent = '資料下載失敗，請檢查網路後再按一次查詢。'; return; }
     go.disabled = false; go.textContent = label;
     if (mode === 'mean') {
       const full = document.getElementById('fullname').value.trim();
@@ -404,7 +408,7 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
   /** 林恩慈 → 林○慈；歐陽恩慈 → 歐○○慈；恩慈 → 恩○ */
   const mask = (s) => { const c = [...(s || '').replace(/[^一-鿿]/g, '')]; return c.length >= 3 ? c[0] + '○'.repeat(c.length - 2) + c[c.length - 1] : c.length === 2 ? c[0] + '○' : c.join(''); };
   const byEn = new Map(); N.forEach((n) => { if (n.g && !n.avoid && !byEn.has(primaryEn(n))) byEn.set(primaryEn(n), n); });
-  let pastItems = [], pastShown = 24;
+  let pastItems = [], mine = [], pastShown = 24; // mine：這次自己送出、列在首頁的紀錄
   function renderPast() {
     past.hidden = !pastItems.length;
     pastList.innerHTML = pastItems.slice(0, pastShown).map((it, i) => `<button type="button" class="past-item" data-i="${i}">${esc(it.n)}</button>`).join('');
@@ -429,8 +433,12 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const d = await res.json();
       if (!d || d.ok !== true) throw new Error((d && d.error) || 'failed');
+      mine = [it].concat(mine.filter((x) => x.n !== it.n));
       pastItems = [it].concat(pastItems.filter((x) => x.n !== it.n));
       renderPast();
+      // 寫回快取，下次開啟先顯示的列表就有剛送出的這筆；沿用原本的時間戳（還沒有快取就記 0，下次開啟照樣向後端抓最新的）
+      const cur = gasRead('list');
+      gasPut('list', withMine(cur ? cur.d : { items: [] }), cur ? cur.t : 0);
     } catch (e) {
       window.BN.toast('首頁搜尋紀錄送出失敗，未列於首頁。');
     }
@@ -451,12 +459,46 @@ ${vk ? `<div class="kw-v"><a href="${ibLink([v[0], vk[0], vk[1], vk[2], vk[3]])}
     renderHot();
   }));
   window.BN.bindCards(hotBox);
-  if (API) fetch(API + (API.includes('?') ? '&' : '?') + 'a=hot').then((r) => r.json()).then((d) => { hotItems = d.items || []; renderHot(); }).catch(() => {});
-  if (API) fetch(API + (API.includes('?') ? '&' : '?') + 'a=list').then((r) => r.json()).then((d) => {
-    const got = (d.items || []).filter((x) => x.n && x.top);
-    pastItems = pastItems.concat(got.filter((x) => !pastItems.some((y) => y.n === x.n)));
-    renderPast();
-  }).catch(() => {});
+  // 熱門排行、搜尋紀錄：先用上次存在手機裏的資料立刻顯示，同時在背景向後端（Google Apps Script，冷啟動要 1～2 秒）抓最新的，兩個同時抓
+  const GAS_FRESH = 2 * 60e3, GAS_V = 1; // 兩分鐘內抓過的就不再抓；GAS_V：快取格式版本，不符就不用
+  const gasMem = {};
+  /** localStorage 在無痕模式、關閉 Cookie 或測試環境可能不存在，或一讀就出錯：都當作沒有快取 */
+  const store = (() => { try { const s = window.localStorage; return s && typeof s.getItem === 'function' ? s : null; } catch (e) { return null; } })();
+  const okData = (d) => !!d && typeof d === 'object' && Array.isArray(d.items) && d.items.every((x) => x && typeof x === 'object');
+  function gasRead(a) {
+    const key = 'bn.gas.' + a;
+    if (gasMem[key]) return gasMem[key];
+    let hit = null;
+    try { hit = store && JSON.parse(store.getItem(key)); } catch (e) { hit = null; }
+    if (!hit || hit.v !== GAS_V || typeof hit.t !== 'number' || !okData(hit.d)) return null;
+    return (gasMem[key] = hit);
+  }
+  function gasPut(a, d, t = Date.now()) {
+    const key = 'bn.gas.' + a, hit = { v: GAS_V, t, d };
+    gasMem[key] = hit;
+    try { if (store) store.setItem(key, JSON.stringify(hit)); } catch (e) { /* 無痕模式或空間已滿 */ }
+  }
+  /** 搜尋紀錄加上這次自己送出的（後端可能還沒算進去），存進快取前和顯示前都用 */
+  const withMine = (d) => ({ ...d, items: mine.concat(d.items.filter((x) => !mine.some((y) => y.n === x.n))) });
+  function gasGet(a, apply, fix = (d) => d) {
+    const hit = gasRead(a);
+    if (hit) apply(hit.d);
+    if (!API || (hit && Date.now() - hit.t < GAS_FRESH)) return Promise.resolve();
+    return fetch(API + (API.includes('?') ? '&' : '?') + 'a=' + a).then((r) => r.json()).then((d) => {
+      if (!okData(d)) return;
+      const cur = gasRead(a);
+      gasPut(a, fix(d));
+      if (!cur || JSON.stringify(cur.d) !== JSON.stringify(d)) apply(d);
+    }).catch(() => {});
+  }
+  Promise.all([
+    gasGet('hot', (d) => { hotItems = d.items; renderHot(); }),
+    gasGet('list', (d) => {
+      pastItems = withMine({ items: d.items.filter((x) => typeof x.n === 'string' && x.n && typeof x.top === 'string' && x.top) }).items;
+      renderPast();
+    }, withMine),
+  ]);
+  if (window.BN.prefetchPages) window.BN.prefetchPages(['names.html']);
 
   // ---------- 使用教學 ----------
   const M = (m) => () => { if (mode !== m) setMode(m); };
