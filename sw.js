@@ -2,11 +2,14 @@
    - 網頁本身：先抓網路上最新的，抓不到才用存下來的
    - 程式、資料、圖片、字型：先用存下來的，同時在背景更新
    - 搜尋紀錄、熱門排行、LINE 登入：不經過這裏 */
-const CACHE = 'bn-v10';
-const CORE = ['./', 'index.html', 'names.html', 'assets/style.css?v=44', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png'];
+const CACHE = 'bn-v11';
+// 兩頁共用的程式和名字資料也先存起來，首頁和名字資料庫切換時不用再下載
+const CORE = ['./', 'index.html', 'names.html', 'assets/style.css?v=44', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png',
+  'assets/language.js?v=43', 'assets/i18n.js?v=45', 'data/names.js?v=42', 'assets/common.js?v=46', 'assets/tour.js?v=42', 'assets/config.js?v=42', 'assets/liff.js?v=42', 'assets/install.js?v=44'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+  // cache: 'reload'：略過瀏覽器的 HTTP 快取，確定存到的是伺服器上最新的檔案
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

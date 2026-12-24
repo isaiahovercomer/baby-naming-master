@@ -7,7 +7,7 @@
   const WORDS = window.CN_WORDS || {}, NAMES = window.CN_NAMES || [];
   const GEN = { M: '男', F: '女', U: '男女皆可' };
   const POP = [0, 4, 7, 10];
-  if (window.pinyinPro && window.pinyinPro.customPinyin) window.pinyinPro.customPinyin({ 郇: 'xún' }); // 錫安的古譯，召會中讀 xún
+  // 拼音程式改在查詢前由 BN.loadPinyin 載入，自訂讀音（郇 讀 xún）也在那裏設定好才開始計算
   const py = (s, opt = {}) => (window.pinyinPro ? window.pinyinPro.pinyin(s, { type: 'array', ...opt }) : []);
   // 姓和名分開轉拼音：姓用姓氏讀音，名字不受姓氏讀音影響（「郇」當姓讀 huán，名字裏讀 xún）
   const pyName = (sur, name, opt = {}) => [...py(sur, { ...opt, surname: 'all' }), ...py(name, opt)];
