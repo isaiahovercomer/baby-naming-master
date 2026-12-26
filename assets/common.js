@@ -29,10 +29,10 @@
   function cardHTML(n, opt = {}) {
     const en = primaryEn(n), alts = altEn(n);
     const head = opt.rank
-      ? `<span class="rank">${opt.rank}</span>`
+      ? `<span class="rank">${esc(opt.rank)}</span>`
       : `<span class="rank" aria-hidden="true">${esc((n.g ? en : n.en)[0] || '·')}</span>`;
     const right = opt.score != null
-      ? `<span class="score">${opt.score}<small>${opt.scoreLabel || '推薦分'}</small></span>`
+      ? `<span class="score">${esc(opt.score)}<small>${esc(opt.scoreLabel || '推薦分')}</small></span>`
       : `<span class="chev" aria-hidden="true">⌄</span>`;
     const tags = [];
     if (opt.showCat) tags.push(`<span class="tag">${CATS[n.c]}</span>`);
@@ -43,7 +43,7 @@
     const rv = (n.rv || []).map((r) => `<div>「${esc(r.gloss)}」 <a href="${r.k ? RVURL(r.k[1], r.k[2]) : '#'}" target="_blank" rel="noopener">${esc(r.ref)}</a></div>`).join('');
     const refs = (n.R || []).map((r) => `<a href="${ibLink(r)}" target="_blank" rel="noopener">📖 ${esc(r[0])}</a>`).join('');
     const reasons = opt.reasons && opt.reasons.length ? `<div class="row"><h4>推薦理由</h4><ul class="reasons">${opt.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
-    return `<details class="nc" data-id="${n.id}">
+    return `<details class="nc" data-id="${esc(n.id)}">
 <summary>${head}<span class="nm"><span class="en">${esc(n.g ? en : n.en)}${alts.length ? `<small>${esc(alts.join(' / '))}</small>` : ''}</span>
 <span class="zh"><b>${esc(n.zh)}</b>${gd}　${esc(shortM(n.m))}${tags.join('')}</span></span>${right}</summary>
 <div class="nb">

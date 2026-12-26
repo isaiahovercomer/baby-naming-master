@@ -395,3 +395,7 @@ button:not(:disabled):active{transform:translateY(1px)}
 .lang-switch:focus-visible { outline: 3px solid #78507d; outline-offset: 2px; }
 
 @media (max-width: 600px) { .topnav { flex-wrap: wrap; } .topnav nav { flex-wrap: wrap; max-width: 100%; } }
+
+/* 提供足夠的觸控空間，保留內文行內連結的流動排版。 */
+.chip,.act,.past-item,.ghost,.replay,.say,.loadmore,.install-pill,.tour-btns button{min-width:44px}
+footer a,.refs a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
